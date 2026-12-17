@@ -49,6 +49,23 @@ export function formatDecimal(value: number, digits = 1): string {
 }
 
 /**
+ * Valore di una correzione (vecchio → nuovo) con fino a 4 decimali, per
+ * distinguere due valori vicini: il registro `data_corrections` tiene
+ * 4 decimali, e a 3 un 1.9588 → 1.9592 sembrava "1,959 → 1,959".
+ * `minDigits` è il minimo di decimali da mostrare: 3 per i carburanti
+ * (millesimi di €/L), 2 per i prezzi di mercato, 0 per gli indici NIC
+ * (103,6 resta "103,6", 103 resta "103", niente zeri di riempimento).
+ * Non per le percentuali: quelle passano da `formatPercent`.
+ */
+export function formatUpToFourDecimals(value: number, minDigits = 0): string {
+  return new Intl.NumberFormat("it-IT", {
+    minimumFractionDigits: minDigits,
+    maximumFractionDigits: 4,
+    useGrouping: true,
+  }).format(value);
+}
+
+/**
  * Percentuale con segno esplicito e minus tipografico
  * (es. "+6,2%", "−1,4%"). Il segno "−" (U+2212) non "-": si allinea
  * meglio in `tabular-nums` ed è quello corretto per un numero negativo.

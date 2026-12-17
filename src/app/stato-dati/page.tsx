@@ -10,12 +10,10 @@ import {
 } from "@/lib/db/queries";
 import { computeFreshness, getFreshnessConfig } from "@/lib/freshness/compute";
 import {
-  formatCommodityPrice,
-  formatFuelPrice,
   formatDate,
   formatDateTime,
-  formatDecimal,
   formatPercent,
+  formatUpToFourDecimals,
 } from "@/lib/format";
 
 export const metadata = {
@@ -102,6 +100,15 @@ export default async function StatoDati() {
     getRecentCorrections(CORRECTIONS_LIMIT),
   ]);
   const now = new Date();
+
+  // Il registro (numeric(12,4)) può contenere righe in cui vecchio e nuovo
+  // coincidono alla quarta cifra — nate da confronti fatti su valori più
+  // precisi di quelli poi salvati. Mostrate sarebbero «1,9594 → 1,9594»:
+  // righe senza informazione, che fanno sembrare rotto il registro. Qui
+  // non si mostrano; il perché è dichiarato in «Limiti di questa pagina».
+  const correzioniVisibili = corrections.filter(
+    (c) => Number(c.oldValue) !== Number(c.newValue)
+  );
 
   return (
     <div className="min-h-screen bg-system-bg text-system-ink">
@@ -191,7 +198,7 @@ export default async function StatoDati() {
             contano come correzioni. Le più recenti per data di rilevazione
             (massimo {CORRECTIONS_LIMIT}).
           </p>
-          {corrections.length === 0 ? (
+          {correzioniVisibili.length === 0 ? (
             <SystemCard>
               <p className="text-sm text-system-ink-secondary">
                 Nessuna correzione registrata finora — ogni valore visto
@@ -214,7 +221,7 @@ export default async function StatoDati() {
                   </tr>
                 </thead>
                 <tbody>
-                  {corrections.map((c, i) => (
+                  {correzioniVisibili.map((c, i) => (
                     <CorrectionRow key={i} correction={c} />
                   ))}
                 </tbody>
@@ -225,6 +232,12 @@ export default async function StatoDati() {
 
         <Section index="03" title="Limiti di questa pagina">
           <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-system-ink-secondary">
+            <li>
+              Le correzioni in cui il valore vecchio e quello nuovo coincidono
+              alla quarta cifra (la precisione con cui li conserva il
+              registro) non compaiono: sarebbero righe «1,9594 → 1,9594»,
+              senza informazione (es. France petrol, dicembre 2026).
+            </li>
             <li>
               I 5 batch Alpha Vantage non mostrano un badge di freschezza a
               livello di pipeline: ogni batch mescola materie prime a
@@ -437,11 +450,14 @@ function formatCorrectionValue(
   // Inflazione (NIC, 24 set 2026): un numero indice, senza unità, e una
   // variazione percentuale col segno. Né l'uno né l'altra sono un prezzo.
   if (tableName === "consumer_price_index") {
-    return field === "yoy_change_pct" ? formatPercent(value) : formatDecimal(value, 1);
+    return field === "yoy_change_pct" ? formatPercent(value) : formatUpToFourDecimals(value, 0);
   }
+  // Il registro tiene fino a 4 decimali: con 3 (formatFuelPrice) due
+  // correzioni reali sembravano "1,959 → 1,959". Il minimo di decimali
+  // resta quello del tipo di dato (3 carburanti, 2 prezzi di mercato).
   return tableName === "retail_fuel_prices"
-    ? formatFuelPrice(value)
-    : formatCommodityPrice(value);
+    ? formatUpToFourDecimals(value, 3)
+    : formatUpToFourDecimals(value, 2);
 }
 
 function Section({

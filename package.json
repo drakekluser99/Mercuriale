@@ -7,7 +7,7 @@
     "type": "git",
     "url": "https://github.com/drakekluser99/commodity-tracker.git"
   },
-  "homepage": "https://commodity-tracker-one-delta.vercel.app",
+  "homepage": "https://mercuriale.vercel.app",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",

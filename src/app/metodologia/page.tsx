@@ -232,7 +232,7 @@ export default function Metodologia() {
           </p>
           <p className="mt-3">
             <code className="rounded border border-system-border bg-system-panel px-2 py-1 font-mono text-xs text-system-ink">
-              GET https://commodity-tracker-one-delta.vercel.app/api/data
+              GET https://mercuriale.vercel.app/api/data
             </code>
           </p>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-system-ink-secondary">
