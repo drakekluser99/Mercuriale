@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CopyButton } from "./CopyButton";
-import { SITE_URL } from "@/lib/site";
+import { buildCitation } from "@/lib/citation";
 
 /**
  * "Come citare questi dati" (15 set 2026).
@@ -19,12 +19,13 @@ import { SITE_URL } from "@/lib/site";
  * `consultedOn` arriva già formattato dalla pagina (Server Component,
  * ri-renderizzata a ogni richiesta): la data di consultazione è quella in
  * cui la pagina è stata servita.
+ *
+ * Dal 17 dic 2026 la riga di citazione si costruisce in `src/lib/citation.ts`
+ * (con test): così le fonti aggiunte al sito non restano fuori come era
+ * successo a Eurostat, GME, BFS e BCE.
  */
 export function CiteBox({ consultedOn }: { consultedOn: string }) {
-  const citation =
-    `Mercuriale, osservatorio aperto dei prezzi — elaborazione su dati ` +
-    `Commissione Europea (Weekly Oil Bulletin), EIA, MIMIT, ISTAT, Alpha Vantage e IMF PortWatch. ` +
-    `${SITE_URL} (consultato il ${consultedOn}).`;
+  const citation = buildCitation(consultedOn);
 
   return (
     <section className="mt-12 rounded-lg border border-system-border bg-system-surface p-5">
