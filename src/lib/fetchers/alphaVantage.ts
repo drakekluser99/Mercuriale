@@ -1,3 +1,5 @@
+import { fetchConTimeout } from "./conTimeout";
+
 /**
  * Fetcher per l'Alpha Vantage Commodities API.
  * Docs: https://www.alphavantage.co/documentation/#commodities
@@ -89,7 +91,12 @@ export async function fetchCommoditySeries(
     options.interval ?? intervalForCategory(commodity.category);
   const url = `https://www.alphavantage.co/query?function=${commodity.functionName}&interval=${interval}&apikey=${apiKey}`;
 
-  const res = await fetch(url);
+  // La route che la chiama ha `maxDuration = 10`: 8 s lascia il tempo di
+  // scrivere l'errore prima che la piattaforma uccida la funzione.
+  const res = await fetchConTimeout(url, {
+    fonte: `Alpha Vantage (${commodity.symbol})`,
+    ms: 8_000,
+  });
   if (!res.ok) {
     throw new Error(
       `Alpha Vantage ha risposto ${res.status} per ${commodity.symbol}`
