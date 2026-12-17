@@ -8,6 +8,7 @@ import {
   loadCalculator,
   loadCommodities,
   loadEnergy,
+  loadWholesale,
   loadFuel,
   loadInflation,
   loadItaly,
@@ -18,6 +19,8 @@ import {
   formatAtMonth,
   formatDecimal,
   formatEnergyPrice,
+  formatIsoDay,
+  formatMwhPrice,
   formatFuelPrice,
   formatPercent,
   formatSemester,
@@ -36,14 +39,14 @@ export const dynamic = "force-dynamic";
  *   cifra chiave per ogni sezione, con il link alla sua pagina;
  * - il dettaglio (mappe, tabelle, grafici, calcolatore) vive in /europa,
  *   /calcolatore, /materie-prime, /italia, /traffico-marittimo,
- *   /inflazione e /energia (elenco in src/lib/siteNav.ts).
+ *   /inflazione, /energia e /prezzi-all-ingrosso (elenco in src/lib/siteNav.ts).
  *
  * I dati arrivano da src/lib/dashboard.ts, lo stesso modulo che usano le
  * pagine di sezione: i numeri in anteprima sono per costruzione gli stessi
  * che si trovano aprendo la pagina.
  */
 export default async function Home() {
-  const [summary, fuel, commodities, italy, calc, shipping, inflation, energyData] = await Promise.all([
+  const [summary, fuel, commodities, italy, calc, shipping, inflation, energyData, wholesale] = await Promise.all([
     loadSummary(),
     loadFuel(),
     loadCommodities(),
@@ -52,6 +55,7 @@ export default async function Home() {
     loadShipping(),
     loadInflation(),
     loadEnergy(),
+    loadWholesale(),
   ]);
   const now = getNow();
 
@@ -62,6 +66,8 @@ export default async function Home() {
   const traffico = sectionPage("/traffico-marittimo");
   const inflazione = sectionPage("/inflazione");
   const energia = sectionPage("/energia");
+  const ingrosso = sectionPage("/prezzi-all-ingrosso");
+  const punLatest = wholesale.pun.latest;
   const elec = energyData.electricity;
   const gasIt = energyData.gas.italy?.withTax ?? null;
   const infl = inflation.headline;
@@ -145,8 +151,7 @@ export default async function Home() {
               ? `Di differenza sulla benzina self fra ${italy.spread.highest.provinceName} e ${italy.spread.lowest.provinceName}. Mappa e classifica delle 107 province.`
               : "Mappa e classifica delle 107 province italiane."}
           </SectionPreview>
-          {/* Sette anteprime: tre righe da due e una quarta con l'ultima
-              (energia) sola a sinistra; su telefono una colonna. */}
+          {/* Otto anteprime: quattro righe da due; su telefono una colonna. */}
           <SectionPreview
             href={traffico.href}
             number={traffico.number}
@@ -195,6 +200,24 @@ export default async function Home() {
                   gasIt !== null ? `; il gas in Italia costa ${formatEnergyPrice(gasIt)} €/kWh` : ""
                 } (Eurostat). Tabelle per Paese e storico dal 2016.`
               : "Prezzi dell'elettricità e del gas per le famiglie nei 27 paesi UE, con e senza tasse: tabelle per Paese e storico dal 2016."}
+          </SectionPreview>
+          <SectionPreview
+            href={ingrosso.href}
+            number={ingrosso.number}
+            title={ingrosso.label}
+            value={punLatest ? `${formatMwhPrice(punLatest.value)} €/MWh` : null}
+          >
+            {punLatest
+              ? `Il PUN, prezzo all'ingrosso dell'elettricità, nella media del ${formatIsoDay(punLatest.day)}${
+                  wholesale.pun.change30Pct !== null
+                    ? ` (${formatPercent(wholesale.pun.change30Pct, 1)} rispetto a 30 giorni prima)`
+                    : ""
+                }${
+                  wholesale.igi.latest
+                    ? `; il gas IGI è a ${formatMwhPrice(wholesale.igi.latest.value)} €/MWh`
+                    : ""
+                } (GME). Non è il prezzo in bolletta. Grafici e medie mensili.`
+              : "Il prezzo all'ingrosso dell'elettricità (PUN) e del gas (IGI) in €/MWh: grafici e medie mensili."}
           </SectionPreview>
         </div>
       </section>

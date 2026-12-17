@@ -11,6 +11,8 @@ import {
   formatIsoDay,
   formatFuelPrice,
   formatPercent,
+  formatMwhPrice,
+  formatIsoDayShort,
   fuelUnitFromCurrency,
   shortUnit,
 } from "./format";
@@ -164,3 +166,27 @@ describe("formatUpToFourDecimals", () => {
   });
 });
 
+
+describe("formatMwhPrice", () => {
+  it("due decimali con la virgola italiana", () => {
+    expect(formatMwhPrice(219.51)).toBe("219,51");
+    expect(formatMwhPrice(72.1)).toBe("72,10");
+    expect(formatMwhPrice(0)).toBe("0,00");
+  });
+
+  it("raggruppa le migliaia e mantiene il segno dei prezzi negativi", () => {
+    expect(formatMwhPrice(1234.5)).toBe("1.234,50");
+    expect(formatMwhPrice(-3.2)).toBe("-3,20");
+  });
+});
+
+describe("formatIsoDayShort", () => {
+  it("scrive il giorno con il mese abbreviato in italiano", () => {
+    expect(formatIsoDayShort("2026-12-17")).toBe("17 dic 2026");
+    expect(formatIsoDayShort("2023-07-05")).toBe("5 lug 2023");
+  });
+
+  it("un valore inatteso resta com'è", () => {
+    expect(formatIsoDayShort("boh")).toBe("boh");
+  });
+});
