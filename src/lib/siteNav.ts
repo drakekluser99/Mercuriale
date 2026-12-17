@@ -62,6 +62,13 @@ export const SECTION_PAGES: readonly SectionPage[] = [
     title: "Inflazione in Italia",
     number: "06",
   },
+  {
+    // Etichetta CORTA di proposito: la barra è al limite della larghezza su PC.
+    href: "/energia",
+    label: "Energia",
+    title: "Luce e gas in casa",
+    number: "07",
+  },
 ];
 
 /** Pagine secondarie (metodo, glossario...). */

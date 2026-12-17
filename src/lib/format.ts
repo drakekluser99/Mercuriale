@@ -188,3 +188,19 @@ export function formatAtMonth(month: string): string {
   const words = formatMonthYear(month);
   return words.startsWith("a") ? `ad ${words}` : `a ${words}`;
 }
+
+/**
+ * Prezzo dell'energia in casa, €/kWh a 4 decimali come li pubblica
+ * Eurostat (0,3142): a due decimali Italia e media UE sembrerebbero
+ * quasi uguali.
+ */
+export function formatEnergyPrice(value: number): string {
+  return nf(4).format(value);
+}
+
+/** "2026-S1" → "primo semestre 2026"; un valore inatteso resta com'è. */
+export function formatSemester(period: string): string {
+  const m = /^(\d{4})-S([12])$/.exec(period);
+  if (!m) return period;
+  return `${m[2] === "1" ? "primo" : "secondo"} semestre ${m[1]}`;
+}

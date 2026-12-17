@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SystemCard } from "@/components/SystemCard";
 import { ProvenanceStamp } from "@/components/ProvenanceStamp";
+import { EnergyMethodology } from "@/components/methodology/EnergyMethodology";
 import { InflationMethodology } from "@/components/methodology/InflationMethodology";
 import { ShippingMethodology } from "@/components/methodology/ShippingMethodology";
 
@@ -79,7 +80,12 @@ export default function Metodologia() {
             link="https://esploradati.istat.it"
           />
           <SourceItem
-            name="Eurostat"
+            name="Eurostat — prezzi dell'energia per le famiglie"
+            desc="Prezzi semestrali dell'elettricità (nrg_pc_204) e del gas (nrg_pc_202) per i consumatori domestici, in €/kWh, con e senza tasse, nei 27 Stati UE e come media UE, dal 2016. Metodo e limiti nella sezione «Luce e gas in casa» qui sotto."
+            link="https://ec.europa.eu/eurostat"
+          />
+          <SourceItem
+            name="Eurostat — cifre annuali"
             desc="Cifre annuali della raccolta «Numeri» (dipendenza energetica, importazioni di petrolio, imposte sull'energia, trasporto merci su strada), dai comunicati dell'ufficio statistico dell'UE. Aggiornate a mano a ogni nuova edizione, non da un cron."
             link="https://ec.europa.eu/eurostat"
           />
@@ -103,7 +109,9 @@ export default function Metodologia() {
             pubblica una volta a settimana), nei primi dieci giorni di ogni
             mese i carburanti svizzeri, ogni giorno l&apos;inflazione (ISTAT
             pubblica il dato di un mese verso la metà del mese successivo,
-            con un calendario che può spostarsi). Non sono dati in tempo reale
+            con un calendario che può spostarsi) e ogni giorno i prezzi di
+            luce e gas in casa (Eurostat li pubblica due volte l&apos;anno,
+            circa tre mesi e mezzo dopo la fine di ogni semestre). Non sono dati in tempo reale
             minuto per minuto — il titolo &quot;in tempo quasi reale&quot; si
             riferisce a questo: aggiornati regolarmente, non istantanei.
           </p>
@@ -124,13 +132,17 @@ export default function Metodologia() {
               settimana, fino alla domenica precedente), 77 per
               l&apos;inflazione (il dato di un mese resta il più recente
               fino all&apos;uscita del successivo, circa due mesi e mezzo
-              dopo la sua data).
+              dopo la sua data), 475 per i prezzi di luce e gas in casa
+              (la data del dato è l&apos;inizio del semestre, che dura circa
+              182 giorni, e il dato esce circa 291 giorni dopo quella data:
+              il valore resta il più recente fino all&apos;uscita del
+              semestre successivo).
             </li>
             <li>
               <strong>&quot;In attesa&quot;</strong> — la cadenza attesa è
               passata da poco, ma restiamo dentro un margine di tolleranza
               (da 2 a 4 giorni per le serie giornaliere e settimanali, da 10
-              a 15 per le mensili) pensato per coprire un ritardo occasionale della
+              a 15 per le mensili, 45 per i semestrali) pensato per coprire un ritardo occasionale della
               fonte: un weekend, una festività, una pubblicazione slittata.
             </li>
             <li>
@@ -199,7 +211,11 @@ export default function Metodologia() {
           <InflationMethodology />
         </Section>
 
-        <Section index="06" title="Codice sorgente">
+        <Section index="06" title="Luce e gas in casa" id="luce-e-gas">
+          <EnergyMethodology />
+        </Section>
+
+        <Section index="07" title="Codice sorgente">
           <p className="text-sm leading-relaxed text-system-ink-secondary">
             Questo è un progetto open source: chiunque può ispezionare il
             codice, verificare come i dati vengono raccolti e processati,
@@ -209,7 +225,7 @@ export default function Metodologia() {
           </p>
         </Section>
 
-        <Section index="07" title="API pubblica">
+        <Section index="08" title="API pubblica">
           <p className="text-sm leading-relaxed text-system-ink-secondary">
             Gli stessi ultimi prezzi mostrati sulla dashboard sono
             disponibili in JSON, per riusarli in altri progetti:

@@ -37,6 +37,7 @@ pagine dedicate.
 | 04 | [Province italiane](https://commodity-tracker-one-delta.vercel.app/italia) | Benzina e gasolio, self e servito, nelle 107 province, dai prezzi comunicati ogni giorno da ciascun distributore. Una pagina per provincia |
 | 05 | [Traffico marittimo](https://commodity-tracker-one-delta.vercel.app/traffico-marittimo) | Navi in transito a Hormuz, Bab el-Mandeb e Suez contro il traffico normale, con mappa e grafico accanto al Brent |
 | 06 | [Inflazione](https://commodity-tracker-one-delta.vercel.app/inflazione) | Variazione annua dei prezzi al consumo (indice generale, carrello della spesa, alimentari, beni energetici) e indice dal 2016 |
+| 07 | [Luce e gas in casa](https://commodity-tracker-one-delta.vercel.app/energia) | Prezzi dell'elettricità e del gas per le famiglie nei 27 paesi UE, con e senza tasse, quota di imposte, posizione dell'Italia e storico dal 2016 |
 
 Pagine di servizio: [Metodologia](https://commodity-tracker-one-delta.vercel.app/metodologia)
 (fonti, metodi e limiti), [Glossario](https://commodity-tracker-one-delta.vercel.app/glossario),
@@ -64,6 +65,7 @@ valori sono stati corretti.
 | [Alpha Vantage](https://www.alphavantage.co/documentation/#commodities) (rilancia EIA e FMI) | Petrolio, gas, metalli, agricole | Energia: prezzi giornalieri pubblicati ogni settimana. Metalli e agricole: medie mensili con circa due mesi di ritardo | Ogni giorno, a lotti |
 | [IMF PortWatch](https://portwatch.imf.org) (Fondo Monetario Internazionale) | Navi in transito nei passaggi marittimi, stimate dai segnali AIS | Settimanale, dati giornalieri | Ogni giorno |
 | [ISTAT](https://esploradati.istat.it) | Indice dei prezzi al consumo NIC (inflazione) | Mensile, verso metà del mese successivo | Ogni giorno |
+| [Eurostat](https://ec.europa.eu/eurostat) (nrg_pc_204, nrg_pc_202) | Prezzi di elettricità e gas per le famiglie, con e senza tasse, nei 27 paesi UE | Semestrale, con circa tre mesi e mezzo di ritardo dopo la fine del semestre | Ogni giorno |
 | [Eurostat](https://ec.europa.eu/eurostat) e [ADM](https://www.adm.gov.it) | Cifre annuali della raccolta «Numeri» | Annuale | A mano, a ogni nuova edizione |
 
 L'aggiornamento è gestito da cron job schedulati in `vercel.json`, che

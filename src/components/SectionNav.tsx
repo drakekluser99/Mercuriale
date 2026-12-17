@@ -25,6 +25,7 @@ import {
   MapPin,
   Ship,
   Percent,
+  Zap,
   LayoutGrid,
   type LucideIcon,
 } from "lucide-react";
@@ -38,6 +39,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/italia": MapPin,
   "/traffico-marittimo": Ship,
   "/inflazione": Percent,
+  "/energia": Zap,
 };
 
 const ITEMS = [
