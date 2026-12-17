@@ -9,7 +9,7 @@ che le Camere di Commercio pubblicavano periodicamente: la stessa cosa che
 fa questo sito, con fonti diverse. (Il repository resta `commodity-tracker`,
 come i nomi di file e le variabili interne.)
 
-**Sito live:** https://commodity-tracker-one-delta.vercel.app
+**Sito live:** https://mercuriale.vercel.app
 
 ![Home: materie prime, carburanti e fonti in linea](docs/readme/hero.png)
 
@@ -31,17 +31,17 @@ pagine dedicate.
 
 | # | Pagina | Cosa trovi |
 | --- | --- | --- |
-| 01 | [Carburanti in Europa](https://commodity-tracker-one-delta.vercel.app/europa) | Mappa dei 27 paesi UE (prezzo, quota fiscale, accisa), Italia contro i paesi confinanti (Svizzera compresa), tabelle e andamento fino a 10 anni. Una pagina per ogni paese, con la scomposizione in accisa, IVA e altre imposte |
-| 02 | [Cosa significa](https://commodity-tracker-one-delta.vercel.app/calcolatore) | Quanto costa un pieno o 100 km oggi, un mese fa e un anno fa, e quanto ne va in imposte |
-| 03 | [Materie prime](https://commodity-tracker-one-delta.vercel.app/materie-prime) | Petrolio, gas, metalli e agricole, con storico fino a 10 anni |
-| 04 | [Province italiane](https://commodity-tracker-one-delta.vercel.app/italia) | Benzina e gasolio, self e servito, nelle 107 province, dai prezzi comunicati ogni giorno da ciascun distributore. Una pagina per provincia |
-| 05 | [Traffico marittimo](https://commodity-tracker-one-delta.vercel.app/traffico-marittimo) | Navi in transito a Hormuz, Bab el-Mandeb e Suez contro il traffico normale, con mappa e grafico accanto al Brent |
-| 06 | [Inflazione](https://commodity-tracker-one-delta.vercel.app/inflazione) | Variazione annua dei prezzi al consumo (indice generale, carrello della spesa, alimentari, beni energetici) e indice dal 2016 |
+| 01 | [Carburanti in Europa](https://mercuriale.vercel.app/europa) | Mappa dei 27 paesi UE (prezzo, quota fiscale, accisa), Italia contro i paesi confinanti (Svizzera compresa), tabelle e andamento fino a 10 anni. Una pagina per ogni paese, con la scomposizione in accisa, IVA e altre imposte |
+| 02 | [Cosa significa](https://mercuriale.vercel.app/calcolatore) | Quanto costa un pieno o 100 km oggi, un mese fa e un anno fa, e quanto ne va in imposte |
+| 03 | [Materie prime](https://mercuriale.vercel.app/materie-prime) | Petrolio, gas, metalli e agricole, con storico fino a 10 anni |
+| 04 | [Province italiane](https://mercuriale.vercel.app/italia) | Benzina e gasolio, self e servito, nelle 107 province, dai prezzi comunicati ogni giorno da ciascun distributore. Una pagina per provincia |
+| 05 | [Traffico marittimo](https://mercuriale.vercel.app/traffico-marittimo) | Navi in transito a Hormuz, Bab el-Mandeb e Suez contro il traffico normale, con mappa e grafico accanto al Brent |
+| 06 | [Inflazione](https://mercuriale.vercel.app/inflazione) | Variazione annua dei prezzi al consumo (indice generale, carrello della spesa, alimentari, beni energetici) e indice dal 2016 |
 
-Pagine di servizio: [Metodologia](https://commodity-tracker-one-delta.vercel.app/metodologia)
-(fonti, metodi e limiti), [Glossario](https://commodity-tracker-one-delta.vercel.app/glossario),
-[Numeri](https://commodity-tracker-one-delta.vercel.app/numeri) (cifre annuali
-da ADM ed Eurostat) e [Stato dei dati](https://commodity-tracker-one-delta.vercel.app/stato-dati),
+Pagine di servizio: [Metodologia](https://mercuriale.vercel.app/metodologia)
+(fonti, metodi e limiti), [Glossario](https://mercuriale.vercel.app/glossario),
+[Numeri](https://mercuriale.vercel.app/numeri) (cifre annuali
+da ADM ed Eurostat) e [Stato dei dati](https://mercuriale.vercel.app/stato-dati),
 dove si vede quando ogni fonte è stata interrogata l'ultima volta e quali
 valori sono stati corretti.
 
@@ -70,10 +70,10 @@ L'aggiornamento è gestito da cron job schedulati in `vercel.json`, che
 chiamano gli endpoint protetti sotto `src/app/api/cron/`. Ogni esecuzione è
 registrata in `fetch_runs`, e ogni valore che una fonte ripubblica diverso
 finisce nel registro `data_corrections`: entrambi sono consultabili
-pubblicamente in [/stato-dati](https://commodity-tracker-one-delta.vercel.app/stato-dati).
+pubblicamente in [/stato-dati](https://mercuriale.vercel.app/stato-dati).
 Ogni serie ha tre stati di freschezza (aggiornato, in attesa, non aggiornato),
 calcolati sulla cadenza reale della sua fonte: vedi la
-[Metodologia](https://commodity-tracker-one-delta.vercel.app/metodologia).
+[Metodologia](https://mercuriale.vercel.app/metodologia).
 
 ## Stack tecnico
 
@@ -166,7 +166,7 @@ sono coperti dalla licenza del codice.
 Dati pubblici, **nessuna garanzia di accuratezza**. I prezzi sono medie
 nazionali o provinciali o dati di mercato ritardati, non quotazioni in tempo
 reale né prezzi di punti vendita specifici. Vedi la
-[pagina Metodologia](https://commodity-tracker-one-delta.vercel.app/metodologia)
+[pagina Metodologia](https://mercuriale.vercel.app/metodologia)
 per fonti, limiti e frequenza di aggiornamento.
 
 ## Autore

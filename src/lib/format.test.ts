@@ -3,6 +3,7 @@ import {
   currencySymbol,
   formatBillionsEur,
   formatTonnes,
+  formatUpToFourDecimals,
   formatCommodityPrice,
   formatDate,
   formatDateTime,
@@ -138,3 +139,28 @@ describe("formatDecimal / formatIsoDay", () => {
     expect(formatIsoDay("2026-09-20")).toBe("20/09/2026");
   });
 });
+
+describe("formatUpToFourDecimals", () => {
+  it("distingue correzioni di carburante che a 3 decimali sembrano identiche", () => {
+    // Il caso del bug: 1.9588 -> 1.9592 mostrava "1,959 → 1,959".
+    expect(formatUpToFourDecimals(1.9588, 3)).toBe("1,9588");
+    expect(formatUpToFourDecimals(1.9592, 3)).not.toBe(formatUpToFourDecimals(1.9588, 3));
+  });
+
+  it("i carburanti con meno decimali restano a 3", () => {
+    expect(formatUpToFourDecimals(1.9, 3)).toBe("1,900");
+    expect(formatUpToFourDecimals(1.959, 3)).toBe("1,959");
+  });
+
+  it("gli indici NIC senza zeri inutili", () => {
+    expect(formatUpToFourDecimals(103.6, 0)).toBe("103,6");
+    expect(formatUpToFourDecimals(103.3, 0)).toBe("103,3");
+    expect(formatUpToFourDecimals(103, 0)).toBe("103");
+  });
+
+  it("separatore delle migliaia e al massimo 4 decimali", () => {
+    expect(formatUpToFourDecimals(13542.82091, 2)).toBe("13.542,8209");
+    expect(formatUpToFourDecimals(1.5, 2)).toBe("1,50");
+  });
+});
+
