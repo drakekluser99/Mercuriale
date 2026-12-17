@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { fetchConTimeout } from "./conTimeout";
 
 /**
  * Fetcher del file STORICO del bollettino petrolifero della Commissione
@@ -180,7 +181,11 @@ export interface EuFuelHistoryOptions {
  * ponderata — e scaricare 4,3 MB due volte sarebbe solo spreco.
  */
 export async function downloadEuHistoryWorkbook(): Promise<ExcelJS.Workbook> {
-  const res = await fetch(EU_HISTORY_URL);
+  // 30 s: misurato il 17 dic 2026, lo storico (4,5 MB) arriva in 0,86 s a freddo.
+  const res = await fetchConTimeout(EU_HISTORY_URL, {
+    fonte: "storico bollettino UE",
+    ms: 30_000,
+  });
   if (!res.ok) {
     throw new Error(`Download del file storico UE fallito: HTTP ${res.status}`);
   }

@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { fetchConTimeout } from "./conTimeout";
 
 /**
  * Carburanti in Svizzera — blocco D, parte 3 (15 set 2026).
@@ -94,7 +95,10 @@ export function pickCurrentAsset(assets: BfsAsset[]): number {
 }
 
 export async function downloadBfsWorkbook(damId: number): Promise<ExcelJS.Workbook> {
-  const res = await fetch(`${BFS_API}/${damId}/master`);
+  const res = await fetchConTimeout(`${BFS_API}/${damId}/master`, {
+    fonte: `tabella BFS ${damId}`,
+    ms: 15_000,
+  });
   if (!res.ok) throw new Error(`Download tabella BFS ${damId}: HTTP ${res.status}`);
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(await res.arrayBuffer());

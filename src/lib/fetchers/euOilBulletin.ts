@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { fetchConTimeout } from "./conTimeout";
 
 /**
  * NON PIÙ COLLEGATO AL CRON (3 set 2026).
@@ -60,7 +61,11 @@ export interface EuFuelPricePoint {
  * 1000 prima di salvarli come "prezzo al litro".
  */
 export async function fetchEuFuelPrices(): Promise<EuFuelPricePoint[]> {
-  const res = await fetch(EU_OIL_BULLETIN_URL);
+  // 15 s: misurato il 17 dic 2026, il bollettino (16,9 KB) arriva in 0,3-0,35 s.
+  const res = await fetchConTimeout(EU_OIL_BULLETIN_URL, {
+    fonte: "bollettino UE (prezzi con tasse)",
+    ms: 15_000,
+  });
   if (!res.ok) {
     throw new Error(`Download del bollettino UE fallito: HTTP ${res.status}`);
   }
