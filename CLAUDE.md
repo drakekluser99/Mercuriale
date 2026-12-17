@@ -951,6 +951,22 @@ cron di `fetch-eurostat-energy` (16 UTC), `fetch-igi-gas` (17 UTC),
 `fetch-pun-prices` (18 UTC) da verificare in `/stato-dati` dopo la prima
 esecuzione.
 
+**Aggiornamento 2 dello stesso 17/12 (pomeriggio).** Fase 8 parte 2, PR #44
+in produzione: pagina `/prezzi-all-ingrosso` (sezione 08, «Prezzi
+all'ingrosso dell'energia»): PUN (219,51 €/MWh del 17/12/2026, −6,5% a 30
+giorni, +82,7% sull'anno prima) e IGI (72,08 €/MWh, −14,3%, +134,6%),
+schede, grafici (PUN 400 giorni, IGI dall'inizio), tabella «Mese per mese»
+a 12 mesi, blocchi «Cosa sono PUN e IGI» e «Limiti», nota Fonte GME,
+metodologia 07 (Codice sorgente → 08, API pubblica → 09), ottava anteprima
+in home (fonti in linea 8/8), README. La barra delle sezioni con 9 voci
+non stava più in 1280 px: da `lg` px-1.5, gap-1, tracking 0.05em e
+scrollbar orizzontale nascosta (9 voci in 1127 px su 1265). Test 309 → 346.
+La mail di consenso al GME è stata inviata il 17/12 alle 12:07 da
+drakekluser99@gmail.com (oggetto «Richiesta di consenso alla
+ripubblicazione del PUN Index GME e dell'IGI sul sito Mercuriale»): la
+risposta, se arriva, va salvata e annotata in pagina (e in `/opt/data/
+mercuriale/email-gme.md`).
+
 **PUNTO DI RIPRESA — 25 set 2026 (Claude Code nel cloud, dopo le PR
 #29–#33).** Leggere questo blocco per primo. Il
 dettaglio è nelle voci in fondo a questa sezione: "Traffico marittimo",
@@ -2815,6 +2831,14 @@ sezione). Resta aperto:
   Backfill eseguiti: 2214 righe Eurostat, 4004 giorni PUN dal 2016,
   1247 giorni IGI dal 20/07/2023. Dati GME: avvertenza di consenso GME
   nel commento di `gmeSession.ts` — da chiedere prima della UI.
+
+- **Prezzi all'ingrosso — UI (fase 8 parte 2, PR #44) — 17 dic 2026.**
+  `/prezzi-all-ingrosso` sezione 08 (`WholesaleSection`, `WholesaleChart`,
+  `wholesaleStats` +32 test, `getWholesaleHistory`, `loadWholesale`,
+  `formatMwhPrice`, `formatIsoDayShort`); barra: 9 voci con px-1.5/lg,
+  gap-1, tracking 0.05em e scrollbar nascosta; metodologia 07 + rinumero
+  08/09; README. Aperto: il riquadro «Come citare questi dati» (CiteBox.tsx)
+  elenca ancora le fonti di settembre senza Eurostat e senza GME.
 
 ## Skill: vercel-react-best-practices
 
