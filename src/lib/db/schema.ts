@@ -567,3 +567,51 @@ export const consumerPriceIndex = pgTable(
     ).on(table.category, table.recordedAt),
   })
 );
+
+/**
+ * HOUSEHOLD_ENERGY_PRICES
+ * Prezzo di luce e gas per le famiglie, per Paese e semestre (Eurostat,
+ * dataset `nrg_pc_204` elettricità e `nrg_pc_202` gas, 17 dic 2026).
+ *
+ * Una riga per (Paese, combustibile, con/senza tasse, semestre): le due
+ * versioni del prezzo (tutte le tasse incluse, tasse escluse) sono due
+ * righe distinte, non due colonne, perché la fonte le pubblica come due
+ * serie e una può mancare senza l'altra.
+ *
+ * Unità fissa, per questo non ha una colonna: €/kWh, fascia «consumo
+ * medio» della fonte (elettricità 2.500–4.999 kWh/anno; gas 20–199 GJ/anno,
+ * chiesto in kWh). Se un giorno si aggiungesse un'altra fascia, la fascia
+ * entrerebbe nella chiave unica.
+ */
+export const householdEnergyPrices = pgTable(
+  "household_energy_prices",
+  {
+    id: serial("id").primaryKey(),
+    // Il codice Eurostat: ISO a due lettere con l'eccezione di `EL` per la
+    // Grecia, più l'aggregato `EU27_2020`. Si traduce in nome solo nella UI.
+    geo: text("geo").notNull(),
+    // 'electricity' | 'gas'
+    fuelType: text("fuel_type").notNull(),
+    // true = tutte le tasse e gli oneri inclusi (I_TAX), false = tasse
+    // escluse (X_TAX).
+    taxIncluded: boolean("tax_included").notNull(),
+    // €/kWh a 4 decimali, come li pubblica la fonte (es. 0.3142).
+    price: numeric("price", { precision: 8, scale: 4 }).notNull(),
+    // Il semestre come lo scrive la fonte, "AAAA-S1" / "AAAA-S2".
+    period: text("period").notNull(),
+    // Primo giorno del semestre a mezzanotte UTC (S1 → 1 gen, S2 → 1 lug):
+    // serve a ordinare lo storico e a misurare la freschezza. Timestamp e
+    // non `date`, come tutte le altre tabelle.
+    recordedAt: timestamp("recorded_at").notNull(),
+    retrievedAt: timestamp("retrieved_at"),
+    // Il run che ha scritto la riga per ultimo; nullable (vedi fetchRunLog.ts).
+    fetchRunId: integer("fetch_run_id").references(() => fetchRuns.id),
+    source: text("source").notNull().default("eurostat_energy"),
+  },
+  (table) => ({
+    // Bersaglio dell'upsert: un solo prezzo per serie e semestre.
+    geoFuelTaxRecordedUnique: uniqueIndex(
+      "household_energy_prices_geo_fuel_tax_recorded_at_unique"
+    ).on(table.geo, table.fuelType, table.taxIncluded, table.recordedAt),
+  })
+);

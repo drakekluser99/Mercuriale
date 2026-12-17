@@ -31,7 +31,8 @@
     "backfill:ch-fuel": "tsx scripts/backfill.ts ch-fuel",
     "backfill:chokepoints": "tsx scripts/backfill-chokepoints.ts",
     "chokepoint:baselines": "tsx scripts/chokepoint-baselines.ts",
-    "backfill:nic": "tsx scripts/backfill-nic.ts"
+    "backfill:nic": "tsx scripts/backfill-nic.ts",
+    "backfill:eurostat-energy": "tsx scripts/backfill-eurostat-energy.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
