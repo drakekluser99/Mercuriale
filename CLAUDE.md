@@ -935,6 +935,22 @@ aperta, 208 test verdi su `main`. Unico allarme in `/stato-dati`:
 concluso). Causa trovata e corretta: vedi voce «US fuel, tetto di 10 s»
 in fondo. L'elenco delle PR sotto è quello della sessione del 25 set.
 
+**Aggiornamento dello stesso 17/12 (sessione con la squadra di subagenti).**
+Tutto in `main` e in produzione: #37 (fix EIA), #39 e #40 (correzioni a 4
+decimali, dominio `mercuriale.vercel.app`, righe vecchio = nuovo nascoste),
+#38 + #41 (**fase 7 completa**: luce e gas in casa, Eurostat → pagina
+`/energia` sezione 07, migrazione 0015, backfill 2214 righe), #42 (**fase 8
+parte 1**: PUN e IGI gas da GME → tabella `wholesale_prices`, cron 18 e
+17 UTC, migrazione 0016, backfill 4004 giorni PUN dal 2016 e 1247 IGI).
+Test su `main`: 287. Le migrazioni 0015 e 0016 sono state applicate col
+SQL Editor di Neon e registrate a mano in `drizzle.__drizzle_migrations`
+(hash sha256 del file con fine riga CRLF): `npm run db:migrate` risulta
+pulito. **Resta**: la UI della fase 8 (pagina prezzi all'ingrosso), la mail
+di consenso a info@mercatoelettrico.org prima di pubblicare dati GME, e il
+cron di `fetch-eurostat-energy` (16 UTC), `fetch-igi-gas` (17 UTC),
+`fetch-pun-prices` (18 UTC) da verificare in `/stato-dati` dopo la prima
+esecuzione.
+
 **PUNTO DI RIPRESA — 25 set 2026 (Claude Code nel cloud, dopo le PR
 #29–#33).** Leggere questo blocco per primo. Il
 dettaglio è nelle voci in fondo a questa sezione: "Traffico marittimo",
@@ -2787,6 +2803,18 @@ sezione). Resta aperto:
   UI (pagina, home, metodologia, README) — fase 7 parte 2 — e sul PC di
   Yuri restano `npm run db:migrate` (applica 0015) e
   `npm run backfill:eurostat-energy -- --save` (2214 righe a secco).
+
+- **Fase 7 completa (luce e gas in casa, Eurostat) e fase 8 parte 1 (PUN
+  + IGI gas, GME) — 17 dic 2026.** Fase 7: PR #38 (strato dati) e #41 (UI:
+  `/energia` sezione 07, schede Italia/UE27, tabelle per Paese, grafico
+  dal 2016, voce «Energia» nella barra, settima anteprima in home,
+  metodologia 06; 270 test). Fase 8: PR #42 — `wholesale_prices` (PUN
+  media giornaliera, IGI giornaliero), sessione GME fresca per chiamata
+  (pagina PUN → cookie + token), cron 18 e 17 UTC, freschezza `gme_pun`
+  (1+2) e `gme_igi` (2+3), `backfill:pun` / `backfill:igi`; 287 test.
+  Backfill eseguiti: 2214 righe Eurostat, 4004 giorni PUN dal 2016,
+  1247 giorni IGI dal 20/07/2023. Dati GME: avvertenza di consenso GME
+  nel commento di `gmeSession.ts` — da chiedere prima della UI.
 
 ## Skill: vercel-react-best-practices
 
