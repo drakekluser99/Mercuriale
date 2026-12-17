@@ -615,3 +615,42 @@ export const householdEnergyPrices = pgTable(
     ).on(table.geo, table.fuelType, table.taxIncluded, table.recordedAt),
   })
 );
+
+/**
+ * Prezzi all'ingrosso (fase 8, GME): una riga per MERCATO e GIORNO.
+ *
+ *   - `pun`: PUN Index GME dell'elettricità (MGP). Valore = MEDIA ARITMETICA
+ *     SEMPLICE delle ore del giorno, non pesata sui volumi; i giorni con ore
+ *     mancanti non si salvano (vedi gmePun.ts). Le ore non si conservano:
+ *     lo storico dal 2005 sarebbero 175 mila righe inutili per i grafici.
+ *   - `igi`: Italian Gas Index (gas al PSV), valore giornaliero della fonte.
+ *     NON è il PSV day-ahead ICIS di ARERA (vedi gmeIgi.ts).
+ *
+ * Fonte GME: uso personale/non commerciale; ridistribuire richiede il
+ * consenso scritto del GME (vedi gmeSession.ts).
+ */
+export const wholesalePrices = pgTable(
+  "wholesale_prices",
+  {
+    id: serial("id").primaryKey(),
+    // 'pun' | 'igi'
+    market: text("market").notNull(),
+    // €/MWh a 2 decimali (la fonte dà 2 decimali per l'IGI; la media del
+    // PUN si arrotonda a 2).
+    price: numeric("price", { precision: 10, scale: 2 }).notNull(),
+    // Il giorno del dato (italiano, senza ora) a mezzanotte UTC. Timestamp
+    // e non `date`, come tutte le altre tabelle.
+    recordedAt: timestamp("recorded_at").notNull(),
+    retrievedAt: timestamp("retrieved_at"),
+    // Il run che ha scritto la riga per ultimo; nullable (vedi fetchRunLog.ts).
+    fetchRunId: integer("fetch_run_id").references(() => fetchRuns.id),
+    source: text("source").notNull(),
+  },
+  (table) => ({
+    // Bersaglio dell'upsert: un solo prezzo per mercato e giorno.
+    marketRecordedUnique: uniqueIndex("wholesale_prices_market_recorded_at_unique").on(
+      table.market,
+      table.recordedAt
+    ),
+  })
+);
