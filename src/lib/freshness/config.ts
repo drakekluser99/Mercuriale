@@ -78,4 +78,15 @@ export const FRESHNESS_CONFIG: Record<string, FreshnessConfig> = {
   // 16/10). 77 sono quindi ancora "aggiornato"; 10 di tolleranza per un
   // calendario che slitta (es. le uscite di agosto).
   istat_nic: { expectedIntervalDays: 77, graceDays: 10, label: 'ISTAT NIC (mensile)' },
+
+  // Eurostat, prezzi di luce e gas per le famiglie (17 dic 2026): dato
+  // SEMESTRALE datato al primo giorno del semestre (S1 → 1 gen, S2 → 1 lug)
+  // e pubblicato con un ritardo LUNGO: 2026-S1 (1/1) è uscito il 19/10/2026,
+  // cioè 291 giorni dopo la sua data. Il semestre successivo esce 6 mesi
+  // dopo (~182 giorni): subito prima della sua uscita il dato più recente
+  // ha quindi circa 291 + 182 = 473 giorni ed è ancora il funzionamento
+  // normale, non un ritardo. 475 giorni = quel ciclo; 45 di tolleranza per
+  // un'uscita che slitta (il cron quotidiano porta il dato appena esce).
+  // Oltre i 520 giorni c'è davvero qualcosa che non va.
+  eurostat_energy: { expectedIntervalDays: 475, graceDays: 45, label: 'Eurostat energia famiglie (semestrale)' },
 };

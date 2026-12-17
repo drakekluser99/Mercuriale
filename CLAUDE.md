@@ -2771,6 +2771,23 @@ sezione). Resta aperto:
   settimana 14/12 era già in tabella da un run precedente (l'API EIA è
   settimanale: il sito non mostra buchi).
 
+- **Luce e gas in casa, strato dati Eurostat (17 dic 2026, fase 7 parte 1).**
+  Nuova fonte: prezzi di elettricità (`nrg_pc_204`, fascia KWH2500-4999) e
+  gas (`nrg_pc_202`, fascia GJ20-199) per le famiglie, 27 Paesi UE +
+  `EU27_2020`, con e senza tasse (`I_TAX`/`X_TAX`), €/kWh, semestrali dal
+  2016-S1 (source `eurostat_energy`, job `fetch-eurostat-energy`, cron
+  `0 16 * * *`, `maxDuration` 30, timeout 20 s per richiesta con messaggio
+  italiano). Tabella `household_energy_prices` (migrazione `0015`) con
+  upsert su (geo, fuel_type, tax_included, recorded_at) e revisioni in
+  `data_corrections`. Freschezza: 475 giorni + 45 (la fonte pubblica con
+  ~291 giorni di ritardo e un semestre ogni ~182). Dati verificati:
+  2026-S1 Italia 0,3142 e UE27 0,2832 €/kWh (elettricità, con tasse);
+  gas: Cipro e Malta non esistono nella fonte, Finlandia senza valori,
+  Polonia 16 semestri su 21, Grecia 20. Test: 211 → 252. NON ancora fatto:
+  UI (pagina, home, metodologia, README) — fase 7 parte 2 — e sul PC di
+  Yuri restano `npm run db:migrate` (applica 0015) e
+  `npm run backfill:eurostat-energy -- --save` (2214 righe a secco).
+
 ## Skill: vercel-react-best-practices
 
 Skill installata in .claude/skills/vercel-react-best-practices/.
