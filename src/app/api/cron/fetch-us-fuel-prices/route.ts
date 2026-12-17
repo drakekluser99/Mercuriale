@@ -23,7 +23,14 @@ import { isAuthorizedCronRequest } from "@/lib/cronAuth";
 // Le 23 UTC (non le 18) per stare il più tardi possibile nella giornata,
 // dopo la pubblicazione americana: su Vercel Hobby il cron può partire
 // fino a 59 minuti dopo, quindi resta comunque entro la stessa data UTC.
-export const maxDuration = 10;
+//
+// DURATA (17 dic 2026): era 10 s, ma l'API EIA può metterci ~25-30 s a
+// rispondere (misurato: TTFB 25,8 s). Il run del 16/12 è stato ucciso dal
+// tetto dei 10 s prima di `finishFetchRun`: in /stato-dati restava
+// "interrotto" senza spiegazione. Ora il tetto è 60 s (come la rotta UE) e
+// il fetch ha a sua volta un timeout di 45 s (vedi eiaUs.ts): se EIA non
+// risponde, il run finisce con ok=false e un messaggio leggibile.
+export const maxDuration = 60;
 
 const SOURCE = "eia_us";
 

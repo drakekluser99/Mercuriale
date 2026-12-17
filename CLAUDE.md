@@ -927,6 +927,14 @@ decorative. Escluso per ora: redesign totale, Oceania/LatAm,
 estrapolazioni causali. (Media UE ponderata e storico lungo, esclusi in
 origine, sono stati fatti il 15 set 2026: vedi i blocchi A e C in fondo.)
 
+**PUNTO DI RIPRESA — 17 dic 2026 (ripresa del progetto dopo quasi tre
+mesi).** Il progetto era fermo dal 25 set 2026. Situazione trovata: sito in
+produzione vivo (HTTP 200), `/api/data` aggiornato, nessuna PR o issue
+aperta, 208 test verdi su `main`. Unico allarme in `/stato-dati`:
+`fetch-us-fuel-prices` era `interrotto` (run del 16/12 partito e mai
+concluso). Causa trovata e corretta: vedi voce «US fuel, tetto di 10 s»
+in fondo. L'elenco delle PR sotto è quello della sessione del 25 set.
+
 **PUNTO DI RIPRESA — 25 set 2026 (Claude Code nel cloud, dopo le PR
 #29–#33).** Leggere questo blocco per primo. Il
 dettaglio è nelle voci in fondo a questa sezione: "Traffico marittimo",
@@ -2744,6 +2752,24 @@ sezione). Resta aperto:
   settima sezione di lunghezza media (~150 px) starebbe appena: se si
   aggiunge, rimisurare con Playwright (`scrollWidth` contro
   `clientWidth` della striscia).
+
+- **US fuel, tetto di 10 s contro un'API EIA da ~26 s (17 dic 2026).** In
+  `/stato-dati` il cron `fetch-us-fuel-prices` del 16/12 risultava
+  `interrotto` (run inserito in `fetch_runs` ma mai chiuso). Misurata
+  l'API EIA dall'esterno: risponde 200 con i dati giusti (settimana
+  14/12: benzina 3,393 $/gal, diesel 5,015 $/gal) ma con TTFB di **25,8 s**
+  su una risposta di 3,6 KB — lentezza della fonte, non nostra. Con
+  `maxDuration = 10` la funzione Vercel veniva uccisa prima di
+  `finishFetchRun`, quindi il run restava senza esito né messaggio.
+  Correzione: `maxDuration` 60 (come la rotta UE, in `vercel.json` la
+  cadenza resta 23 UTC) e `fetchEia()` in `eiaUs.ts` con
+  `AbortSignal.timeout(45 s)` che trasforma il timeout in un errore
+  leggibile («EIA API: nessuna risposta entro 45 secondi»), registrato in
+  `error_text`; il cron del giorno dopo riprova. Test nuovi in
+  `eiaUs.test.ts` (3: parsing/conversione, timeout, HTTP 503): 208 → 211.
+  Nota: il run del 16/12 non aveva salvato nulla, ma il dato della
+  settimana 14/12 era già in tabella da un run precedente (l'API EIA è
+  settimanale: il sito non mostra buchi).
 
 ## Skill: vercel-react-best-practices
 

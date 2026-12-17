@@ -43,6 +43,34 @@ export interface UsFuelPricePoint {
 
 const GALLONS_TO_LITERS = 3.785411784; // conversione esatta, non un'approssimazione
 
+// L'API EIA può rispondere con parecchi secondi di ritardo: misurato il
+// 17 dic 2026, TTFB di 25,8 s per una risposta di 3,6 KB (dati della
+// settimana 14/12). Senza un tetto esplicito la funzione serverless viene
+// uccisa dalla piattaforma prima di poter registrare l'esito (vedi
+// `maxDuration` nella route): il run resta "interrotto" e non dice perché.
+// Con il timeout il run fallisce in modo pulito con un messaggio leggibile
+// e il cron del giorno dopo riprova.
+const TIMEOUT_MS = 45000;
+
+async function fetchEia(url: string): Promise<Response> {
+  try {
+    return await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (err) {
+    // AbortSignal.timeout lancia un TimeoutError (DOMException) o, in
+    // alcune versioni di Node, un AbortError: entrambi diventano lo stesso
+    // messaggio, che finisce in `fetch_runs.error_text`.
+    if (
+      err instanceof Error &&
+      (err.name === "TimeoutError" || err.name === "AbortError")
+    ) {
+      throw new Error(
+        `EIA API: nessuna risposta entro ${TIMEOUT_MS / 1000} secondi`
+      );
+    }
+    throw err;
+  }
+}
+
 export async function fetchUsFuelPrices(
   apiKey: string
 ): Promise<UsFuelPricePoint[]> {
@@ -57,7 +85,7 @@ export async function fetchUsFuelPrices(
   url.searchParams.append("sort[0][direction]", "desc");
   url.searchParams.set("length", "10"); // ultime righe, ne basta 1 per prodotto ma teniamo margine
 
-  const res = await fetch(url.toString());
+  const res = await fetchEia(url.toString());
   if (!res.ok) {
     throw new Error(`EIA API ha risposto HTTP ${res.status}`);
   }
@@ -142,7 +170,7 @@ export async function fetchUsFuelHistory(
   url.searchParams.set("length", "5000"); // massimo consentito dall'API v2
   if (options.fromDate) url.searchParams.set("start", options.fromDate);
 
-  const res = await fetch(url.toString());
+  const res = await fetchEia(url.toString());
   if (!res.ok) {
     throw new Error(`EIA API ha risposto HTTP ${res.status}`);
   }
