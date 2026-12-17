@@ -23,6 +23,12 @@ describe("sectionForPath", () => {
     expect(sectionForPath("/metodologia")).toBeNull();
   });
 
+  it("riconosce /prezzi-all-ingrosso e le sue sotto-pagine", () => {
+    expect(sectionForPath("/prezzi-all-ingrosso")).toBe("/prezzi-all-ingrosso");
+    expect(sectionForPath("/prezzi-all-ingrosso/x")).toBe("/prezzi-all-ingrosso");
+    expect(sectionForPath("/prezzi-all-ingrossoo")).toBeNull();
+  });
+
   it("riconosce /energia e le sue sotto-pagine", () => {
     expect(sectionForPath("/energia")).toBe("/energia");
     expect(sectionForPath("/energia/qualcosa")).toBe("/energia");
@@ -31,8 +37,8 @@ describe("sectionForPath", () => {
 });
 
 describe("SECTION_PAGES", () => {
-  it("ha sette sezioni numerate da 01 a 07, in ordine, con indirizzi unici", () => {
-    expect(SECTION_PAGES.map((p) => p.number)).toEqual(["01", "02", "03", "04", "05", "06", "07"]);
+  it("ha otto sezioni numerate da 01 a 08, in ordine, con indirizzi unici", () => {
+    expect(SECTION_PAGES.map((p) => p.number)).toEqual(["01", "02", "03", "04", "05", "06", "07", "08"]);
     expect(new Set(SECTION_PAGES.map((p) => p.href)).size).toBe(SECTION_PAGES.length);
   });
 
@@ -41,5 +47,12 @@ describe("SECTION_PAGES", () => {
     expect(energia.number).toBe("07");
     expect(energia.title).toBe("Luce e gas in casa");
     expect(energia.label).toBe("Energia");
+  });
+
+  it("la sezione 08 è «Prezzi all'ingrosso dell'energia» con etichetta corta", () => {
+    const p = sectionPage("/prezzi-all-ingrosso");
+    expect(p.number).toBe("08");
+    expect(p.title).toBe("Prezzi all'ingrosso dell'energia");
+    expect(p.label).toBe("All'ingrosso");
   });
 });

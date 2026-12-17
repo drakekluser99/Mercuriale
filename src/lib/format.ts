@@ -221,3 +221,26 @@ export function formatSemester(period: string): string {
   if (!m) return period;
   return `${m[2] === "1" ? "primo" : "secondo"} semestre ${m[1]}`;
 }
+
+/**
+ * Prezzo all'ingrosso dell'energia, €/MWh a 2 decimali con la virgola
+ * italiana (219,51): è la precisione con cui il GME pubblica PUN e IGI.
+ * L'unità la scrive il chiamante.
+ */
+export function formatMwhPrice(value: number): string {
+  return nf(2).format(value);
+}
+
+const MONTH_SHORT_IT = [
+  "gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic",
+];
+
+/**
+ * Un giorno "AAAA-MM-GG" in breve per l'asse di un grafico ("17 dic 2026").
+ * Come `formatIsoDay`, senza passare da `Date`. Un valore inatteso resta com'è.
+ */
+export function formatIsoDayShort(day: string): string {
+  const m = /^(\d{4})-(0[1-9]|1[0-2])-(\d{2})$/.exec(day);
+  if (!m) return day;
+  return `${Number(m[3])} ${MONTH_SHORT_IT[Number(m[2]) - 1]} ${m[1]}`;
+}

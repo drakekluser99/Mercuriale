@@ -15,11 +15,13 @@ import {
   chokepointTransits,
   consumerPriceIndex,
   householdEnergyPrices,
+  wholesalePrices,
 } from "./schema";
 import type { SwissFuelRow } from "@/lib/swissFuel";
 import type { EuWeightedAverageRow } from "@/lib/euWeightedAverage";
 import type { ChokepointRow } from "@/lib/chokepointStatus";
 import type { NicRow } from "@/lib/inflation";
+import type { WholesaleMarket, WholesalePoint } from "@/lib/wholesaleStats";
 import type { HouseholdEnergyRow, FuelType } from "@/lib/householdEnergyStats";
 
 export interface LatestCommodityPrice {
@@ -638,4 +640,38 @@ export async function getHouseholdEnergyHistory(): Promise<HouseholdEnergyRow[]>
     )
     .orderBy(householdEnergyPrices.recordedAt);
   return rows.map(toHouseholdEnergyRow);
+}
+
+/**
+ * Prezzi all'ingrosso (GME, fase 8): le medie giornaliere di PUN e IGI in
+ * €/MWh, già raggruppate per mercato e in ordine di giorno. Una query sola,
+ * con finestre diverse:
+ * - IGI: tutto lo storico (dal 20 lug 2023, circa 1.250 giorni);
+ * - PUN: dal 1° gennaio dell'anno PRECEDENTE all'ultimo dato (da 365 a 730
+ *   giorni): basta per grafico a 400 giorni, minimo/massimo a 365 giorni,
+ *   confronto con l'anno prima e media dell'ultimo anno solare. Il resto
+ *   dei 4.000 giorni dal 2016 resta nel database e non serve alla pagina.
+ * Il giorno esce come "AAAA-MM-GG" (recorded_at è la mezzanotte UTC).
+ */
+export async function getWholesaleHistory(): Promise<Record<WholesaleMarket, WholesalePoint[]>> {
+  const rows = await db
+    .select({
+      market: wholesalePrices.market,
+      price: wholesalePrices.price,
+      recordedAt: wholesalePrices.recordedAt,
+    })
+    .from(wholesalePrices)
+    .where(
+      sql`${wholesalePrices.market} = 'igi' or ${wholesalePrices.recordedAt} >= (
+        select date_trunc('year', max(w.recorded_at)) - interval '1 year'
+        from wholesale_prices w where w.market = ${wholesalePrices.market}
+      )`
+    )
+    .orderBy(wholesalePrices.recordedAt);
+  const out: Record<WholesaleMarket, WholesalePoint[]> = { pun: [], igi: [] };
+  for (const r of rows) {
+    if (r.market !== "pun" && r.market !== "igi") continue;
+    out[r.market].push({ day: r.recordedAt.toISOString().slice(0, 10), value: Number(r.price) });
+  }
+  return out;
 }

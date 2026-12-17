@@ -26,6 +26,7 @@ import {
   Ship,
   Percent,
   Zap,
+  TrendingUp,
   LayoutGrid,
   type LucideIcon,
 } from "lucide-react";
@@ -40,6 +41,7 @@ const ICONS: Record<string, LucideIcon> = {
   "/traffico-marittimo": Ship,
   "/inflazione": Percent,
   "/energia": Zap,
+  "/prezzi-all-ingrosso": TrendingUp,
 };
 
 const ITEMS = [
@@ -70,7 +72,16 @@ export function SectionNav() {
       // (per HeroBackdrop) e "intrappolerebbe" l'elemento sticky.
       className="sticky top-0 z-30 border-b border-system-chrome-border bg-system-chrome text-system-chrome-ink"
     >
-      <div ref={stripRef} className="mx-auto flex max-w-7xl overflow-x-auto">
+      <div
+        ref={stripRef}
+        // 17 dic 2026: con l'ottava voce (08 All'ingrosso) la striscia non
+        // stava più in 1327 px su PC (max-w-7xl = 1280): da `lg` padding,
+        // spaziatura e tracking si stringono di poco e le nove voci tornano
+        // a stare. La barra di scorrimento nativa resta nascosta: sotto
+        // `lg` (e su schermi stretti) la striscia si scorre ancora col
+        // touch o la rotella, e la voce attiva si porta in vista da sola.
+        className="mx-auto flex max-w-7xl overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {ITEMS.map(({ href, label, number }) => {
           const Icon = ICONS[href] ?? Globe2;
           // La home è attiva solo su "/" esatto; le sezioni anche sulle
@@ -87,7 +98,7 @@ export function SectionNav() {
               href={href}
               // `aria-current="page"`: per uno screen reader, "sei qui".
               aria-current={current}
-              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-l border-l-system-chrome-border px-4 py-3 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors first:border-l-0 hover:bg-white/[0.03] hover:text-system-chrome-accent sm:px-5 lg:px-3 ${
+              className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 border-l border-l-system-chrome-border px-4 py-3 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors first:border-l-0 hover:bg-white/[0.03] hover:text-system-chrome-accent sm:px-5 lg:gap-1 lg:px-1.5 lg:tracking-[0.05em] ${
                 isActive
                   ? "border-b-system-chrome-accent bg-white/[0.05] text-system-chrome-accent"
                   : "border-b-transparent text-system-chrome-ink-muted"
