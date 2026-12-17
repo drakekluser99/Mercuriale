@@ -71,7 +71,10 @@ interface BfsAsset {
 
 /** Il `damId` della versione in vigore della tabella. */
 export async function findCurrentBfsAssetId(): Promise<number> {
-  const res = await fetch(`${BFS_API}?orderNr=${BFS_ORDER_NR}&language=de`);
+  const res = await fetchConTimeout(
+    `${BFS_API}?orderNr=${BFS_ORDER_NR}&language=de`,
+    { fonte: "catalogo BFS", ms: 15_000 },
+  );
   if (!res.ok) throw new Error(`Catalogo BFS: HTTP ${res.status}`);
   const body = (await res.json()) as { data?: BfsAsset[] };
   return pickCurrentAsset(body.data ?? []);
