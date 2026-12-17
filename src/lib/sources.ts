@@ -47,7 +47,8 @@ export const SOURCES: Record<SourceId, SourceMeta> = {
     label: "Agenzia delle Dogane e dei Monopoli",
     kind: "primaria",
   },
-  // Blocco D (15 set 2026): cifre annuali della raccolta /numeri. Ufficio
+  // Blocco D (15 set 2026): cifre annuali della raccolta /numeri. Dal 17 dic
+  // 2026 anche i prezzi semestrali di luce e gas in casa (/energia). Ufficio
   // statistico dell'UE: fonte primaria come le altre istituzionali.
   eurostat: {
     label: "Eurostat",

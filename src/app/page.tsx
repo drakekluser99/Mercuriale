@@ -7,13 +7,21 @@ import {
   getNow,
   loadCalculator,
   loadCommodities,
+  loadEnergy,
   loadFuel,
   loadInflation,
   loadItaly,
   loadShipping,
   loadSummary,
 } from "@/lib/dashboard";
-import { formatAtMonth, formatDecimal, formatFuelPrice, formatPercent } from "@/lib/format";
+import {
+  formatAtMonth,
+  formatDecimal,
+  formatEnergyPrice,
+  formatFuelPrice,
+  formatPercent,
+  formatSemester,
+} from "@/lib/format";
 import { sectionPage } from "@/lib/siteNav";
 
 export const dynamic = "force-dynamic";
@@ -27,15 +35,15 @@ export const dynamic = "force-dynamic";
  * - qui restano la fascia dei valori, la sintesi della settimana e una
  *   cifra chiave per ogni sezione, con il link alla sua pagina;
  * - il dettaglio (mappe, tabelle, grafici, calcolatore) vive in /europa,
- *   /calcolatore, /materie-prime, /italia, /traffico-marittimo e
- *   /inflazione (elenco in src/lib/siteNav.ts).
+ *   /calcolatore, /materie-prime, /italia, /traffico-marittimo,
+ *   /inflazione e /energia (elenco in src/lib/siteNav.ts).
  *
  * I dati arrivano da src/lib/dashboard.ts, lo stesso modulo che usano le
  * pagine di sezione: i numeri in anteprima sono per costruzione gli stessi
  * che si trovano aprendo la pagina.
  */
 export default async function Home() {
-  const [summary, fuel, commodities, italy, calc, shipping, inflation] = await Promise.all([
+  const [summary, fuel, commodities, italy, calc, shipping, inflation, energyData] = await Promise.all([
     loadSummary(),
     loadFuel(),
     loadCommodities(),
@@ -43,6 +51,7 @@ export default async function Home() {
     loadCalculator(),
     loadShipping(),
     loadInflation(),
+    loadEnergy(),
   ]);
   const now = getNow();
 
@@ -52,6 +61,9 @@ export default async function Home() {
   const italia = sectionPage("/italia");
   const traffico = sectionPage("/traffico-marittimo");
   const inflazione = sectionPage("/inflazione");
+  const energia = sectionPage("/energia");
+  const elec = energyData.electricity;
+  const gasIt = energyData.gas.italy?.withTax ?? null;
   const infl = inflation.headline;
   const energy = inflation.series.find((s) => s.code === "ENRGY");
   const basket = inflation.series.find((s) => s.code === "FOODHPC");
@@ -62,7 +74,7 @@ export default async function Home() {
   return (
     <PageShell
       title="Prezzi di materie prime e carburanti"
-      intro="Dati raccolti da fonti pubbliche — Commissione Europea, EIA, Ministero delle Imprese, ISTAT, Alpha Vantage, IMF PortWatch — aggiornati alla cadenza di ciascuna fonte, con fonte, data e limiti dichiarati."
+      intro="Dati raccolti da fonti pubbliche — Commissione Europea, EIA, Ministero delle Imprese, ISTAT, Eurostat, Alpha Vantage, IMF PortWatch — aggiornati alla cadenza di ciascuna fonte, con fonte, data e limiti dichiarati."
       consultedOn={now}
       backdropPoints={summary.heroSeries}
       headerExtra={summary.lastUpdated && <TickerBand stats={summary.headerStats} />}
@@ -133,8 +145,8 @@ export default async function Home() {
               ? `Di differenza sulla benzina self fra ${italy.spread.highest.provinceName} e ${italy.spread.lowest.provinceName}. Mappa e classifica delle 107 province.`
               : "Mappa e classifica delle 107 province italiane."}
           </SectionPreview>
-          {/* Sei anteprime: tre righe da due. Il traffico marittimo non
-              occupa più tutta la riga, come quando era la quinta e sola. */}
+          {/* Sette anteprime: tre righe da due e una quarta con l'ultima
+              (energia) sola a sinistra; su telefono una colonna. */}
           <SectionPreview
             href={traffico.href}
             number={traffico.number}
@@ -169,6 +181,20 @@ export default async function Home() {
                     : ""
                 }. Schede e grafico dal 2016.`
               : "Prezzi al consumo in Italia, carrello della spesa, alimentari ed energetici: schede e grafico dal 2016."}
+          </SectionPreview>
+          <SectionPreview
+            href={energia.href}
+            number={energia.number}
+            title={energia.title}
+            value={
+              elec.italy?.withTax != null ? `${formatEnergyPrice(elec.italy.withTax)} €/kWh` : null
+            }
+          >
+            {elec.italy?.withTax != null && elec.eu.withTax !== null && elec.period
+              ? `Elettricità per una famiglia italiana, tasse comprese, nel ${formatSemester(elec.period)}: la media UE27 è ${formatEnergyPrice(elec.eu.withTax)} €/kWh${
+                  gasIt !== null ? `; il gas in Italia costa ${formatEnergyPrice(gasIt)} €/kWh` : ""
+                } (Eurostat). Tabelle per Paese e storico dal 2016.`
+              : "Prezzi dell'elettricità e del gas per le famiglie nei 27 paesi UE, con e senza tasse: tabelle per Paese e storico dal 2016."}
           </SectionPreview>
         </div>
       </section>

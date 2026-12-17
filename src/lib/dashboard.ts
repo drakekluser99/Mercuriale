@@ -12,10 +12,17 @@ import {
   getLatestSwissFuelRows,
   getRecentChokepointTransits,
   getConsumerPriceIndex,
+  getLatestHouseholdEnergyPrices,
+  getHouseholdEnergyHistory,
 } from "@/lib/db/queries";
 import { summarizeInflation } from "@/lib/inflation";
 import { buildInflationChart } from "@/lib/inflationChart";
+import {
+  buildEnergyChart,
+  summarizeHouseholdEnergy,
+} from "@/lib/householdEnergyStats";
 import { monthToDate } from "@/lib/fetchers/istatNic";
+import { periodToDate } from "@/lib/fetchers/eurostatEnergy";
 import {
   CHOKEPOINT_SHORT_NAMES,
   furthestFromNormal,
@@ -113,6 +120,21 @@ const chokepointQ = cache(() =>
 const inflationQ = cache(() =>
   getConsumerPriceIndex().catch((err) => {
     console.error("Inflazione non disponibile:", err);
+    return [];
+  })
+);
+// Luce e gas in casa (Eurostat, semestrale): ultimo semestre + storico di
+// Italia e media UE. Accessori: se la tabella non c'è ancora (deploy prima
+// di `db:migrate`) il resto del sito funziona lo stesso.
+const energyLatestQ = cache(() =>
+  getLatestHouseholdEnergyPrices().catch((err) => {
+    console.error("Luce e gas in casa non disponibili:", err);
+    return [];
+  })
+);
+const energyHistoryQ = cache(() =>
+  getHouseholdEnergyHistory().catch((err) => {
+    console.error("Storico luce e gas in casa non disponibile:", err);
     return [];
   })
 );
@@ -384,12 +406,13 @@ function shippingStat(headline: Awaited<ReturnType<typeof loadShipping>>["headli
 // ─── Panoramica (home) ──────────────────────────────────────────────────
 
 export const loadSummary = cache(async () => {
-  const [commodities, fuel, narratives, shipping, inflation] = await Promise.all([
+  const [commodities, fuel, narratives, shipping, inflation, energy] = await Promise.all([
     loadCommodities(),
     loadFuel(),
     narrativesQ(),
     loadShipping(),
     loadInflation(),
+    loadEnergy(),
   ]);
   const now = getNow();
 
@@ -432,6 +455,10 @@ export const loadSummary = cache(async () => {
   // ISTAT (inflazione, 24 set 2026): una cadenza per tutta la fonte.
   if (inflation.freshness) {
     sourceStates.set("istat_nic", inflation.freshness !== "non_aggiornato");
+  }
+  // Eurostat luce e gas (17 dic 2026): una cadenza per tutta la fonte.
+  if (energy.freshness) {
+    sourceStates.set("eurostat_energy", energy.freshness !== "non_aggiornato");
   }
   const sourcesOnline = Array.from(sourceStates.values()).filter(Boolean).length;
   const sourcesTotal = sourceStates.size;
@@ -531,5 +558,37 @@ export const loadInflation = cache(async () => {
     latestMonth,
     freshness,
     run: findRun(runs, "fetch-istat-nic"),
+  };
+});
+
+/**
+ * /energia (17 dic 2026): le due fotografie dell'ultimo semestre
+ * (elettricità e gas), il grafico storico di ciascuna e l'ultimo controllo
+ * del cron. La freschezza è di tutta la fonte, calcolata sul semestre più
+ * recente fra i due combustibili.
+ */
+export const loadEnergy = cache(async () => {
+  const [latest, history, runs] = await Promise.all([
+    energyLatestQ(),
+    energyHistoryQ(),
+    fetchRunsQ(),
+  ]);
+  const now = getNow();
+  const electricity = summarizeHouseholdEnergy(latest, "electricity");
+  const gas = summarizeHouseholdEnergy(latest, "gas");
+  const latestPeriod = [electricity.period, gas.period].filter((p) => p !== null).sort().at(-1) ?? null;
+  const freshness = latestPeriod
+    ? computeFreshness(periodToDate(latestPeriod), getFreshnessConfig("eurostat_energy"), now)
+    : null;
+  return {
+    electricity,
+    gas,
+    latestPeriod,
+    freshness,
+    chart: {
+      electricity: buildEnergyChart(history, "electricity"),
+      gas: buildEnergyChart(history, "gas"),
+    },
+    run: findRun(runs, "fetch-eurostat-energy"),
   };
 });

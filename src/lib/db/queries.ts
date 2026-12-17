@@ -14,11 +14,13 @@ import {
   swissFuelPrices,
   chokepointTransits,
   consumerPriceIndex,
+  householdEnergyPrices,
 } from "./schema";
 import type { SwissFuelRow } from "@/lib/swissFuel";
 import type { EuWeightedAverageRow } from "@/lib/euWeightedAverage";
 import type { ChokepointRow } from "@/lib/chokepointStatus";
 import type { NicRow } from "@/lib/inflation";
+import type { HouseholdEnergyRow, FuelType } from "@/lib/householdEnergyStats";
 
 export interface LatestCommodityPrice {
   symbol: string;
@@ -569,4 +571,71 @@ export async function getConsumerPriceIndex(): Promise<NicRow[]> {
     indexValue: Number(r.indexValue),
     yoyChangePct: r.yoyChangePct === null ? null : Number(r.yoyChangePct),
   }));
+}
+
+function toHouseholdEnergyRow(r: {
+  geo: string;
+  fuelType: string;
+  taxIncluded: boolean;
+  price: string;
+  period: string;
+}): HouseholdEnergyRow {
+  return {
+    geo: r.geo,
+    fuelType: r.fuelType as FuelType,
+    taxIncluded: r.taxIncluded,
+    price: Number(r.price),
+    period: r.period,
+  };
+}
+
+/**
+ * Luce e gas in casa (Eurostat, fase 7): l'ultimo semestre di OGNI
+ * combustibile, con e senza tasse, tutti i geo (27 Stati + EU27_2020).
+ * Un blocco solo, niente N+1: la sottoquery correlata prende il semestre
+ * più recente di quel combustibile, perché elettricità e gas possono
+ * uscire con semestri diversi. Poche decine di righe (2 × 2 × 28).
+ */
+export async function getLatestHouseholdEnergyPrices(): Promise<HouseholdEnergyRow[]> {
+  const rows = await db
+    .select({
+      geo: householdEnergyPrices.geo,
+      fuelType: householdEnergyPrices.fuelType,
+      taxIncluded: householdEnergyPrices.taxIncluded,
+      price: householdEnergyPrices.price,
+      period: householdEnergyPrices.period,
+    })
+    .from(householdEnergyPrices)
+    .where(
+      sql`${householdEnergyPrices.recordedAt} = (
+        select max(h.recorded_at) from household_energy_prices h
+        where h.fuel_type = ${householdEnergyPrices.fuelType}
+      )`
+    );
+  return rows.map(toHouseholdEnergyRow);
+}
+
+/**
+ * Storico semestrale (dal 2016-S1) di Italia e media UE27, con tasse, per
+ * entrambi i combustibili: le due serie del grafico di /energia. Circa 84
+ * righe; una query, ordinata per semestre.
+ */
+export async function getHouseholdEnergyHistory(): Promise<HouseholdEnergyRow[]> {
+  const rows = await db
+    .select({
+      geo: householdEnergyPrices.geo,
+      fuelType: householdEnergyPrices.fuelType,
+      taxIncluded: householdEnergyPrices.taxIncluded,
+      price: householdEnergyPrices.price,
+      period: householdEnergyPrices.period,
+    })
+    .from(householdEnergyPrices)
+    .where(
+      and(
+        inArray(householdEnergyPrices.geo, ["IT", "EU27_2020"]),
+        eq(householdEnergyPrices.taxIncluded, true)
+      )
+    )
+    .orderBy(householdEnergyPrices.recordedAt);
+  return rows.map(toHouseholdEnergyRow);
 }
