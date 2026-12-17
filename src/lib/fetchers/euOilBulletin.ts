@@ -1,5 +1,7 @@
 import ExcelJS from "exceljs";
-import { fetchConTimeout } from "./conTimeout";
+import { fetchConTimeout, leggiBodyConTimeout } from "./conTimeout";
+
+const TIMEOUT = { fonte: "bollettino UE (prezzi con tasse)", ms: 15_000 };
 
 /**
  * NON PIÙ COLLEGATO AL CRON (3 set 2026).
@@ -62,15 +64,12 @@ export interface EuFuelPricePoint {
  */
 export async function fetchEuFuelPrices(): Promise<EuFuelPricePoint[]> {
   // 15 s: misurato il 17 dic 2026, il bollettino (16,9 KB) arriva in 0,3-0,35 s.
-  const res = await fetchConTimeout(EU_OIL_BULLETIN_URL, {
-    fonte: "bollettino UE (prezzi con tasse)",
-    ms: 15_000,
-  });
+  const res = await fetchConTimeout(EU_OIL_BULLETIN_URL, TIMEOUT);
   if (!res.ok) {
     throw new Error(`Download del bollettino UE fallito: HTTP ${res.status}`);
   }
 
-  const buffer = await res.arrayBuffer();
+  const buffer = await leggiBodyConTimeout(res, TIMEOUT);
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(buffer);
 

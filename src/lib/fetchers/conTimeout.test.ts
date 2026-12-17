@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fetchConTimeout } from "./conTimeout";
+import { fetchConTimeout, leggiBodyConTimeout } from "./conTimeout";
 
 // Il punto del test non è `AbortSignal.timeout` (lo fa Node): è che l'errore
 // arrivi con un messaggio leggibile in `fetch_runs.error_text`, invece del
@@ -43,6 +43,27 @@ describe("fetchConTimeout", () => {
     await expect(
       fetchConTimeout("https://example.invalid/x", { fonte: "tabella BFS 42", ms: 30_000 }),
     ).rejects.toThrow("tabella BFS 42: nessuna risposta entro 30 secondi");
+  });
+
+  it("traduce il timeout che scatta mentre si legge il corpo", async () => {
+    const errore = new Error("aborted");
+    errore.name = "AbortError";
+    const risposta = {
+      arrayBuffer: () => Promise.reject(errore),
+    } as unknown as Response;
+
+    await expect(
+      leggiBodyConTimeout(risposta, { fonte: "storico bollettino UE", ms: 30_000 }),
+    ).rejects.toThrow("storico bollettino UE: il file ha smesso di arrivare dopo 30 secondi");
+  });
+
+  it("restituisce i byte quando il corpo arriva", async () => {
+    const risposta = {
+      arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)),
+    } as unknown as Response;
+
+    const buffer = await leggiBodyConTimeout(risposta, { fonte: "prova", ms: 1000 });
+    expect(buffer.byteLength).toBe(8);
   });
 
   it("lascia passare gli altri errori senza riscriverli", async () => {
