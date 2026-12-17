@@ -10,12 +10,10 @@ import {
 } from "@/lib/db/queries";
 import { computeFreshness, getFreshnessConfig } from "@/lib/freshness/compute";
 import {
-  formatCommodityPrice,
-  formatFuelPrice,
   formatDate,
   formatDateTime,
-  formatDecimal,
   formatPercent,
+  formatUpToFourDecimals,
 } from "@/lib/format";
 
 export const metadata = {
@@ -434,11 +432,14 @@ function formatCorrectionValue(
   // Inflazione (NIC, 24 set 2026): un numero indice, senza unità, e una
   // variazione percentuale col segno. Né l'uno né l'altra sono un prezzo.
   if (tableName === "consumer_price_index") {
-    return field === "yoy_change_pct" ? formatPercent(value) : formatDecimal(value, 1);
+    return field === "yoy_change_pct" ? formatPercent(value) : formatUpToFourDecimals(value, 0);
   }
+  // Il registro tiene fino a 4 decimali: con 3 (formatFuelPrice) due
+  // correzioni reali sembravano "1,959 → 1,959". Il minimo di decimali
+  // resta quello del tipo di dato (3 carburanti, 2 prezzi di mercato).
   return tableName === "retail_fuel_prices"
-    ? formatFuelPrice(value)
-    : formatCommodityPrice(value);
+    ? formatUpToFourDecimals(value, 3)
+    : formatUpToFourDecimals(value, 2);
 }
 
 function Section({
