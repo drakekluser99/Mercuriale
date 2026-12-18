@@ -69,13 +69,6 @@ export const SECTION_PAGES: readonly SectionPage[] = [
     title: "Luce e gas in casa",
     number: "07",
   },
-  {
-    // Etichetta corta anche qui: la barra scorre in orizzontale se serve.
-    href: "/prezzi-all-ingrosso",
-    label: "All'ingrosso",
-    title: "Prezzi all'ingrosso dell'energia",
-    number: "08",
-  },
 ];
 
 /** Pagine secondarie (metodo, glossario...). */

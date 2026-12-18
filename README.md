@@ -38,7 +38,6 @@ pagine dedicate.
 | 05 | [Traffico marittimo](https://mercuriale.vercel.app/traffico-marittimo) | Navi in transito a Hormuz, Bab el-Mandeb e Suez contro il traffico normale, con mappa e grafico accanto al Brent |
 | 06 | [Inflazione](https://mercuriale.vercel.app/inflazione) | Variazione annua dei prezzi al consumo (indice generale, carrello della spesa, alimentari, beni energetici) e indice dal 2016 |
 | 07 | [Luce e gas in casa](https://mercuriale.vercel.app/energia) | Prezzi dell'elettricità e del gas per le famiglie nei 27 paesi UE, con e senza tasse, quota di imposte, posizione dell'Italia e storico dal 2016 |
-| 08 | [Prezzi all'ingrosso](https://mercuriale.vercel.app/prezzi-all-ingrosso) | Prezzo all'ingrosso dell'elettricità (PUN) e del gas (IGI) in €/MWh: ultimo valore, medie, variazioni, minimo e massimo, grafici e medie mensili |
 
 Pagine di servizio: [Metodologia](https://mercuriale.vercel.app/metodologia)
 (fonti, metodi e limiti), [Glossario](https://mercuriale.vercel.app/glossario),
@@ -67,7 +66,6 @@ valori sono stati corretti.
 | [IMF PortWatch](https://portwatch.imf.org) (Fondo Monetario Internazionale) | Navi in transito nei passaggi marittimi, stimate dai segnali AIS | Settimanale, dati giornalieri | Ogni giorno |
 | [ISTAT](https://esploradati.istat.it) | Indice dei prezzi al consumo NIC (inflazione) | Mensile, verso metà del mese successivo | Ogni giorno |
 | [Eurostat](https://ec.europa.eu/eurostat) (nrg_pc_204, nrg_pc_202) | Prezzi di elettricità e gas per le famiglie, con e senza tasse, nei 27 paesi UE | Semestrale, con circa tre mesi e mezzo di ritardo dopo la fine del semestre | Ogni giorno |
-| [GME](https://www.mercatoelettrico.org) (Gestore dei Mercati Elettrici) | Prezzo all'ingrosso dell'elettricità (PUN, dal 2016) e del gas (IGI, dal 20 luglio 2023), media giornaliera in €/MWh | Giornaliero | Ogni giorno |
 | [Eurostat](https://ec.europa.eu/eurostat) e [ADM](https://www.adm.gov.it) | Cifre annuali della raccolta «Numeri» | Annuale | A mano, a ogni nuova edizione |
 
 L'aggiornamento è gestito da cron job schedulati in `vercel.json`, che

@@ -14,7 +14,6 @@ import {
   getConsumerPriceIndex,
   getLatestHouseholdEnergyPrices,
   getHouseholdEnergyHistory,
-  getWholesaleHistory,
 } from "@/lib/db/queries";
 import { summarizeInflation } from "@/lib/inflation";
 import { buildInflationChart } from "@/lib/inflationChart";
@@ -22,12 +21,6 @@ import {
   buildEnergyChart,
   summarizeHouseholdEnergy,
 } from "@/lib/householdEnergyStats";
-import {
-  PUN_CHART_DAYS,
-  buildChartSeries,
-  buildMonthlyTable,
-  summarizeMarket,
-} from "@/lib/wholesaleStats";
 import { monthToDate } from "@/lib/fetchers/istatNic";
 import { periodToDate } from "@/lib/fetchers/eurostatEnergy";
 import {
@@ -143,14 +136,6 @@ const energyHistoryQ = cache(() =>
   getHouseholdEnergyHistory().catch((err) => {
     console.error("Storico luce e gas in casa non disponibile:", err);
     return [];
-  })
-);
-// Prezzi all'ingrosso (GME, giornalieri): PUN e IGI. Accessori come gli
-// altri: se la tabella non c'è il resto del sito funziona lo stesso.
-const wholesaleQ = cache(() =>
-  getWholesaleHistory().catch((err) => {
-    console.error("Prezzi all'ingrosso non disponibili:", err);
-    return { pun: [], igi: [] };
   })
 );
 const swissQ = cache(() =>
@@ -421,14 +406,13 @@ function shippingStat(headline: Awaited<ReturnType<typeof loadShipping>>["headli
 // ─── Panoramica (home) ──────────────────────────────────────────────────
 
 export const loadSummary = cache(async () => {
-  const [commodities, fuel, narratives, shipping, inflation, energy, wholesale] = await Promise.all([
+  const [commodities, fuel, narratives, shipping, inflation, energy] = await Promise.all([
     loadCommodities(),
     loadFuel(),
     narrativesQ(),
     loadShipping(),
     loadInflation(),
     loadEnergy(),
-    loadWholesale(),
   ]);
   const now = getNow();
 
@@ -475,13 +459,6 @@ export const loadSummary = cache(async () => {
   // Eurostat luce e gas (17 dic 2026): una cadenza per tutta la fonte.
   if (energy.freshness) {
     sourceStates.set("eurostat_energy", energy.freshness !== "non_aggiornato");
-  }
-  // GME (17 dic 2026): due fonti giornaliere, ciascuna con la sua cadenza.
-  if (wholesale.punFreshness) {
-    sourceStates.set("gme_pun", wholesale.punFreshness !== "non_aggiornato");
-  }
-  if (wholesale.igiFreshness) {
-    sourceStates.set("gme_igi", wholesale.igiFreshness !== "non_aggiornato");
   }
   const sourcesOnline = Array.from(sourceStates.values()).filter(Boolean).length;
   const sourcesTotal = sourceStates.size;
@@ -613,35 +590,5 @@ export const loadEnergy = cache(async () => {
       gas: buildEnergyChart(history, "gas"),
     },
     run: findRun(runs, "fetch-eurostat-energy"),
-  };
-});
-
-/**
- * /prezzi-all-ingrosso (17 dic 2026): sintesi di PUN e IGI, serie dei due
- * grafici (PUN ultimi 400 giorni, IGI tutto lo storico dal 20 lug 2023),
- * tabella dei 12 mesi e ultimo controllo dei due cron. La freschezza è
- * per mercato: hanno cadenze diverse (gme_pun, gme_igi).
- */
-export const loadWholesale = cache(async () => {
-  const [history, runs] = await Promise.all([wholesaleQ(), fetchRunsQ()]);
-  const now = getNow();
-  const pun = summarizeMarket(history.pun);
-  const igi = summarizeMarket(history.igi);
-  const freshnessOf = (latest: { day: string } | null, source: "gme_pun" | "gme_igi") =>
-    latest
-      ? computeFreshness(new Date(`${latest.day}T00:00:00Z`), getFreshnessConfig(source), now)
-      : null;
-  return {
-    pun,
-    igi,
-    punFreshness: freshnessOf(pun.latest, "gme_pun"),
-    igiFreshness: freshnessOf(igi.latest, "gme_igi"),
-    chart: {
-      pun: buildChartSeries(history.pun, PUN_CHART_DAYS),
-      igi: buildChartSeries(history.igi),
-    },
-    monthly: buildMonthlyTable(history.pun, history.igi, 12),
-    punRun: findRun(runs, "fetch-pun-prices"),
-    igiRun: findRun(runs, "fetch-igi-gas"),
   };
 });

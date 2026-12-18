@@ -49,8 +49,6 @@ const JOB_LABELS: Record<string, string> = {
   "fetch-chokepoint-transits": "Traffico marittimo — Hormuz, Bab el-Mandeb e Suez (IMF PortWatch)",
   "fetch-istat-nic": "Inflazione — prezzi al consumo NIC (ISTAT, mensile)",
   "fetch-eurostat-energy": "Energia — prezzi di luce e gas per le famiglie (Eurostat, semestrale)",
-  "fetch-pun-prices": "Energia — PUN elettricità all'ingrosso (GME, media giornaliera)",
-  "fetch-igi-gas": "Energia — indice IGI del gas al PSV (GME, giornaliero)",
 };
 
 /**
@@ -73,7 +71,6 @@ const JOB_LABELS: Record<string, string> = {
 // una cadenza per tutta la fonte (vedi FRESHNESS_CONFIG).
 // `istat_nic` (inflazione, mensile) aggiunto il 24 set 2026, stessa logica.
 // `eurostat_energy` (luce e gas famiglie, semestrale) aggiunto il 17 dic 2026: un job, una cadenza.
-// `gme_pun` e `gme_igi` (PUN e gas all'ingrosso, giornalieri) aggiunti il 17 dic 2026, stessa logica.
 const SOURCE_LEVEL_FRESHNESS = new Set([
   "eu_weekly_oil_bulletin",
   "eia_us",
@@ -82,8 +79,6 @@ const SOURCE_LEVEL_FRESHNESS = new Set([
   "imf_portwatch",
   "istat_nic",
   "eurostat_energy",
-  "gme_pun",
-  "gme_igi",
 ]);
 
 /** Quante correzioni mostrare — vedi getRecentCorrections in queries.ts,

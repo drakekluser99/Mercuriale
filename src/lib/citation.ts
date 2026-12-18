@@ -7,7 +7,7 @@ import { SITE_URL } from "./site";
  * PERCHÉ in un file suo: la citazione deve nominare TUTTE le fonti primarie
  * del sito insieme a Mercuriale — «ogni dato con la sua fonte» vale anche
  * qui, e una lista scritta a mano nel componente invecchia in silenzio
- * (mancavano Eurostat dal 17 dic, GME, BFS e BCE). Con una funzione pura
+ * (mancavano Eurostat dal 17 dic, BFS e BCE). Con una funzione pura
  * un test controlla che le fonti nuove ci siano.
  *
  * Ordine: istituzioni nell'ordine in cui il sito le ha accolte, poi gli
@@ -19,7 +19,6 @@ const FONTI_PRIMARIE = [
   "MIMIT",
   "ISTAT",
   "Eurostat",
-  "Gestore dei Mercati Elettrici (GME)",
   "IMF PortWatch",
   "Ufficio federale di statistica (BFS)",
   "Banca Centrale Europea",

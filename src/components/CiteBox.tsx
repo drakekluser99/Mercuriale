@@ -22,7 +22,7 @@ import { buildCitation } from "@/lib/citation";
  *
  * Dal 17 dic 2026 la riga di citazione si costruisce in `src/lib/citation.ts`
  * (con test): così le fonti aggiunte al sito non restano fuori come era
- * successo a Eurostat, GME, BFS e BCE.
+ * successo a Eurostat, BFS e BCE.
  */
 export function CiteBox({ consultedOn }: { consultedOn: string }) {
   const citation = buildCitation(consultedOn);

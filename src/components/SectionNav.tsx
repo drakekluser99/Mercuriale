@@ -26,7 +26,6 @@ import {
   Ship,
   Percent,
   Zap,
-  TrendingUp,
   LayoutGrid,
   type LucideIcon,
 } from "lucide-react";
@@ -41,7 +40,6 @@ const ICONS: Record<string, LucideIcon> = {
   "/traffico-marittimo": Ship,
   "/inflazione": Percent,
   "/energia": Zap,
-  "/prezzi-all-ingrosso": TrendingUp,
 };
 
 const ITEMS = [
@@ -74,10 +72,8 @@ export function SectionNav() {
     >
       <div
         ref={stripRef}
-        // 17 dic 2026: con l'ottava voce (08 All'ingrosso) la striscia non
-        // stava più in 1327 px su PC (max-w-7xl = 1280): da `lg` padding,
-        // spaziatura e tracking si stringono di poco e le nove voci tornano
-        // a stare. La barra di scorrimento nativa resta nascosta: sotto
+        // Da `lg` padding, spaziatura e tracking si stringono di poco per far
+        // stare le voci su PC. La barra di scorrimento nativa resta nascosta: sotto
         // `lg` (e su schermi stretti) la striscia si scorre ancora col
         // touch o la rotella, e la voce attiva si porta in vista da sola.
         className="mx-auto flex max-w-7xl overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

@@ -47,14 +47,6 @@
     {
       "path": "/api/cron/fetch-eurostat-energy",
       "schedule": "0 16 * * *"
-    },
-    {
-      "path": "/api/cron/fetch-pun-prices",
-      "schedule": "0 18 * * *"
-    },
-    {
-      "path": "/api/cron/fetch-igi-gas",
-      "schedule": "0 17 * * *"
     }
   ]
 }

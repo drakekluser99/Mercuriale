@@ -4,9 +4,8 @@ import { buildCitation, CITED_SOURCES } from "./citation";
 describe("buildCitation", () => {
   const c = buildCitation("17 dicembre 2026");
 
-  it("nomina le fonti aggiunte dopo settembre (Eurostat, GME, BFS, BCE)", () => {
+  it("nomina le fonti aggiunte dopo settembre (Eurostat, BFS, BCE)", () => {
     expect(c).toContain("Eurostat");
-    expect(c).toContain("Gestore dei Mercati Elettrici (GME)");
     expect(c).toContain("Ufficio federale di statistica (BFS)");
     expect(c).toContain("Banca Centrale Europea");
   });

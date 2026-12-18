@@ -617,17 +617,15 @@ export const householdEnergyPrices = pgTable(
 );
 
 /**
- * Prezzi all'ingrosso (fase 8, GME): una riga per MERCATO e GIORNO.
+ * Prezzi all'ingrosso (fase 8, GME): tabella NON più usata dall'app.
  *
- *   - `pun`: PUN Index GME dell'elettricità (MGP). Valore = MEDIA ARITMETICA
- *     SEMPLICE delle ore del giorno, non pesata sui volumi; i giorni con ore
- *     mancanti non si salvano (vedi gmePun.ts). Le ore non si conservano:
- *     lo storico dal 2005 sarebbero 175 mila righe inutili per i grafici.
- *   - `igi`: Italian Gas Index (gas al PSV), valore giornaliero della fonte.
- *     NON è il PSV day-ahead ICIS di ARERA (vedi gmeIgi.ts).
- *
- * Fonte GME: uso personale/non commerciale; ridistribuire richiede il
- * consenso scritto del GME (vedi gmeSession.ts).
+ * La sezione che la leggeva (PUN elettrico e IGI gas) è stata rimossa il
+ * 18/12/2026 su richiesta del GME. La dichiarazione resta qui di proposito:
+ * togliendola, il prossimo `drizzle-kit generate` produrrebbe un
+ * `DROP TABLE "wholesale_prices"` e cancellerebbe i dati senza che nessuno
+ * l'abbia deciso. Le righe restano nel database, non esposte da nessuna
+ * pagina; se in futuro si vuole liberare la tabella, si fa con una migrazione
+ * scritta a mano e approvata.
  */
 export const wholesalePrices = pgTable(
   "wholesale_prices",
@@ -635,19 +633,14 @@ export const wholesalePrices = pgTable(
     id: serial("id").primaryKey(),
     // 'pun' | 'igi'
     market: text("market").notNull(),
-    // €/MWh a 2 decimali (la fonte dà 2 decimali per l'IGI; la media del
-    // PUN si arrotonda a 2).
+    // €/MWh a 2 decimali.
     price: numeric("price", { precision: 10, scale: 2 }).notNull(),
-    // Il giorno del dato (italiano, senza ora) a mezzanotte UTC. Timestamp
-    // e non `date`, come tutte le altre tabelle.
     recordedAt: timestamp("recorded_at").notNull(),
     retrievedAt: timestamp("retrieved_at"),
-    // Il run che ha scritto la riga per ultimo; nullable (vedi fetchRunLog.ts).
     fetchRunId: integer("fetch_run_id").references(() => fetchRuns.id),
     source: text("source").notNull(),
   },
   (table) => ({
-    // Bersaglio dell'upsert: un solo prezzo per mercato e giorno.
     marketRecordedUnique: uniqueIndex("wholesale_prices_market_recorded_at_unique").on(
       table.market,
       table.recordedAt

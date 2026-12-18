@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { SystemCard } from "@/components/SystemCard";
 import { ProvenanceStamp } from "@/components/ProvenanceStamp";
-import { WholesaleMethodology } from "@/components/methodology/WholesaleMethodology";
 import { EnergyMethodology } from "@/components/methodology/EnergyMethodology";
 import { InflationMethodology } from "@/components/methodology/InflationMethodology";
 import { ShippingMethodology } from "@/components/methodology/ShippingMethodology";
@@ -84,11 +83,6 @@ export default function Metodologia() {
             name="Eurostat — prezzi dell'energia per le famiglie"
             desc="Prezzi semestrali dell'elettricità (nrg_pc_204) e del gas (nrg_pc_202) per i consumatori domestici, in €/kWh, con e senza tasse, nei 27 Stati UE e come media UE, dal 2016. Metodo e limiti nella sezione «Luce e gas in casa» qui sotto."
             link="https://ec.europa.eu/eurostat"
-          />
-          <SourceItem
-            name="GME — Gestore dei Mercati Elettrici"
-            desc="Prezzo all'ingrosso dell'elettricità (PUN Index, media giornaliera delle 24 ore del mercato del giorno prima, dal 2016) e del gas (indice IGI al PSV, dal 20 luglio 2023), in €/MWh. Metodo e limiti nella sezione «Prezzi all'ingrosso» qui sotto."
-            link="https://www.mercatoelettrico.org"
           />
           <SourceItem
             name="Eurostat — cifre annuali"
@@ -221,11 +215,7 @@ export default function Metodologia() {
           <EnergyMethodology />
         </Section>
 
-        <Section index="07" title="Prezzi all'ingrosso" id="prezzi-all-ingrosso">
-          <WholesaleMethodology />
-        </Section>
-
-        <Section index="08" title="Codice sorgente">
+        <Section index="07" title="Codice sorgente">
           <p className="text-sm leading-relaxed text-system-ink-secondary">
             Questo è un progetto open source: chiunque può ispezionare il
             codice, verificare come i dati vengono raccolti e processati,
