@@ -43,6 +43,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Niente `x-powered-by: Next.js`: dice a chi passa che framework c'è sotto, senza dare
+  // niente in cambio. Engawa Lab lo ha già spento; qui mancava.
+  poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
