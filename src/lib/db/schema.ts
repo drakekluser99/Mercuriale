@@ -617,21 +617,21 @@ export const householdEnergyPrices = pgTable(
 );
 
 /**
- * Prezzi all'ingrosso (fase 8, GME): tabella NON più usata dall'app.
+ * Tabella NON più usata dall'app: la sezione che la leggeva è stata rimossa il
+ * 18/12/2026 (il motivo sta nella cronologia del repository e nel punto di
+ * ripresa del progetto, non qui).
  *
- * La sezione che la leggeva (PUN elettrico e IGI gas) è stata rimossa il
- * 18/12/2026 su richiesta del GME. La dichiarazione resta qui di proposito:
- * togliendola, il prossimo `drizzle-kit generate` produrrebbe un
- * `DROP TABLE "wholesale_prices"` e cancellerebbe i dati senza che nessuno
- * l'abbia deciso. Le righe restano nel database, non esposte da nessuna
- * pagina; se in futuro si vuole liberare la tabella, si fa con una migrazione
- * scritta a mano e approvata.
+ * La dichiarazione resta di proposito: togliendola, il prossimo
+ * `drizzle-kit generate` genererebbe una migrazione che elimina la tabella e
+ * cancellerebbe i dati senza che nessuno l'abbia deciso. Le righe restano nel
+ * database, non esposte da nessuna pagina; se in futuro si vuole liberare la
+ * tabella, si fa con una migrazione scritta a mano e approvata.
  */
 export const wholesalePrices = pgTable(
   "wholesale_prices",
   {
     id: serial("id").primaryKey(),
-    // 'pun' | 'igi'
+    // codice del mercato (testo libero, due valori storici)
     market: text("market").notNull(),
     // €/MWh a 2 decimali.
     price: numeric("price", { precision: 10, scale: 2 }).notNull(),
