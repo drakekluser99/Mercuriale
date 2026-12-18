@@ -54,6 +54,41 @@ Quindi le 10 serie di materie prime pubblicate (Brent, WTI, gas, rame, mais, gra
 
 Finché una delle tre non è fatta, la regola in testa a questa pagina dice che quei dati non vanno pubblicati.
 
+## Sostituti pronti, se Yuri sceglie la strada 1 (verificati il 18/12/2026)
+
+### EIA — le tre serie energetiche (Brent, WTI, gas)
+
+| Nostro simbolo | Codice EIA | Nome della serie da riportare in pagina | Unità |
+|---|---|---|---|
+| WTI | `RWTC` | Cushing, OK WTI Spot Price FOB | $/bbl |
+| BRENT | `RBRTE` | Europe Brent Spot Price FOB | $/bbl |
+| NATURAL_GAS | `RNGWHHD` | Henry Hub Natural Gas Spot Price | $/MMBtu |
+
+- Pagine di serie verificate (200) il 18/12/2026; il gas sta sotto il percorso `ng/`, non `pet/`.
+- **Licenza**: pubblicazioni del governo statunitense, pubblico dominio; si chiede solo l'acknowledgment con la data.
+- **Chiave API**: è già quella usata per i carburanti USA (`EIA_API_KEY`, variabili di Vercel): non serve registrarsene un'altra. Per il gas la rotta v2 è diversa da quella del petrolio e va confermata con `npm run inspect:eia`.
+- **Attenzione alla freschezza**: il rilascio è **settimanale** (mercoledì, con il valore del giorno prima) — verificato «Release Date 12/16/2026, Next 12/23/2026» su tutte e tre. In `/stato-dati` la frequenza va scritta «settimanale», non «giornaliero».
+
+### World Bank — Commodity Price Data (Pink Sheet), le sette mensili
+
+- **Licenza**: i dataset della World Bank sono **CC BY 4.0** (pagina *Terms of use for Datasets*); il Pink Sheet è tra questi e non ha una scheda di licenza propria, quindi nel registro si cita la pagina generale.
+- **Attribuzione richiesta**: «The World Bank: Commodity Price Data (The Pink Sheet)» più il link ai termini; e va dichiarata ogni modifica (conversioni e aggregati).
+- **Mappatura** (file `CMO-Historical-Data-Monthly.xlsx`, aggiornato 2/12/2026, dati fino a 2026M11, foglio «Monthly Prices», dollari nominali):
+
+| Nostro simbolo | Colonna Pink Sheet | Unità | Ultimo mese |
+|---|---|---|---|
+| COPPER | Copper | $/mt | 13.109 |
+| ALUMINUM | Aluminum | $/mt | 3.093 |
+| CORN | Maize | $/mt | 211,8 |
+| WHEAT | Wheat, US SRW **oppure** US HRW | $/mt | 239,4 / 281 |
+| COTTON | Cotton, A Index | $/kg | 1,99 |
+| SUGAR | Sugar, world (o EU, US) | $/kg | 0,39 |
+| COFFEE | Coffee, Arabica **oppure** Robusta | $/kg | 7,05 / 3,32 |
+
+- **Conversioni necessarie**: cotone, zucchero e caffè vanno convertiti da $/kg a ¢/lb (`$/kg × 100 / 2,20462`) e la conversione va dichiarata in pagina.
+- **Scelte da fare e da scrivere in pagina**: grano SRW o HRW, caffè Arabica o Robusta, zucchero world o EU.
+- **I numeri si spostano**: il grano soprattutto (oggi mostriamo 196,35, dal Pink Sheet sarebbero 239,4 o 281 — è un'altra serie, non un aggiornamento), mentre rame e alluminio combaciano quasi (13.109 contro 13.108,56; 3.093 contro 3.091,64).
+
 ## Rimosse
 
 ### GME — PUN (elettricità) e IGI (gas) · rimossa il 18/12/2026
