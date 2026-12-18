@@ -2855,4 +2855,4 @@ Consultare per: direzione estetica quando si costruisce nuova UI o si
 ridisegna quella esistente — scelte di palette, accoppiamento tipografico,
 layout che non sembrino default templatizzati. Dettagli in SKILL.md.
 
-- 18/12/2026: la sezione PUN/IGI (Prezzi all'ingrosso, fonte GME) è stata rimossa su richiesta del GME.
+- 18/12/2026: la sezione «Prezzi all'ingrosso» (due serie energetiche, una fonte esterna) è stata rimossa dal sito e dal codice, insieme ai due cron che la alimentavano.
