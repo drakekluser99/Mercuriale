@@ -42,15 +42,6 @@ describe("computeFreshness", () => {
 });
 
 describe("getFreshnessConfig", () => {
-  it("trova la chiave composita source:symbol quando esiste", () => {
-    // Confronto con FRESHNESS_CONFIG reale (non un duplicato scritto a
-    // mano): se qualcuno cambia i numeri in config.ts, questo test non va
-    // disallineato — verifica solo che il lookup prenda la voce giusta.
-    expect(getFreshnessConfig("alpha_vantage", "WTI")).toEqual(
-      FRESHNESS_CONFIG["alpha_vantage:WTI"]
-    );
-  });
-
   it("ripiega sulla chiave source-only quando non c'è un symbol", () => {
     expect(getFreshnessConfig("mimit")).toEqual(FRESHNESS_CONFIG["mimit"]);
   });

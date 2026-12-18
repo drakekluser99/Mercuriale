@@ -38,7 +38,7 @@ body:
     id: link-fonte
     attributes:
       label: Link alla fonte primaria che confermi il valore corretto
-      description: Es. link al bollettino della Commissione Europea, alla pagina EIA, o alla fonte Alpha Vantage
+      description: Es. link al bollettino della Commissione Europea, o alla pagina EIA
       placeholder: "https://..."
     validations:
       required: true

@@ -13,15 +13,16 @@ import { GITHUB_URL } from "@/lib/siteNav";
  *
  * Estratto da `app/page.tsx` il 16 set 2026, quando la home è stata
  * divisa in pagine: la stessa cornice serve a tutte le pagine di sezione.
- * Il racconto delle scelte visive (wordmark maiuscolo, filigrana del
- * Brent, cursore) è rimasto nei commenti qui sotto e in CLAUDE.md.
+ * Il racconto delle scelte visive (wordmark maiuscolo, filigrana,
+ * cursore) è rimasto nei commenti qui sotto e in CLAUDE.md.
  *
  * Props:
  * - `title` / `intro`: l'h1 e la frase sotto, diversi per ogni pagina
  *   (l'h1 descrive il CONTENUTO, il nome del sito non è un heading);
  * - `backLink`: link alla sezione madre sopra il titolo, per le pagine di
  *   dettaglio (/paese, /provincia) che si raggiungono da una mappa;
- * - `backdropPoints`: la curva del Brent in filigrana (solo in home);
+ * - `backdropPoints`: una curva in filigrana; la home non la passa più dal 18 dic 2026
+ *   (era il Brent, fonte Alpha Vantage, non ridistribuibile);
  * - `children`: cosa mettere in fondo all'header (la fascia di valori,
  *   solo in home).
  */
@@ -41,7 +42,7 @@ export function SiteHeader({
   return (
     <>
       <header className="relative overflow-hidden bg-system-chrome text-system-chrome-ink">
-        {/* Curva reale del Brent in filigrana, nascosta sotto `sm` (su uno
+        {/* Curva reale in filigrana, nascosta sotto `sm` (su uno
             schermo stretto e alto si deforma). Vedi HeroBackdrop.tsx. */}
         {backdropPoints && (
           <HeroBackdrop points={backdropPoints} className="hidden sm:block" />

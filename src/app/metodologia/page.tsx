@@ -34,7 +34,7 @@ export default function Metodologia() {
 
       <main className="mx-auto max-w-3xl px-6 py-10 space-y-10">
         <Section index="01" title="Fonti dei dati">
-          {/* Ordine per argomento: carburanti, materie prime, traffico
+          {/* Ordine per argomento: carburanti, traffico
               marittimo, cifre annuali. Ogni fonte citata in una nota
               "Fonte:" del sito (registro in src/lib/sources.ts) deve avere
               qui la sua scheda: chi aggiunge una fonte aggiunge anche
@@ -63,11 +63,6 @@ export default function Metodologia() {
             name="Banca Centrale Europea"
             desc="Cambio di riferimento medio mensile franco svizzero / euro (serie EXR.M.CHF.EUR.SP00.A), con cui i prezzi svizzeri vengono convertiti in euro nello stesso mese."
             link="https://data.ecb.europa.eu"
-          />
-          <SourceItem
-            name="Alpha Vantage"
-            desc="Prezzi di petrolio, gas naturale, metalli e materie prime agricole. È un aggregatore commerciale: rilancia dati di altri enti — EIA per petrolio e gas (prezzi giornalieri pubblicati una volta a settimana), Fondo Monetario Internazionale per metalli e agricole (medie mensili con circa due mesi di ritardo)."
-            link="https://www.alphavantage.co"
           />
           <SourceItem
             name="IMF PortWatch — Fondo Monetario Internazionale"
@@ -99,8 +94,7 @@ export default function Metodologia() {
         <Section index="02" title="Frequenza di aggiornamento">
           <p className="text-sm leading-relaxed text-system-ink-secondary">
             I dati vengono raccolti automaticamente tramite processi
-            pianificati (cron job): le materie prime globali giornalmente,
-            i carburanti europei e USA ogni giorno — entrambi i dati sono
+            pianificati (cron job): i carburanti europei e USA ogni giorno — entrambi i dati sono
             settimanali (il bollettino UE esce di norma il giovedì), ma il
             giorno di pubblicazione può slittare, e un controllo
             quotidiano lo porta sul sito appena esce invece che una
@@ -122,11 +116,8 @@ export default function Metodologia() {
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-system-ink-secondary">
             <li>
               <strong>Aggiornato</strong> — nessun badge: l&apos;ultimo
-              valore rientra nella cadenza attesa: 8 giorni per petrolio e
-              gas naturale (prezzi giornalieri che l&apos;EIA pubblica una
-              volta a settimana), 7 per i carburanti, 80 per metalli e
-              agricole (medie mensili che arrivano con circa due mesi di
-              ritardo), 1 per i prezzi delle province italiane (MIMIT, ogni
+              valore rientra nella cadenza attesa: 7 giorni per i
+              carburanti, 1 per i prezzi delle province italiane (MIMIT, ogni
               giorno), 62 per i carburanti svizzeri (media mensile), 9 per
               il traffico marittimo (dati giornalieri pubblicati una volta a
               settimana, fino alla domenica precedente), 77 per
@@ -245,9 +236,7 @@ export default function Metodologia() {
             </li>
             <li>
               I prezzi sono i valori <strong>grezzi</strong> come salvati
-              dalla fonte: nessuna conversione di visualizzazione (il
-              cotone resta in <code className="font-mono text-xs">cents per
-              pound</code>, non cents/kg come in tabella).
+              dalla fonte.
             </li>
             <li>
               <code className="font-mono text-xs">price</code> è numerico;
@@ -261,16 +250,6 @@ export default function Metodologia() {
           <pre className="mt-2 overflow-x-auto rounded-md border border-system-border bg-system-panel p-4 font-mono text-xs leading-relaxed text-system-ink-secondary">
 {`{
   "generatedAt": "2026-08-31T12:00:00.000Z",
-  "commodities": [
-    {
-      "symbol": "BRENT",
-      "name": "Brent Crude Oil",
-      "category": "energy",
-      "price": 88.24,
-      "unit": "dollars per barrel",
-      "recordedAt": "2026-08-25T00:00:00.000Z"
-    }
-  ],
   "fuelPrices": [
     {
       "region": "Italy",

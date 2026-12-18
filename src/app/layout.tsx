@@ -29,13 +29,13 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Mercuriale · Prezzi materie prime e carburanti",
+  title: "Mercuriale · Prezzi dei carburanti e dell'energia",
   description:
-    "Prezzi di materie prime globali (petrolio, gas, metalli, agricole) e carburanti al consumo per regione. Dati pubblici, con fonte, data e limiti dichiarati; nessuna garanzia di accuratezza.",
+    "Prezzi dei carburanti al consumo per regione, inflazione, traffico marittimo e prezzi di luce e gas. Dati pubblici, con fonte, data e limiti dichiarati; nessuna garanzia di accuratezza.",
   openGraph: {
     title: "Mercuriale",
     description:
-      "Prezzi di materie prime e carburanti — dati pubblici, con fonte, data e limiti.",
+      "Prezzi dei carburanti e dell'energia — dati pubblici, con fonte, data e limiti.",
     url: SITE_URL,
     siteName: "Mercuriale",
     locale: "it_IT",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     // piccola verrebbe ritagliata a un quadratino.
     card: "summary_large_image",
     title: "Mercuriale",
-    description: "Prezzi di materie prime e carburanti. Fonte, data e limiti inclusi.",
+    description: "Prezzi dei carburanti e dell'energia. Fonte, data e limiti inclusi.",
   },
   // Icone: Next genera i <link> da solo dai file con nome convenzionale in
   // src/app/ (icon.svg, apple-icon.svg, opengraph-image.tsx). Non serve

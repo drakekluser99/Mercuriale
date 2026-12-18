@@ -10,11 +10,12 @@ describe("buildCitation", () => {
     expect(c).toContain("Banca Centrale Europea");
   });
 
-  it("tiene le fonti storiche e l'aggregatore in coda", () => {
+  it("tiene le fonti storiche e chiude con la data di consultazione", () => {
     for (const f of ["Commissione Europea (Weekly Oil Bulletin)", "EIA", "MIMIT", "ISTAT", "IMF PortWatch"]) {
       expect(c).toContain(f);
     }
-    expect(c.endsWith("e Alpha Vantage. https://mercuriale.vercel.app (consultato il 17 dicembre 2026).")).toBe(true);
+    expect(c.endsWith("e Banca Centrale Europea. https://mercuriale.vercel.app (consultato il 17 dicembre 2026).")).toBe(true);
+    expect(c).not.toContain("Alpha Vantage");
   });
 
   it("usa la data di consultazione ricevuta e non ne inventa una", () => {

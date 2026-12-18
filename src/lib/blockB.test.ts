@@ -1,17 +1,8 @@
-// Test dei moduli puri aggiunti col blocco B (15 set 2026): nomi italiani
-// delle materie prime, scala di colore condivisa dalle mappe, valore a una
+// Test dei moduli puri aggiunti col blocco B (15 set 2026): scala di colore condivisa dalle mappe, valore a una
 // data passata per il calcolatore.
 import { describe, expect, it } from "vitest";
-import { localizedCommodityName } from "./commodityNames";
 import { divergingColor, NEUTRAL_HEX } from "./divergingColor";
 import { daysBefore, valueAtOrBefore } from "./pastValue";
-
-describe("localizedCommodityName", () => {
-  it("traduce i simboli noti e lascia il nome originale per gli altri", () => {
-    expect(localizedCommodityName("NATURAL_GAS", "Natural Gas")).toBe("Gas naturale");
-    expect(localizedCommodityName("NICKEL", "Nickel")).toBe("Nickel");
-  });
-});
 
 describe("divergingColor", () => {
   it("è neutro alla media e con range nullo", () => {

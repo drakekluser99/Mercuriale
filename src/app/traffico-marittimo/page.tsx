@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 
 /**
  * /traffico-marittimo — sezione 05 (24 set 2026): schede per passaggio
- * (passo 1) e grafico dei transiti con il Brent sotto (passo 2). Mappa,
+ * (passo 1) e grafico dei transiti (passo 2). Mappa,
  * cella in home e metodologia arrivano nei passi successivi (CLAUDE.md).
  */
 export default async function TrafficoMarittimoPage() {

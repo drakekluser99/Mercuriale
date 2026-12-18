@@ -1,8 +1,6 @@
 import { cache } from "react";
 import {
-  getLatestCommodityPrices,
   getLatestFuelPrices,
-  getCommodityPriceHistory,
   getFuelPriceHistory,
   getLatestWeeklyNarratives,
   getLatestItalianFuelPrices,
@@ -31,15 +29,12 @@ import {
 import { loadShippingChart } from "@/lib/shippingChartData";
 import { summarizeSwissFuel } from "@/lib/swissFuel";
 import { summarizeEuWeightedAverage } from "@/lib/euWeightedAverage";
-import { groupCommodityHistory, groupFuelHistory, priceMovers } from "@/lib/priceHistory";
-import { displayCommodityPrice } from "@/lib/commodityDisplay";
+import { groupFuelHistory, priceMovers } from "@/lib/priceHistory";
 import {
-  formatCommodityPrice,
   formatDate,
   formatFuelPrice,
   formatDecimal,
   formatPercent,
-  shortUnit,
   currencySymbol,
 } from "@/lib/format";
 import { computeFreshness, getFreshnessConfig } from "@/lib/freshness/compute";
@@ -50,7 +45,6 @@ import {
   italyVsEuAverage,
   italyVsNeighbours,
   euPetrolTaxShare,
-  biggestMover,
   euPetrolSpread,
   provincePetrolSelfSpread,
 } from "@/lib/sectionHighlights";
@@ -64,7 +58,7 @@ import type { TickerStat } from "@/components/TickerBand";
  * Fino al 15 settembre tutti questi calcoli vivevano dentro `app/page.tsx`,
  * perché la home era l'unica pagina. Con la home divisa in pagine (vedi
  * src/lib/siteNav.ts) ogni pagina ha bisogno solo di una parte: qui ci
- * sono le "porzioni" (`loadFuel`, `loadCommodities`, ...), ciascuna con
+ * sono le "porzioni" (`loadFuel`, `loadItaly`, ...), ciascuna con
  * le sue query.
  *
  * `cache()` di React: dentro UNA richiesta, chiamare due volte la stessa
@@ -83,13 +77,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Un solo "adesso" per richiesta: tutte le freschezze usano lo stesso. */
 export const getNow = cache(() => new Date());
 
-const commodityPricesQ = cache(() => getLatestCommodityPrices());
 const fuelPricesQ = cache(() => getLatestFuelPrices());
-// Materie prime 90 giorni, carburanti 30: le mensili (rame, mais...) in 30
-// giorni non avrebbero nessun punto e sparirebbero dal grafico.
-const commodityHistoryQ = cache(() =>
-  getCommodityPriceHistory(new Date(getNow().getTime() - 90 * DAY_MS))
-);
+// Carburanti: 30 giorni di storico.
 const fuelHistoryQ = cache(() =>
   getFuelPriceHistory(new Date(getNow().getTime() - 30 * DAY_MS))
 );
@@ -145,13 +134,6 @@ const swissQ = cache(() =>
   })
 );
 
-export const CATEGORY_LABELS: Record<string, string> = {
-  energy: "Energia",
-  metal: "Metalli",
-  // Sostantivo e non "Agricole": l'etichetta sta da sola in una colonna.
-  agricultural: "Agricoltura",
-};
-
 const CONTINENT_LABELS: Record<string, string> = {
   europe: "Europa",
   north_america: "Nord America",
@@ -170,58 +152,8 @@ const CONTINENT_SOURCES: Record<string, string> = {
   north_america: "eia_us",
 };
 
-/** Colonne dell'export materie prime (chiavi = colonne CSV / campi JSON). */
-export const COMMODITY_EXPORT_COLUMNS = [
-  { key: "materia_prima", label: "Materia prima" },
-  { key: "simbolo", label: "Simbolo" },
-  { key: "categoria", label: "Categoria" },
-  { key: "prezzo", label: "Prezzo" },
-  { key: "unita", label: "Unità" },
-  { key: "data", label: "Data" },
-];
-
 const findRun = (runs: Awaited<ReturnType<typeof getLatestFetchRuns>>, job: string) =>
   runs.find((r) => r.job === job) ?? null;
-
-// ─── Materie prime ──────────────────────────────────────────────────────
-
-export const loadCommodities = cache(async () => {
-  const [prices, history] = await Promise.all([commodityPricesQ(), commodityHistoryQ()]);
-  const now = getNow();
-  const series = groupCommodityHistory(history);
-
-  // Conversione di SOLA visualizzazione (cotone da cents/pound a
-  // cents/kg): il dato grezzo resta intatto.
-  const rows = prices.map((c) => {
-    const display = displayCommodityPrice(c.symbol, parseFloat(c.price), c.unit);
-    const freshnessConfig = getFreshnessConfig(c.source, c.symbol);
-    return {
-      ...c,
-      displayPrice: display.unit === c.unit ? c.price : display.price.toFixed(4),
-      displayUnit: display.unit,
-      freshnessState: computeFreshness(c.recordedAt, freshnessConfig, now),
-      freshnessLabel: freshnessConfig.label,
-      ageDays: Math.floor((now.getTime() - c.recordedAt.getTime()) / DAY_MS),
-      recordedAtFormatted: formatDate(c.recordedAt),
-    };
-  });
-
-  const exportRows = rows.map((c) => ({
-    materia_prima: c.name,
-    simbolo: c.symbol,
-    categoria: CATEGORY_LABELS[c.category] ?? c.category,
-    prezzo: c.displayPrice,
-    unita: c.displayUnit,
-    data: c.recordedAt.toISOString().slice(0, 10),
-  }));
-
-  return {
-    rows,
-    exportRows,
-    series,
-    topMover: biggestMover(priceMovers(series)),
-  };
-});
 
 // ─── Carburanti (Europa, USA, confinanti) ───────────────────────────────
 
@@ -406,8 +338,7 @@ function shippingStat(headline: Awaited<ReturnType<typeof loadShipping>>["headli
 // ─── Panoramica (home) ──────────────────────────────────────────────────
 
 export const loadSummary = cache(async () => {
-  const [commodities, fuel, narratives, shipping, inflation, energy] = await Promise.all([
-    loadCommodities(),
+  const [fuel, narratives, shipping, inflation, energy] = await Promise.all([
     loadFuel(),
     narrativesQ(),
     loadShipping(),
@@ -416,28 +347,18 @@ export const loadSummary = cache(async () => {
   ]);
   const now = getNow();
 
-  // "Maggiori variazioni": le finestre sono diverse (90 e 30 giorni) e la
-  // pagina lo dichiara riga per riga.
-  const topMovers = [
-    ...priceMovers(commodities.series).map((m) => ({ ...m, windowDays: 90 })),
-    ...priceMovers(fuel.series).map((m) => ({ ...m, windowDays: 30 })),
-  ]
+  // "Maggiori variazioni": la finestra è dichiarata riga per riga.
+  const topMovers = priceMovers(fuel.series)
+    .map((m) => ({ ...m, windowDays: 30 }))
     .sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct))
     .slice(0, 5);
 
-  const timestamps = [
-    ...commodities.rows.map((c) => c.recordedAt.getTime()),
-    ...fuel.prices.map((f) => f.recordedAt.getTime()),
-  ];
+  const timestamps = fuel.prices.map((f) => f.recordedAt.getTime());
   const lastUpdated = timestamps.length > 0 ? new Date(Math.max(...timestamps)) : null;
 
   // "Fonti in linea": una fonte conta se almeno una serie NON è
   // `non_aggiornato` (`in_attesa` è il funzionamento previsto).
   const sourceStates = new Map<string, boolean>();
-  for (const c of commodities.rows) {
-    const ok = sourceStates.get(c.source) ?? false;
-    sourceStates.set(c.source, ok || c.freshnessState !== "non_aggiornato");
-  }
   for (const [continent, fuels] of fuel.byContinent.entries()) {
     const source = CONTINENT_SOURCES[continent];
     if (!source) continue;
@@ -463,7 +384,7 @@ export const loadSummary = cache(async () => {
   const sourcesOnline = Array.from(sourceStates.values()).filter(Boolean).length;
   const sourcesTotal = sourceStates.size;
 
-  const changeOf = (series: typeof commodities.series, key: string) =>
+  const changeOf = (series: typeof fuel.series, key: string) =>
     priceMovers(series).find((m) => m.key === key)?.changePct ?? null;
   const changeNote = (pct: number | null, windowDays: number) =>
     pct === null
@@ -473,16 +394,8 @@ export const loadSummary = cache(async () => {
           noteTone: (pct >= 0 ? "up" : "down") as "up" | "down",
         };
 
-  const brent = commodities.rows.find((c) => c.symbol === "BRENT") ?? null;
   const avg = fuel.average;
   const headerStats: TickerStat[] = [
-    {
-      key: "brent",
-      label: "Brent",
-      value: brent ? formatCommodityPrice(parseFloat(brent.displayPrice)) : "n/d",
-      unit: brent ? shortUnit(brent.displayUnit) : undefined,
-      ...changeNote(changeOf(commodities.series, "BRENT"), 90),
-    },
     {
       key: "benzina",
       label: "Benzina UE",
@@ -507,7 +420,7 @@ export const loadSummary = cache(async () => {
       key: "ultimo-dato",
       label: "Ultimo dato",
       value: lastUpdated ? formatDate(lastUpdated) : "n/d",
-      note: "Materie prime: ogni giorno",
+      note: "Carburanti UE e USA",
     },
     {
       key: "fonti",
@@ -531,9 +444,6 @@ export const loadSummary = cache(async () => {
     figure: figureOfTheDay(now),
     lastUpdated,
     headerStats,
-    // Curva in filigrana nell'header: il Brent, l'unica serie con abbastanza
-    // punti da avere una forma.
-    heroSeries: commodities.series.find((s) => s.key === "BRENT")?.points ?? [],
   };
 });
 

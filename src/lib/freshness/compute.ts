@@ -13,13 +13,12 @@ export function computeFreshness(
   return 'non_aggiornato';
 }
 
-// Costruisce la chiave di lookup: prova prima "source:symbol" (per Alpha
-// Vantage, dove ogni commodity ha una cadenza diversa), poi ripiega su
-// "source" da solo (per EU/USA fuel, dove tutta la fonte condivide la
-// stessa cadenza). Se nessuna delle due esiste, NON restituisce un default
+// Costruisce la chiave di lookup: prova prima "source:symbol" (per una fonte
+// in cui ogni serie ha una cadenza diversa; oggi nessuna lo richiede), poi
+// ripiega su "source" da solo (dove tutta la fonte condivide la stessa
+// cadenza). Se nessuna delle due esiste, NON restituisce un default
 // silenzioso: lancia un errore esplicito, coerente con la filosofia del
-// progetto di non nascondere mai un caso non gestito (vedi bug Alpha
-// Vantage risolto in precedenza, causato proprio da un fallimento silenzioso).
+// progetto di non nascondere mai un caso non gestito.
 export function getFreshnessConfig(source: string, symbol?: string): FreshnessConfig {
   const compositeKey = symbol ? `${source}:${symbol}` : null;
   if (compositeKey && FRESHNESS_CONFIG[compositeKey]) {

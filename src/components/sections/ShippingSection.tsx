@@ -30,7 +30,7 @@ export function ShippingSection({
   headline: ChokepointSummary | null;
   /** Ultima esecuzione del cron, per la nota "Fonte". */
   checkedAt: Date | null;
-  /** Serie del grafico transiti + Brent per il periodo iniziale. */
+  /** Serie del grafico dei transiti per il periodo iniziale. */
   chart: ShippingChartSeries[];
   chartWindow: HistoryWindowKey;
 }) {
@@ -75,7 +75,7 @@ export function ShippingSection({
         </div>
       )}
       <SourceNote
-        sources={["imf-portwatch", "alpha-vantage"]}
+        sources={["imf-portwatch"]}
         checks={[{ label: "PortWatch", cadence: "ogni giorno", checkedAt }]}
       >
         Fonte: IMF PortWatch (Fondo Monetario Internazionale), transiti
@@ -86,9 +86,7 @@ export function ShippingSection({
         {formatPercent(CHOKEPOINT_BASELINES.hormuz.reducedBelowPct)}, Bab
         el-Mandeb {formatPercent(CHOKEPOINT_BASELINES.bab_el_mandeb.reducedBelowPct)}),
         &quot;fortemente ridotto&quot; sotto{" "}
-        {formatPercent(STRONGLY_REDUCED_BELOW_PCT, 0)} · Brent: Alpha
-        Vantage (dati EIA), prezzi giornalieri pubblicati una volta a settimana
-        · confini: Natural Earth (dominio pubblico) ·{" "}
+        {formatPercent(STRONGLY_REDUCED_BELOW_PCT, 0)} · confini: Natural Earth (dominio pubblico) ·{" "}
         <Link
           href="/metodologia#traffico-marittimo"
           className="text-system-accent underline decoration-dotted underline-offset-2 hover:decoration-solid"

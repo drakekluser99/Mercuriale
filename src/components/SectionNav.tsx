@@ -21,7 +21,6 @@ import { usePathname } from "next/navigation";
 import {
   Globe2,
   Calculator,
-  BarChart3,
   MapPin,
   Ship,
   Percent,
@@ -35,7 +34,6 @@ const ICONS: Record<string, LucideIcon> = {
   "/": LayoutGrid,
   "/europa": Globe2,
   "/calcolatore": Calculator,
-  "/materie-prime": BarChart3,
   "/italia": MapPin,
   "/traffico-marittimo": Ship,
   "/inflazione": Percent,

@@ -1,6 +1,6 @@
 # Mercuriale
 
-Osservatorio aperto dei prezzi: materie prime globali, carburanti al consumo,
+Osservatorio aperto dei prezzi: carburanti al consumo, energia per le famiglie,
 inflazione in Italia e traffico marittimo nei passaggi obbligati. Ogni dato
 con la sua fonte, la sua data e i suoi limiti dichiarati esplicitamente.
 
@@ -11,11 +11,9 @@ come i nomi di file e le variabili interne.)
 
 **Sito live:** https://mercuriale.vercel.app
 
-![Home: materie prime, carburanti e fonti in linea](docs/readme/hero.png)
-
 ## Perché esiste
 
-I prezzi delle materie prime, dei carburanti e dei beni di consumo esistono
+I prezzi dei carburanti, dell'energia e dei beni di consumo esistono
 già, pubblici, ma sparsi su bollettini istituzionali diversi (Commissione
 Europea, EIA, MIMIT, ISTAT, Fondo Monetario Internazionale…), ognuno con
 formato, lingua e cadenza propria. Mercuriale li mette in un unico posto, con
@@ -33,11 +31,10 @@ pagine dedicate.
 | --- | --- | --- |
 | 01 | [Carburanti in Europa](https://mercuriale.vercel.app/europa) | Mappa dei 27 paesi UE (prezzo, quota fiscale, accisa), Italia contro i paesi confinanti (Svizzera compresa), tabelle e andamento fino a 10 anni. Una pagina per ogni paese, con la scomposizione in accisa, IVA e altre imposte |
 | 02 | [Cosa significa](https://mercuriale.vercel.app/calcolatore) | Quanto costa un pieno o 100 km oggi, un mese fa e un anno fa, e quanto ne va in imposte |
-| 03 | [Materie prime](https://mercuriale.vercel.app/materie-prime) | Petrolio, gas, metalli e agricole, con storico fino a 10 anni |
-| 04 | [Province italiane](https://mercuriale.vercel.app/italia) | Benzina e gasolio, self e servito, nelle 107 province, dai prezzi comunicati ogni giorno da ciascun distributore. Una pagina per provincia |
-| 05 | [Traffico marittimo](https://mercuriale.vercel.app/traffico-marittimo) | Navi in transito a Hormuz, Bab el-Mandeb e Suez contro il traffico normale, con mappa e grafico accanto al Brent |
-| 06 | [Inflazione](https://mercuriale.vercel.app/inflazione) | Variazione annua dei prezzi al consumo (indice generale, carrello della spesa, alimentari, beni energetici) e indice dal 2016 |
-| 07 | [Luce e gas in casa](https://mercuriale.vercel.app/energia) | Prezzi dell'elettricità e del gas per le famiglie nei 27 paesi UE, con e senza tasse, quota di imposte, posizione dell'Italia e storico dal 2016 |
+| 03 | [Province italiane](https://mercuriale.vercel.app/italia) | Benzina e gasolio, self e servito, nelle 107 province, dai prezzi comunicati ogni giorno da ciascun distributore. Una pagina per provincia |
+| 04 | [Traffico marittimo](https://mercuriale.vercel.app/traffico-marittimo) | Navi in transito a Hormuz, Bab el-Mandeb e Suez contro il traffico normale, con mappa e grafico |
+| 05 | [Inflazione](https://mercuriale.vercel.app/inflazione) | Variazione annua dei prezzi al consumo (indice generale, carrello della spesa, alimentari, beni energetici) e indice dal 2016 |
+| 06 | [Luce e gas in casa](https://mercuriale.vercel.app/energia) | Prezzi dell'elettricità e del gas per le famiglie nei 27 paesi UE, con e senza tasse, quota di imposte, posizione dell'Italia e storico dal 2016 |
 
 Pagine di servizio: [Metodologia](https://mercuriale.vercel.app/metodologia)
 (fonti, metodi e limiti), [Glossario](https://mercuriale.vercel.app/glossario),
@@ -50,9 +47,12 @@ valori sono stati corretti.
 | --- | --- |
 | ![Mappa interattiva dei prezzi carburante nei 27 paesi UE](docs/readme/mappa.png) | ![Calcolatore: costo di un pieno o di 100 km, Europa vs USA](docs/readme/calcolatore.png) |
 
-| Province italiane | Stato dei dati |
-| --- | --- |
-| ![Carburanti in Italia, provincia per provincia, dati MIMIT](docs/readme/province.png) | ![Pipeline di acquisizione dati, job per job, con ultima esecuzione](docs/readme/stato-dati.png) |
+Dati del calcolatore: Bollettino Petrolifero Settimanale, Commissione
+Europea; carburanti USA: EIA.
+
+| Province italiane |
+| --- |
+| ![Carburanti in Italia, provincia per provincia, dati MIMIT](docs/readme/province.png) |
 
 ## Fonti dati e frequenza di aggiornamento
 
@@ -62,7 +62,6 @@ valori sono stati corretti.
 | [EIA](https://www.eia.gov/opendata/) (U.S. Energy Information Administration) | Carburanti negli Stati Uniti | Settimanale | Ogni giorno |
 | [MIMIT](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti) | Carburanti in Italia, stazione per stazione, aggregati per provincia | Giornaliero | Ogni giorno |
 | [BFS](https://www.bfs.admin.ch) (Ufficio federale di statistica svizzero) + [BCE](https://data.ecb.europa.eu) | Carburanti in Svizzera, in franchi, convertiti con il cambio medio mensile | Mensile | Nei primi dieci giorni del mese |
-| [Alpha Vantage](https://www.alphavantage.co/documentation/#commodities) (rilancia EIA e FMI) | Petrolio, gas, metalli, agricole | Energia: prezzi giornalieri pubblicati ogni settimana. Metalli e agricole: medie mensili con circa due mesi di ritardo | Ogni giorno, a lotti |
 | [IMF PortWatch](https://portwatch.imf.org) (Fondo Monetario Internazionale) | Navi in transito nei passaggi marittimi, stimate dai segnali AIS | Settimanale, dati giornalieri | Ogni giorno |
 | [ISTAT](https://esploradati.istat.it) | Indice dei prezzi al consumo NIC (inflazione) | Mensile, verso metà del mese successivo | Ogni giorno |
 | [Eurostat](https://ec.europa.eu/eurostat) (nrg_pc_204, nrg_pc_202) | Prezzi di elettricità e gas per le famiglie, con e senza tasse, nei 27 paesi UE | Semestrale, con circa tre mesi e mezzo di ritardo dopo la fine del semestre | Ogni giorno |
@@ -94,7 +93,7 @@ calcolati sulla cadenza reale della sua fonte: vedi la
 GET /api/data
 ```
 
-Restituisce in JSON gli ultimi prezzi di materie prime e carburanti UE/USA,
+Restituisce in JSON gli ultimi prezzi dei carburanti UE/USA,
 senza autenticazione e con CORS aperto. I valori sono grezzi come salvati
 dalla fonte, senza conversioni di visualizzazione. Vedi
 [`src/app/api/data/route.ts`](src/app/api/data/route.ts).
@@ -117,7 +116,6 @@ Crea un file `.env.local` nella cartella del progetto con questi valori:
 | --- | --- | --- |
 | `DATABASE_URL` | sì | Connection string Postgres di Neon |
 | `CRON_SECRET` | sì | Stringa segreta che protegge gli endpoint `/api/cron/*` (es. `openssl rand -hex 32`) |
-| `ALPHA_VANTAGE_API_KEY` | per il cron materie prime | API key gratuita — https://www.alphavantage.co/support/#api-key |
 | `EIA_API_KEY` | per il cron carburanti USA | API key gratuita — https://www.eia.gov/opendata/register.php |
 
 Le altre fonti (Commissione Europea, MIMIT, BFS, BCE, IMF PortWatch, ISTAT)
@@ -139,7 +137,6 @@ Caricamento dello storico (si lanciano a mano, una volta, dopo una
 migrazione o una fonte nuova; sono idempotenti):
 
 ```bash
-npm run backfill:commodities   # materie prime, 10 anni
 npm run backfill:eu-fuel       # carburanti UE, 10 anni
 npm run backfill:us-fuel       # carburanti USA
 npm run backfill:ch-fuel       # carburanti Svizzera
@@ -159,7 +156,7 @@ vedi [CONTRIBUTING.md](CONTRIBUTING.md) o apri direttamente una
 ## Licenza
 
 Codice rilasciato sotto licenza [MIT](./LICENSE). I dati provengono da fonti
-terze (Commissione Europea, EIA, MIMIT, BFS, BCE, Alpha Vantage, IMF
+terze (Commissione Europea, EIA, MIMIT, BFS, BCE, IMF
 PortWatch, ISTAT, Eurostat, ADM), ciascuna con i propri termini d'uso: non
 sono coperti dalla licenza del codice.
 
