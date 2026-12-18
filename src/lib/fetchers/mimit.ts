@@ -1,5 +1,7 @@
 import { provinceForCode } from "@/lib/provinces";
 
+import { fetchConTimeout } from "./conTimeout";
+
 /**
  * Fetcher Fase 4 (MIMIT). Scarica i due CSV pubblici del Ministero delle
  * Imprese e del Made in Italy (licenza IODL 2.0, aggiornati ogni giorno
@@ -108,9 +110,11 @@ export interface MimitFetchResult {
  * quello è il primo sospetto).
  */
 export async function fetchAndAggregateMimit(): Promise<MimitFetchResult> {
+  // `maxDuration = 30` sulla route, i due file arrivano in parallelo: 15 s
+  // per ciascuno lascia margine a entrambi e scrive in log quale dei due è lento.
   const [anagraficaRes, prezziRes] = await Promise.all([
-    fetch(ANAGRAFICA_URL),
-    fetch(PREZZI_URL),
+    fetchConTimeout(ANAGRAFICA_URL, { fonte: "anagrafica MIMIT", ms: 15_000 }),
+    fetchConTimeout(PREZZI_URL, { fonte: "prezzi MIMIT", ms: 15_000 }),
   ]);
   if (!anagraficaRes.ok) {
     throw new Error(`Anagrafica MIMIT: HTTP ${anagraficaRes.status}`);

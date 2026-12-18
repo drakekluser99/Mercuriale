@@ -1,3 +1,5 @@
+import { fetchConTimeout } from "./conTimeout";
+
 /**
  * IMF PortWatch — transiti giornalieri nei passaggi marittimi obbligati
  * ("Daily Chokepoint Transit Calls and Trade Volume Estimates").
@@ -294,7 +296,12 @@ export async function fetchChokepointHistory(
 
   // Quante righe dice di avere la fonte: alla fine dev'essere lo stesso
   // numero di quelle ricevute, altrimenti la paginazione ha perso qualcosa.
-  const countRes = await fetch(buildCountUrl(chokepoint), { cache: "no-store" });
+  // La route ha `maxDuration = 10`: 8 s per chiamata, così l'errore è leggibile
+  // prima che la piattaforma chiuda la funzione.
+  const countRes = await fetchConTimeout(buildCountUrl(chokepoint), {
+    fonte: `${where}: conteggio`,
+    ms: 8_000,
+  });
   if (!countRes.ok) throw new Error(`${where}: conteggio, HTTP ${countRes.status}`);
   const countJson = (await countRes.json()) as { count?: unknown; error?: unknown };
   if (countJson.error || typeof countJson.count !== "number") {
@@ -311,8 +318,9 @@ export async function fetchChokepointHistory(
     if (pages >= MAX_HISTORY_PAGES) {
       throw new Error(`${where}: più di ${MAX_HISTORY_PAGES} pagine, paginazione fuori controllo`);
     }
-    const res = await fetch(buildHistoryPageUrl(chokepoint, offset, pageSize), {
-      cache: "no-store",
+    const res = await fetchConTimeout(buildHistoryPageUrl(chokepoint, offset, pageSize), {
+      fonte: `${where}: pagina ${pages + 1}`,
+      ms: 8_000,
     });
     if (!res.ok) throw new Error(`${where}: pagina ${pages + 1}, HTTP ${res.status}`);
     const json = (await res.json()) as { features?: unknown[]; exceededTransferLimit?: unknown };
@@ -353,7 +361,10 @@ export async function fetchChokepointTransits(
   chokepoint: Chokepoint,
   records = RECENT_RECORDS
 ): Promise<ChokepointTransitPoint[]> {
-  const res = await fetch(buildQueryUrl(chokepoint, records), { cache: "no-store" });
+  const res = await fetchConTimeout(buildQueryUrl(chokepoint, records), {
+    fonte: `PortWatch (${chokepoint.portname})`,
+    ms: 8_000,
+  });
   if (!res.ok) {
     throw new Error(`PortWatch (${chokepoint.portname}): HTTP ${res.status}`);
   }
