@@ -8,10 +8,9 @@ import {
   formatDate,
   formatDateTime,
   formatDecimal,
-  formatIsoDay,
   formatFuelPrice,
   formatPercent,
-  formatMwhPrice,
+  formatIsoDay,
   formatIsoDayShort,
   fuelUnitFromCurrency,
   shortUnit,
@@ -166,19 +165,6 @@ describe("formatUpToFourDecimals", () => {
   });
 });
 
-
-describe("formatMwhPrice", () => {
-  it("due decimali con la virgola italiana", () => {
-    expect(formatMwhPrice(219.51)).toBe("219,51");
-    expect(formatMwhPrice(72.1)).toBe("72,10");
-    expect(formatMwhPrice(0)).toBe("0,00");
-  });
-
-  it("raggruppa le migliaia e mantiene il segno dei prezzi negativi", () => {
-    expect(formatMwhPrice(1234.5)).toBe("1.234,50");
-    expect(formatMwhPrice(-3.2)).toBe("-3,20");
-  });
-});
 
 describe("formatIsoDayShort", () => {
   it("scrive il giorno con il mese abbreviato in italiano", () => {

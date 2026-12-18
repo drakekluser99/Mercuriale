@@ -222,15 +222,6 @@ export function formatSemester(period: string): string {
   return `${m[2] === "1" ? "primo" : "secondo"} semestre ${m[1]}`;
 }
 
-/**
- * Prezzo all'ingrosso dell'energia, €/MWh a 2 decimali con la virgola
- * italiana (219,51): è la precisione con cui il GME pubblica PUN e IGI.
- * L'unità la scrive il chiamante.
- */
-export function formatMwhPrice(value: number): string {
-  return nf(2).format(value);
-}
-
 const MONTH_SHORT_IT = [
   "gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic",
 ];

@@ -90,22 +90,4 @@ export const FRESHNESS_CONFIG: Record<string, FreshnessConfig> = {
   // Oltre i 520 giorni c'è davvero qualcosa che non va.
   eurostat_energy: { expectedIntervalDays: 475, graceDays: 45, label: 'Eurostat energia famiglie (semestrale)' },
 
-  // GME, PUN elettricità (17 dic 2026): media GIORNALIERA datata al giorno
-  // stesso; il PUN di D+1 esce nel pomeriggio di D, e il cron delle 18 UTC
-  // salva già «domani». Con il cron che gira il dato più recente è quindi
-  // di oggi o di domani (età ≤ 1 giorno dalla mezzanotte). 1 giorno + 2 di
-  // tolleranza: un giorno di cron saltato è «in attesa», da 3 giorni in
-  // poi è davvero «non aggiornato». Nessuna pausa nel fine settimana: il
-  // mercato elettrico pubblica sette giorni su sette.
-  gme_pun: { expectedIntervalDays: 1, graceDays: 2, label: 'GME PUN elettricità (giornaliero)' },
-
-  // GME, indice IGI del gas al PSV (17 dic 2026): giornaliero, un valore
-  // per OGNI giorno di calendario (sabato e domenica ripetono il prodotto
-  // weekend, verificato su luglio 2023 e novembre 2026), pubblicato la sera
-  // stessa (sessione 17:15–17:30). Il cron delle 17 UTC può girare prima
-  // della pubblicazione del giorno: il dato più recente è allora quello di
-  // ieri, e per un cron mancato è di due giorni fa. 2 giorni = quel caso
-  // normale; 3 di tolleranza per festività o ritardi della fonte (lunedì
-  // dopo un weekend lungo o un ponte).
-  gme_igi: { expectedIntervalDays: 2, graceDays: 3, label: 'GME IGI gas (giornaliero)' },
 };
