@@ -2,8 +2,8 @@
  * Registro delle fonti dati del sito, con la loro "gerarchia": una fonte
  * primaria istituzionale (l'ente che pubblica il dato per legge o mandato
  * pubblico — Commissione Europea, EIA) pesa diversamente da un aggregatore
- * commerciale (Alpha Vantage, che a sua volta raccoglie da altre fonti e lo
- * rivende come servizio). Il sito non nasconde questa differenza: la rende
+ * commerciale (che a sua volta raccoglie da altre fonti e lo rivende come
+ * servizio; oggi nessuna fonte del sito lo è). Il sito non nasconde questa differenza: la rende
  * visibile accanto a ogni nota "Fonte:", con un badge.
  *
  * Un solo posto per aggiungere una fonte futura (es. MIMIT in Fase 4):
@@ -12,7 +12,7 @@
 
 export type SourceKind = "primaria" | "aggregata";
 
-export type SourceId = "eu-commission" | "eia" | "alpha-vantage" | "mimit" | "adm" | "eurostat" | "bfs" | "ecb" | "imf-portwatch" | "istat";
+export type SourceId = "eu-commission" | "eia" | "mimit" | "adm" | "eurostat" | "bfs" | "ecb" | "imf-portwatch" | "istat";
 
 type SourceMeta = {
   /** Nome per esteso, usato nel testo delle note "Fonte:". */
@@ -28,10 +28,6 @@ export const SOURCES: Record<SourceId, SourceMeta> = {
   eia: {
     label: "EIA (U.S. Energy Information Administration)",
     kind: "primaria",
-  },
-  "alpha-vantage": {
-    label: "Alpha Vantage",
-    kind: "aggregata",
   },
   // Fase 4: dati stazione-per-stazione aggregati per provincia. Ente
   // pubblico con mandato di legge sulla raccolta, non un intermediario

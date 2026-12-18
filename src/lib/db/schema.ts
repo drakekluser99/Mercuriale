@@ -12,7 +12,14 @@ import {
 } from "drizzle-orm/pg-core";
 
 /**
- * COMMODITIES
+ * COMMODITIES — TABELLA NON PIÙ USATA (18 dic 2026).
+ * Le materie prime (fonte Alpha Vantage) non si pubblicano più, perché i
+ * termini della fonte non consentono la ridistribuzione pubblica: il codice
+ * non legge né scrive più questa tabella e `price_history`. La dichiarazione
+ * RESTA qui di proposito, con le righe nel database. NON generare una
+ * migrazione di cancellazione (`db:generate` la proporrebbe vedendo la
+ * dichiarazione sparire): lo schema e il database devono restare allineati.
+ *
  * Anagrafica delle materie prime globali (petrolio, oro, grano...).
  * Una riga per ogni materia prima che tracciamo, non per ogni prezzo:
  * i prezzi nel tempo vivono nella tabella `priceHistory` qui sotto.
@@ -30,6 +37,8 @@ export const commodities = pgTable("commodities", {
  * PRICE_HISTORY
  * Storico dei prezzi di mercato globali. Una riga per ogni rilevazione
  * nel tempo, collegata a una materia prima tramite commodityId.
+ * NON PIÙ USATA, come `commodities` qui sopra: non cancellare, non
+ * generare migrazioni di cancellazione.
  */
 export const priceHistory = pgTable(
   "price_history",
@@ -61,7 +70,7 @@ export const priceHistory = pgTable(
       table.recordedAt
     ),
     // Vincolo di unicità: una sola rilevazione per (materia prima, data).
-    // Serve da bersaglio all'upsert in savePricePoints: se la fonte
+    // Serviva da bersaglio all'upsert del vecchio salvataggio: se la fonte
     // ricalcola/corregge un valore già salvato lo AGGIORNIAMO, invece di
     // accumulare righe duplicate a ogni run del cron.
     commodityRecordedUnique: uniqueIndex(

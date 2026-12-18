@@ -31,17 +31,10 @@ export const dynamic = "force-dynamic";
 
 /**
  * Etichetta leggibile per ogni JOB registrato in fetch_runs. Elenco chiuso
- * e scritto a mano (non derivato da un pattern sul nome) perché i 5 job
- * Alpha Vantage non hanno una cadenza uniforme fra loro — vedi il commento
- * su SOURCE_LEVEL_FRESHNESS più sotto — quindi l'etichetta deve dire
- * esplicitamente quali materie prime copre ciascuno, non solo il numero.
+ * e scritto a mano (non derivato da un pattern sul nome): i job che non
+ * sono qui non compaiono in pagina (vedi il filtro sotto).
  */
 const JOB_LABELS: Record<string, string> = {
-  "fetch-market-prices-1": "Materie prime — batch 1 (WTI, Brent)",
-  "fetch-market-prices-2": "Materie prime — batch 2 (gas naturale, rame)",
-  "fetch-market-prices-3": "Materie prime — batch 3 (alluminio, grano)",
-  "fetch-market-prices-4": "Materie prime — batch 4 (mais, cotone)",
-  "fetch-market-prices-5": "Materie prime — batch 5 (zucchero, caffè)",
   "fetch-eu-fuel-prices": "Carburanti — Unione Europea",
   "fetch-us-fuel-prices": "Carburanti — Stati Uniti",
   "fetch-mimit-prices": "Carburanti — Italia, per provincia (MIMIT)",
@@ -52,16 +45,11 @@ const JOB_LABELS: Record<string, string> = {
 };
 
 /**
- * Se il job è uno dei 5 batch Alpha Vantage, non calcoliamo un badge di
- * freshness a livello di job: ogni batch mescola materie prime a cadenza
- * DIVERSA (es. il batch 2 ha gas naturale, aggiornato ogni giorno, e rame,
- * aggiornato ogni mese — vedi COMMODITY_BATCH_2 in alphaVantage.ts).
- * `latestRecordedAt` del run è la più recente delle due, quindi un badge
- * unico per il job direbbe "fresco" o "fermo" guardando solo la serie più
- * veloce, nascondendo l'altra. Meglio non calcolarlo che calcolarlo male:
- * la data grezza resta comunque in tabella, solo senza interpretazione.
- * Per i due job carburanti, invece, tutta la fonte condivide un'unica
- * cadenza settimanale (vedi FRESHNESS_CONFIG), quindi lì il badge è affidabile.
+ * Le fonti il cui job ha una cadenza unica per tutta la fonte: per queste
+ * il badge di freschezza a livello di job è affidabile (vedi
+ * FRESHNESS_CONFIG). Per un job che mescolasse serie a cadenza diversa un
+ * badge unico guarderebbe solo la serie più veloce: meglio non
+ * calcolarlo che calcolarlo male.
  */
 // `mimit` aggiunto il 15 set 2026: anche lì un solo job, una sola cadenza
 // (giornaliera), e da quel giorno `latest_recorded_at` è la data vera
@@ -104,7 +92,9 @@ export default async function StatoDati() {
   // Solo i job che l'app conosce ancora (JOB_LABELS è l'elenco chiuso delle
   // fonti attive): il registro in fetch_runs conserva anche le esecuzioni di
   // fonti rimosse dal codice — per esempio i due cron GME tolti il 18/12/2026
-  // su richiesta del GME. Le righe restano nel database, non in pagina: qui si
+  // su richiesta del GME e i cinque cron delle materie prime (Alpha Vantage)
+  // tolti lo stesso giorno, perché i termini della fonte non consentono la
+  // ridistribuzione pubblica. Le righe restano nel database, non in pagina: qui si
   // mostrano solo le fonti che il sito usa adesso.
   const runs = tuttiIRuns.filter((run) => run.job in JOB_LABELS);
 
@@ -246,14 +236,6 @@ export default async function StatoDati() {
               senza informazione (es. France petrol, dicembre 2026).
             </li>
             <li>
-              I 5 batch Alpha Vantage non mostrano un badge di freschezza a
-              livello di pipeline: ogni batch mescola materie prime a
-              cadenza diversa (giornaliera e mensile), quindi un giudizio
-              unico &quot;fresco/fermo&quot; per l&apos;intero job
-              nasconderebbe l&apos;altra serie. La freschezza per singola
-              materia prima resta quella già mostrata nella pagina «Materie prime».
-            </li>
-            <li>
               Per i prezzi provinciali italiani (MIMIT) la data del dato è
               affidabile dal 15 settembre 2026: prima veniva registrata
               l&apos;ora del download invece della data dell&apos;estrazione,
@@ -375,7 +357,7 @@ function StatusBadge({
   if (freshness === "aggiornato") {
     return <Badge tone="down">aggiornato</Badge>;
   }
-  // Nessun giudizio di freschezza (i batch Alpha Vantage, vedi
+  // Nessun giudizio di freschezza (fonte fuori da
   // SOURCE_LEVEL_FRESHNESS): fino al 15 set 2026 qui c'era un "ok" verde,
   // che accanto a un dato fermo da 76 giorni si leggeva come "tutto
   // aggiornato". "Eseguito", neutro, dice solo ciò che sappiamo: il
@@ -438,8 +420,7 @@ function CorrectionRow({ correction }: { correction: DataCorrectionRow }) {
  *   - `vat_rate_percent` è un'ALIQUOTA (es. 22,000), non un prezzo: usare
  *     formatFuelPrice qui mostrerebbe "22,000" senza segno percentuale,
  *     leggibile come un prezzo per errore.
- *   - `price` su `price_history` è un prezzo di mercato (2 decimali);
- *     `price`/`price_net`/`excise_eur` su `retail_fuel_prices` sono
+ *   - `price`/`price_net`/`excise_eur` su `retail_fuel_prices` sono
  *     prezzi o componenti di prezzo carburante (3 decimali, euro/litro).
  */
 function formatCorrectionValue(
@@ -461,7 +442,7 @@ function formatCorrectionValue(
   }
   // Il registro tiene fino a 4 decimali: con 3 (formatFuelPrice) due
   // correzioni reali sembravano "1,959 → 1,959". Il minimo di decimali
-  // resta quello del tipo di dato (3 carburanti, 2 prezzi di mercato).
+  // resta quello del tipo di dato (3 carburanti, 2 gli altri).
   return tableName === "retail_fuel_prices"
     ? formatUpToFourDecimals(value, 3)
     : formatUpToFourDecimals(value, 2);

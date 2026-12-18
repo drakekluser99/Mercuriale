@@ -23,15 +23,6 @@ function nf(digits: number): Intl.NumberFormat {
 }
 
 /**
- * Prezzo materie prime: 2 decimali + separatore delle migliaia
- * (es. 13542.8209 -> "13.542,82"). La precisione piena resta nel dato
- * grezzo e nell'export/API.
- */
-export function formatCommodityPrice(value: number): string {
-  return nf(2).format(value);
-}
-
-/**
  * Prezzo carburante: 3 decimali. Al distributore i millesimi di
  * euro/litro sono significativi, quindi non li tronchiamo a 2.
  */
@@ -77,7 +68,7 @@ export function formatPercent(value: number, digits = 1): string {
 
 /**
  * Abbreviazione di un'unità così come la scrive la fonte. Le stringhe
- * possibili sono poche e note (vedi `TRACKED_COMMODITIES` e i fetcher
+ * possibili sono poche e note (vedi i fetcher
  * carburanti) — mappa esplicita. Se arriva un'unità non prevista si
  * ritorna la stringa originale: meglio "brutta ma completa" che
  * un'informazione persa in silenzio.

@@ -10,8 +10,8 @@ import { SITE_URL } from "./site";
  * (mancavano Eurostat dal 17 dic, BFS e BCE). Con una funzione pura
  * un test controlla che le fonti nuove ci siano.
  *
- * Ordine: istituzioni nell'ordine in cui il sito le ha accolte, poi gli
- * aggregatori commerciali (Alpha Vantage) in coda.
+ * Ordine: istituzioni nell'ordine in cui il sito le ha accolte; gli
+ * eventuali aggregatori commerciali andrebbero in coda.
  */
 const FONTI_PRIMARIE = [
   "Commissione Europea (Weekly Oil Bulletin)",
@@ -24,7 +24,7 @@ const FONTI_PRIMARIE = [
   "Banca Centrale Europea",
 ];
 
-const AGGREGATORI = ["Alpha Vantage"];
+const AGGREGATORI: string[] = [];
 
 function joinIt(parts: string[]): string {
   if (parts.length <= 1) return parts.join("");

@@ -27,7 +27,7 @@ import { ImageResponse } from "next/og";
  * aggiornati entrambi — è il prezzo di non avere un browser in fase di
  * build.
  */
-export const alt = "Mercuriale · Prezzi materie prime e carburanti";
+export const alt = "Mercuriale · Prezzi dei carburanti e dell'energia";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -94,7 +94,7 @@ export default function OpenGraphImage() {
           </div>
         </div>
         <div style={{ fontSize: 34, color: INK, marginTop: 56 }}>
-          Prezzi di materie prime e carburanti
+          Prezzi dei carburanti e dell&apos;energia
         </div>
         <div style={{ fontSize: 26, color: INK_MUTED, marginTop: 14 }}>
           Ogni dato con la sua fonte, la sua data e i suoi limiti dichiarati.

@@ -4,7 +4,6 @@ import {
   formatBillionsEur,
   formatTonnes,
   formatUpToFourDecimals,
-  formatCommodityPrice,
   formatDate,
   formatDateTime,
   formatDecimal,
@@ -19,17 +18,6 @@ import {
 // Questi test controllano solo la FORMATTAZIONE (separatori it-IT, numero
 // di decimali, segno) — non il calcolo dei valori, che è testato altrove
 // (freshness/compute.test.ts, europeFuelStats.test.ts, italianFuelStats.test.ts).
-
-describe("formatCommodityPrice", () => {
-  it("usa 2 decimali e il punto come separatore delle migliaia", () => {
-    // Stesso esempio del commento nel file sorgente: 13542.8209 -> "13.542,82"
-    expect(formatCommodityPrice(13542.8209)).toBe("13.542,82");
-  });
-
-  it("arrotonda a 2 decimali anche con meno cifre in input", () => {
-    expect(formatCommodityPrice(1.5)).toBe("1,50");
-  });
-});
 
 describe("formatFuelPrice", () => {
   it("usa 3 decimali (i millesimi contano al distributore)", () => {

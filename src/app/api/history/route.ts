@@ -1,27 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  getCommodityPriceHistory,
-  getFuelAverageHistory,
-} from "@/lib/db/queries";
-import { groupCommodityHistory, groupFuelHistory } from "@/lib/priceHistory";
+import { getFuelAverageHistory } from "@/lib/db/queries";
+import { groupFuelHistory } from "@/lib/priceHistory";
 import { downsampleSeries, findHistoryWindow } from "@/lib/historyWindows";
 import { loadShippingChart } from "@/lib/shippingChartData";
 
 /**
- * GET /api/history?kind=commodities|fuel|chokepoints&window=1m|3m|1a|5a|10a
+ * GET /api/history?kind=fuel|chokepoints&window=1m|3m|1a|5a|10a
  *
  * Serie storiche per i grafici della home, quando si sceglie una finestra
  * diversa da quella caricata con la pagina (15 set 2026). La home continua
- * a caricare subito 90 giorni (materie prime) e 30 (carburanti): le
- * finestre lunghe arrivano da qui SOLO se qualcuno le chiede, così la
- * prima visita resta leggera.
+ * a caricare subito 30 giorni (carburanti): le finestre lunghe
+ * arrivano da qui SOLO se qualcuno le chiede, così la prima visita
+ * resta leggera.
  *
  * Risponde con le stesse `PriceSeries` che il grafico riceve dalla pagina,
  * già sfoltite (vedi historyWindows.ts). Non è un'API "pubblica" come
  * /api/data: nessun CORS aperto, forma pensata per il grafico.
  *
  * `kind=chokepoints` (24 set 2026) risponde con `{ window, chokepoints }`:
- * le serie del grafico transiti + Brent (vedi src/lib/shippingChart.ts),
+ * le serie del grafico dei transiti (vedi src/lib/shippingChart.ts),
  * già raggruppate a blocchi sui periodi lunghi.
  *
  * CACHE: lo storico cambia al massimo qualche volta al giorno (i cron),
@@ -42,11 +39,11 @@ export async function GET(request: NextRequest) {
 
   // Parametri validati contro elenchi chiusi: un valore sconosciuto è un
   // errore esplicito (400), non un ripiego silenzioso su un default.
-  if ((kind !== "commodities" && kind !== "fuel" && kind !== "chokepoints") || !range) {
+  if ((kind !== "fuel" && kind !== "chokepoints") || !range) {
     return NextResponse.json(
       {
         error:
-          "Parametri non validi: kind=commodities|fuel|chokepoints, window=1m|3m|1a|5a|10a",
+          "Parametri non validi: kind=fuel|chokepoints, window=1m|3m|1a|5a|10a",
       },
       { status: 400 },
     );
@@ -64,10 +61,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ window: range.key, chokepoints }, { headers });
     }
 
-    const series =
-      kind === "commodities"
-        ? groupCommodityHistory(await getCommodityPriceHistory(since))
-        : groupFuelHistory(await getFuelAverageHistory(since));
+    const series = groupFuelHistory(await getFuelAverageHistory(since));
 
     return NextResponse.json(
       { window: range.key, series: downsampleSeries(series) },

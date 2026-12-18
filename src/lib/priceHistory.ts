@@ -9,56 +9,8 @@
  * FuelPriceTable prima di scrivere il componente.
  */
 
-import { displayCommodityPrice } from "./commodityDisplay";
-import { localizedCommodityName } from "./commodityNames";
-
 export type PricePoint = { date: string; value: number };
 export type PriceSeries = { key: string; label: string; unit: string; points: PricePoint[] };
-
-type CommodityHistoryRow = {
-  symbol: string;
-  name: string;
-  unit: string;
-  price: string;
-  recordedAt: Date | string;
-};
-
-/** Una serie per ogni materia prima (symbol), punti ordinati per data. */
-export function groupCommodityHistory(rows: CommodityHistoryRow[]): PriceSeries[] {
-  const bySymbol = new Map<string, PriceSeries>();
-
-  for (const row of rows) {
-    // Stessa conversione di sola visualizzazione usata nella tabella
-    // (src/lib/commodityDisplay.ts): il cotone va mostrato in cents/kg, non
-    // in cents/pound. La applichiamo qui — nel layer che prepara i dati per
-    // il grafico — e non sul dato salvato, così tabella e grafico nella
-    // stessa sezione mostrano lo stesso valore e la stessa unità.
-    const display = displayCommodityPrice(
-      row.symbol,
-      parseFloat(row.price),
-      row.unit
-    );
-    let series = bySymbol.get(row.symbol);
-    if (!series) {
-      // Etichetta in italiano (15 set 2026): è il testo dei pulsanti del
-      // grafico e delle card "Maggiori variazioni". La chiave resta il
-      // simbolo della fonte.
-      series = {
-        key: row.symbol,
-        label: localizedCommodityName(row.symbol, row.name),
-        unit: display.unit,
-        points: [],
-      };
-      bySymbol.set(row.symbol, series);
-    }
-    series.points.push({
-      date: formatIsoDate(row.recordedAt),
-      value: display.price,
-    });
-  }
-
-  return Array.from(bySymbol.values());
-}
 
 type FuelHistoryRow = {
   regionName: string;
@@ -170,8 +122,7 @@ export type PriceMover = {
  * quindi `points[0]` è il più vecchio e l'ultimo è il più recente.
  *
  * Salta le serie con meno di 2 punti (nessuna variazione calcolabile —
- * capita spesso alle materie prime mensili, che in 90 giorni hanno a
- * volte una sola rilevazione) e quelle con primo valore 0 (divisione non
+ * capita quando una serie ha una sola rilevazione nella finestra) e quelle con primo valore 0 (divisione non
  * definita). NON ordina né taglia la lista: se ne occupa il chiamante,
  * che sa quante voci vuole e se mescolare più fonti.
  */

@@ -34,7 +34,7 @@ type PriceHistoryChartProps = {
    * Quale storico chiedere a /api/history quando si cambia periodo.
    * Senza, il selettore del periodo non compare (grafico a finestra fissa).
    */
-  historyKind?: "commodities" | "fuel";
+  historyKind?: "fuel";
   /** Finestra a cui corrispondono le `series` iniziali. */
   initialWindow?: HistoryWindowKey;
 };

@@ -1,7 +1,4 @@
-import {
-  getLatestCommodityPrices,
-  getLatestFuelPrices,
-} from "@/lib/db/queries";
+import { getLatestFuelPrices } from "@/lib/db/queries";
 
 /**
  * Endpoint pubblico in sola lettura: espone in JSON gli stessi ultimi
@@ -10,10 +7,11 @@ import {
  * il consumo da browser di terze parti; non c'è nessun dato personale né
  * operazione di scrittura.
  *
- * I prezzi sono i valori GREZZI come salvati dalla fonte: nessuna
- * conversione di visualizzazione (il cotone resta in "cents per pound",
- * non cents/kg come in tabella). `price` è numerico, le date sono ISO
- * 8601 in UTC.
+ * I prezzi sono i valori GREZZI come salvati dalla fonte. `price` è
+ * numerico, le date sono ISO 8601 in UTC.
+ *
+ * Le materie prime globali (Alpha Vantage) non sono più pubblicate: i
+ * termini della fonte non consentono la ridistribuzione pubblica.
  */
 
 const CORS_HEADERS = {
@@ -27,21 +25,10 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 10;
 
 export async function GET() {
-  const [commodities, fuelPrices] = await Promise.all([
-    getLatestCommodityPrices(),
-    getLatestFuelPrices(),
-  ]);
+  const fuelPrices = await getLatestFuelPrices();
 
   const body = {
     generatedAt: new Date().toISOString(),
-    commodities: commodities.map((c) => ({
-      symbol: c.symbol,
-      name: c.name,
-      category: c.category,
-      price: Number(c.price),
-      unit: c.unit,
-      recordedAt: c.recordedAt.toISOString(),
-    })),
     fuelPrices: fuelPrices.map((f) => ({
       region: f.regionName,
       continent: f.continent,

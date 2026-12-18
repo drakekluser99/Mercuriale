@@ -191,15 +191,6 @@ export function ShippingMethodology() {
         Hormuz è successo 11 volte dal 2019): il sito lo tratta come{" "}
         <strong>stima non disponibile</strong>, non come carico nullo.
       </p>
-
-      <SubHeading>Il Brent accanto ai transiti</SubHeading>
-      <p className={`mt-2 ${text}`}>
-        Nel grafico il prezzo del Brent è disegnato sotto i transiti, sullo
-        stesso asse del tempo, in un grafico separato e non su un secondo
-        asse: con due scale sovrapposte, il punto in cui le linee si
-        incrociano lo deciderebbe chi sceglie i limiti degli assi. Il grafico
-        mostra i due andamenti; non dice che uno dipenda dall&apos;altro.
-      </p>
     </div>
   );
 }

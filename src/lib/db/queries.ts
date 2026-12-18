@@ -1,8 +1,6 @@
-import { eq, desc, gte, and, inArray, sql } from "drizzle-orm";
+import { eq, ne, desc, gte, and, inArray, sql } from "drizzle-orm";
 import { db } from "./client";
 import {
-  commodities,
-  priceHistory,
   regions,
   retailFuelPrices,
   weeklyNarratives,
@@ -21,16 +19,6 @@ import type { EuWeightedAverageRow } from "@/lib/euWeightedAverage";
 import type { ChokepointRow } from "@/lib/chokepointStatus";
 import type { NicRow } from "@/lib/inflation";
 import type { HouseholdEnergyRow, FuelType } from "@/lib/householdEnergyStats";
-
-export interface LatestCommodityPrice {
-  symbol: string;
-  name: string;
-  category: string;
-  unit: string;
-  price: string;
-  recordedAt: Date;
-  source: string;
-}
 
 export interface LatestFuelPrice {
   regionName: string;
@@ -58,45 +46,7 @@ export interface LatestFuelPrice {
   recordedAt: Date;
 }
 
-/**
- * Prende l'ultimo prezzo registrato per ogni materia prima globale.
- *
- * Approccio: leggiamo tutto lo storico unito all'anagrafica, ordinato
- * dal più recente, poi teniamo solo la PRIMA occorrenza di ogni symbol
- * incontrata durante il ciclo (che, essendo l'array ordinato per data
- * decrescente, è per forza la più recente). Con poche centinaia di righe
- * come le nostre va benissimo; se il dataset crescesse molto, si
- * passerebbe a una query SQL con DISTINCT ON per farlo fare al database
- * invece che a JavaScript.
- */
-export async function getLatestCommodityPrices(): Promise<
-  LatestCommodityPrice[]
-> {
-  const rows = await db
-    .select({
-      symbol: commodities.symbol,
-      name: commodities.name,
-      category: commodities.category,
-      unit: commodities.unit,
-      price: priceHistory.price,
-      recordedAt: priceHistory.recordedAt,
-      source: priceHistory.source,
-    })
-    .from(priceHistory)
-    .innerJoin(commodities, eq(priceHistory.commodityId, commodities.id))
-    .orderBy(desc(priceHistory.recordedAt));
-
-  const seen = new Set<string>();
-  const latest: LatestCommodityPrice[] = [];
-  for (const row of rows) {
-    if (seen.has(row.symbol)) continue;
-    seen.add(row.symbol);
-    latest.push(row);
-  }
-  return latest;
-}
-
-/** Stessa logica di sopra, ma per i prezzi carburanti regionali. */
+/** Ultimo prezzo registrato per ogni regione e tipo di carburante. */
 export async function getLatestFuelPrices(): Promise<LatestFuelPrice[]> {
   const rows = await db
     .select({
@@ -125,37 +75,6 @@ export async function getLatestFuelPrices(): Promise<LatestFuelPrice[]> {
   return latest;
 }
 
-export interface CommodityHistoryRow {
-  symbol: string;
-  name: string;
-  unit: string;
-  price: string;
-  recordedAt: Date;
-}
-
-/**
- * Tutto lo storico prezzi materie prime a partire da una data (inclusa),
- * ordinato dal più vecchio al più recente per essere pronto da plottare.
- * A differenza di getLatestCommodityPrices non deduplichiamo: qui servono
- * proprio tutte le rilevazioni nel tempo.
- */
-export async function getCommodityPriceHistory(
-  sinceDate: Date
-): Promise<CommodityHistoryRow[]> {
-  return db
-    .select({
-      symbol: commodities.symbol,
-      name: commodities.name,
-      unit: commodities.unit,
-      price: priceHistory.price,
-      recordedAt: priceHistory.recordedAt,
-    })
-    .from(priceHistory)
-    .innerJoin(commodities, eq(priceHistory.commodityId, commodities.id))
-    .where(gte(priceHistory.recordedAt, sinceDate))
-    .orderBy(priceHistory.recordedAt);
-}
-
 export interface FuelHistoryRow {
   regionName: string;
   continent: string;
@@ -165,7 +84,7 @@ export interface FuelHistoryRow {
   recordedAt: Date;
 }
 
-/** Stessa logica di getCommodityPriceHistory, per i carburanti regionali. */
+/** Storico dei prezzi carburanti regionali da una data in poi. */
 export async function getFuelPriceHistory(
   sinceDate: Date
 ): Promise<FuelHistoryRow[]> {
@@ -380,9 +299,8 @@ export interface FetchRunSummary {
 }
 
 /**
- * L'ultima esecuzione registrata per ogni JOB (non per fonte: una fonte
- * come "alpha_vantage" ha 5 job distinti, uno per batch di commodity — vedi
- * runMarketPriceCron.ts). Risponde alla domanda "questa pipeline sta
+ * L'ultima esecuzione registrata per ogni JOB (non per fonte: una fonte può
+ * avere più job). Risponde alla domanda "questa pipeline sta
  * girando?", diversa da "questo dato è fresco?" (quella la risponde già
  * ogni card della homepage con computeFreshness).
  *
@@ -449,6 +367,10 @@ export async function getRecentCorrections(
       source: dataCorrections.source,
     })
     .from(dataCorrections)
+    // Le correzioni dei prezzi delle materie prime (price_history, fonte
+    // Alpha Vantage) restano nel database ma non si pubblicano più: i
+    // termini della fonte non consentono la ridistribuzione pubblica.
+    .where(ne(dataCorrections.tableName, "price_history"))
     .orderBy(desc(dataCorrections.detectedAt))
     .limit(limit);
 }
@@ -523,27 +445,6 @@ export async function getRecentChokepointTransits(since: Date): Promise<Chokepoi
     date: r.recordedAt.toISOString().slice(0, 10),
     transitCalls: r.transitCalls,
     tradeVolumeEst: r.tradeVolumeEst === null ? null : Number(r.tradeVolumeEst),
-  }));
-}
-
-/**
- * Storico di UNA materia prima, come coppie giorno/valore (24 set 2026,
- * grafico transiti + Brent). `getCommodityPriceHistory` porterebbe tutte e
- * dieci le serie per usarne una sola.
- */
-export async function getCommoditySymbolHistory(
-  symbol: string,
-  sinceDate: Date
-): Promise<{ date: string; value: number }[]> {
-  const rows = await db
-    .select({ price: priceHistory.price, recordedAt: priceHistory.recordedAt })
-    .from(priceHistory)
-    .innerJoin(commodities, eq(priceHistory.commodityId, commodities.id))
-    .where(and(eq(commodities.symbol, symbol), gte(priceHistory.recordedAt, sinceDate)))
-    .orderBy(priceHistory.recordedAt);
-  return rows.map((r) => ({
-    date: r.recordedAt.toISOString().slice(0, 10),
-    value: parseFloat(r.price),
   }));
 }
 

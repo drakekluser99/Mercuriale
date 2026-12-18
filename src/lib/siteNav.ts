@@ -39,35 +39,29 @@ export const SECTION_PAGES: readonly SectionPage[] = [
     number: "02",
   },
   {
-    href: "/materie-prime",
-    label: "Materie prime",
-    title: "Materie prime globali",
-    number: "03",
-  },
-  {
     href: "/italia",
     label: "Province italiane",
     title: "Carburanti in Italia, provincia per provincia",
-    number: "04",
+    number: "03",
   },
   {
     href: "/traffico-marittimo",
     label: "Traffico marittimo",
     title: "Traffico marittimo nei passaggi obbligati",
-    number: "05",
+    number: "04",
   },
   {
     href: "/inflazione",
     label: "Inflazione",
     title: "Inflazione in Italia",
-    number: "06",
+    number: "05",
   },
   {
     // Etichetta CORTA di proposito: la barra è al limite della larghezza su PC.
     href: "/energia",
     label: "Energia",
     title: "Luce e gas in casa",
-    number: "07",
+    number: "06",
   },
 ];
 
