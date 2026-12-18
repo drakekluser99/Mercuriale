@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { fetchConTimeout, leggiBodyConTimeout } from "./conTimeout";
 
 /**
  * Carburanti in Svizzera — blocco D, parte 3 (15 set 2026).
@@ -70,7 +71,10 @@ interface BfsAsset {
 
 /** Il `damId` della versione in vigore della tabella. */
 export async function findCurrentBfsAssetId(): Promise<number> {
-  const res = await fetch(`${BFS_API}?orderNr=${BFS_ORDER_NR}&language=de`);
+  const res = await fetchConTimeout(
+    `${BFS_API}?orderNr=${BFS_ORDER_NR}&language=de`,
+    { fonte: "catalogo BFS", ms: 15_000 },
+  );
   if (!res.ok) throw new Error(`Catalogo BFS: HTTP ${res.status}`);
   const body = (await res.json()) as { data?: BfsAsset[] };
   return pickCurrentAsset(body.data ?? []);
@@ -94,10 +98,11 @@ export function pickCurrentAsset(assets: BfsAsset[]): number {
 }
 
 export async function downloadBfsWorkbook(damId: number): Promise<ExcelJS.Workbook> {
-  const res = await fetch(`${BFS_API}/${damId}/master`);
+  const timeout = { fonte: `tabella BFS ${damId}`, ms: 15_000 };
+  const res = await fetchConTimeout(`${BFS_API}/${damId}/master`, timeout);
   if (!res.ok) throw new Error(`Download tabella BFS ${damId}: HTTP ${res.status}`);
   const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.load(await res.arrayBuffer());
+  await workbook.xlsx.load(await leggiBodyConTimeout(res, timeout));
   return workbook;
 }
 
@@ -202,7 +207,10 @@ function asMonthStart(raw: ExcelJS.CellValue): string | null {
 /** Mese "YYYY-MM-01" → franchi per 1 euro (media mensile BCE). */
 export async function fetchEcbChfPerEur(fromMonth: string): Promise<Map<string, number>> {
   const start = fromMonth.slice(0, 7); // la BCE vuole YYYY-MM
-  const res = await fetch(`${ECB_SERIES_URL}?startPeriod=${start}&format=csvdata`);
+  const res = await fetchConTimeout(`${ECB_SERIES_URL}?startPeriod=${start}&format=csvdata`, {
+    fonte: "cambio BCE CHF/EUR",
+    ms: 15_000,
+  });
   if (!res.ok) throw new Error(`Cambio BCE CHF/EUR: HTTP ${res.status}`);
   return parseEcbCsv(await res.text());
 }
