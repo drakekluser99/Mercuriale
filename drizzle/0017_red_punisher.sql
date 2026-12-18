@@ -1,0 +1,1 @@
+DROP TABLE "wholesale_prices" CASCADE;
