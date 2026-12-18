@@ -103,8 +103,8 @@ export default async function StatoDati() {
 
   // Solo i job che l'app conosce ancora (JOB_LABELS è l'elenco chiuso delle
   // fonti attive): il registro in fetch_runs conserva anche le esecuzioni di
-  // fonti rimosse dal codice il 18/12/2026. Le righe restano nel database, non
-  // in pagina: qui si mostrano solo le fonti che il sito usa adesso.
+  // fonti rimosse dal codice. Le righe restano nel database, non in pagina:
+  // qui si mostrano solo le fonti che il sito usa adesso.
   const runs = tuttiIRuns.filter((run) => run.job in JOB_LABELS);
 
   // Il registro (numeric(12,4)) può contenere righe in cui vecchio e nuovo

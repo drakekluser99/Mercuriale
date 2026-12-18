@@ -615,35 +615,3 @@ export const householdEnergyPrices = pgTable(
     ).on(table.geo, table.fuelType, table.taxIncluded, table.recordedAt),
   })
 );
-
-/**
- * Tabella NON più usata dall'app: la sezione che la leggeva è stata rimossa il
- * 18/12/2026 (il motivo sta nella cronologia del repository e nel punto di
- * ripresa del progetto, non qui).
- *
- * La dichiarazione resta di proposito: togliendola, il prossimo
- * `drizzle-kit generate` genererebbe una migrazione che elimina la tabella e
- * cancellerebbe i dati senza che nessuno l'abbia deciso. Le righe restano nel
- * database, non esposte da nessuna pagina; se in futuro si vuole liberare la
- * tabella, si fa con una migrazione scritta a mano e approvata.
- */
-export const wholesalePrices = pgTable(
-  "wholesale_prices",
-  {
-    id: serial("id").primaryKey(),
-    // codice del mercato (testo libero, due valori storici)
-    market: text("market").notNull(),
-    // €/MWh a 2 decimali.
-    price: numeric("price", { precision: 10, scale: 2 }).notNull(),
-    recordedAt: timestamp("recorded_at").notNull(),
-    retrievedAt: timestamp("retrieved_at"),
-    fetchRunId: integer("fetch_run_id").references(() => fetchRuns.id),
-    source: text("source").notNull(),
-  },
-  (table) => ({
-    marketRecordedUnique: uniqueIndex("wholesale_prices_market_recorded_at_unique").on(
-      table.market,
-      table.recordedAt
-    ),
-  })
-);
