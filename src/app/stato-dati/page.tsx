@@ -95,11 +95,18 @@ const FIELD_LABELS: Record<string, string> = {
 };
 
 export default async function StatoDati() {
-  const [runs, corrections] = await Promise.all([
+  const [tuttiIRuns, corrections] = await Promise.all([
     getLatestFetchRuns(),
     getRecentCorrections(CORRECTIONS_LIMIT),
   ]);
   const now = new Date();
+
+  // Solo i job che l'app conosce ancora (JOB_LABELS è l'elenco chiuso delle
+  // fonti attive): il registro in fetch_runs conserva anche le esecuzioni di
+  // fonti rimosse dal codice — per esempio i due cron GME tolti il 18/12/2026
+  // su richiesta del GME. Le righe restano nel database, non in pagina: qui si
+  // mostrano solo le fonti che il sito usa adesso.
+  const runs = tuttiIRuns.filter((run) => run.job in JOB_LABELS);
 
   // Il registro (numeric(12,4)) può contenere righe in cui vecchio e nuovo
   // coincidono alla quarta cifra — nate da confronti fatti su valori più
