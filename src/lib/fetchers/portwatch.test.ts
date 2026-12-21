@@ -4,6 +4,7 @@ import {
   buildHistoryPageUrl,
   buildQueryUrl,
   fetchChokepointHistory,
+  fetchChokepointTransits,
   parseDateOnly,
   parsePortwatchResponse,
 } from "./portwatch";
@@ -195,5 +196,66 @@ describe("fetchChokepointHistory", () => {
     expect(url.searchParams.get("orderByFields")).toBe("date ASC");
     expect(url.searchParams.get("resultOffset")).toBe("2000");
     expect(url.searchParams.get("resultRecordCount")).toBe("1000");
+  });
+});
+
+// Il punto non è `AbortSignal.timeout` (lo fa Node): è che il fetch riceva un
+// segnale, tenga `cache: "no-store"` e che il timeout arrivi in italiano e non
+// come errore HTTP.
+function erroreNominato(nome: string): Error {
+  const e = new Error("The operation was aborted");
+  e.name = nome;
+  return e;
+}
+
+describe("timeout sulle chiamate PortWatch", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("fetchChokepointTransits: passa signal e mantiene cache no-store", async () => {
+    const spia = vi.fn(async () => Response.json({ features: [] }));
+    vi.stubGlobal("fetch", spia);
+    await fetchChokepointTransits(HORMUZ, 5).catch(() => undefined);
+    const [, init] = spia.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+    expect(init.cache).toBe("no-store");
+  });
+
+  it("fetchChokepointTransits: TimeoutError diventa un messaggio italiano, non HTTP", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(erroreNominato("TimeoutError")));
+    const p = fetchChokepointTransits(HORMUZ, 5);
+    await expect(p).rejects.toThrow("PortWatch (Strait of Hormuz): nessuna risposta entro 8 secondi");
+    await expect(p).rejects.not.toThrow(/HTTP/);
+  });
+
+  it("fetchChokepointHistory: timeout sul conteggio e su ogni pagina, con cache no-store", async () => {
+    const spia = fakeService(25);
+    vi.stubGlobal("fetch", spia);
+    await fetchChokepointHistory(HORMUZ, 10);
+    expect(spia).toHaveBeenCalledTimes(4); // conteggio + 3 pagine, invariato
+    for (const [, init] of spia.mock.calls as unknown as [string, RequestInit][]) {
+      expect(init.signal).toBeInstanceOf(AbortSignal);
+      expect(init.cache).toBe("no-store");
+    }
+  });
+
+  it("fetchChokepointHistory: AbortError sul conteggio e su una pagina dà messaggi distinti", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(erroreNominato("AbortError")));
+    await expect(fetchChokepointHistory(HORMUZ, 10)).rejects.toThrow(
+      "PortWatch (Strait of Hormuz): conteggio: nessuna risposta entro 8 secondi",
+    );
+
+    const base = fakeService(25);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL) => {
+        if (new URL(String(input)).searchParams.get("returnCountOnly") === "true") {
+          return base(input);
+        }
+        throw erroreNominato("TimeoutError");
+      }),
+    );
+    await expect(fetchChokepointHistory(HORMUZ, 10)).rejects.toThrow(
+      "PortWatch (Strait of Hormuz): pagina 1: nessuna risposta entro 8 secondi",
+    );
   });
 });

@@ -47,9 +47,11 @@ export async function leggiBodyConTimeout(
 export async function fetchConTimeout(
   url: string,
   { fonte, ms }: TimeoutFonte,
+  // Opzioni extra del fetch (es. `cache: "no-store"`); il `signal` è sempre nostro.
+  init: Omit<RequestInit, "signal"> = {},
 ): Promise<Response> {
   try {
-    return await fetch(url, { signal: AbortSignal.timeout(ms) });
+    return await fetch(url, { ...init, signal: AbortSignal.timeout(ms) });
   } catch (err) {
     if (
       err instanceof Error &&
