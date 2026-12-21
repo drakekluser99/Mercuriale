@@ -5,7 +5,7 @@
   "description": "Osservatorio aperto dei prezzi dei carburanti e dell'energia in Europa e USA — ogni dato con fonte, data e limiti dichiarati.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/drakekluser99/commodity-tracker.git"
+    "url": "https://github.com/drakekluser99/Mercuriale.git"
   },
   "homepage": "https://mercuriale.vercel.app",
   "license": "MIT",
@@ -56,7 +56,7 @@
     "dotenv": "^17.4.2",
     "drizzle-kit": "^0.31.10",
     "eslint": "^9",
-    "eslint-config-next": "16.3.3",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
     "tsx": "^4.23.12",
     "typescript": "^5",

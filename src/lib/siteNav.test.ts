@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SECTION_PAGES, sectionForPath, sectionPage } from "./siteNav";
+import { GITHUB_URL, SECTION_PAGES, sectionForPath, sectionPage } from "./siteNav";
 
 describe("sectionForPath", () => {
   it("riconosce la pagina di sezione e le sue sotto-pagine", () => {
@@ -41,5 +41,11 @@ describe("SECTION_PAGES", () => {
     expect(energia.number).toBe("06");
     expect(energia.title).toBe("Luce e gas in casa");
     expect(energia.label).toBe("Energia");
+  });
+});
+
+describe("GITHUB_URL", () => {
+  it("punta al repository Mercuriale, non al vecchio nome", () => {
+    expect(GITHUB_URL).toBe("https://github.com/drakekluser99/Mercuriale");
   });
 });
