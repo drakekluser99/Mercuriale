@@ -25,6 +25,8 @@
  * cron del giorno dopo riprova, che una raffica di richieste.
  */
 
+import { leggiTestoConTimeout } from "./conTimeout";
+
 const DATA_URL = "https://esploradati.istat.it/SDMXWS/rest/data";
 const DATAFLOW = "IT1,167_745_DF_DCSP_NIC1B2025_6,1.0";
 
@@ -271,7 +273,10 @@ export async function fetchNic(
     cache: "no-store",
     signal: AbortSignal.timeout(timeoutMs),
   });
-  const text = await res.text();
+  const text = await leggiTestoConTimeout(res, {
+    fonte: "ISTAT NIC",
+    ms: timeoutMs,
+  });
   if (!res.ok) {
     // 429 = limite superato: il messaggio lo dice in chiaro, perché
     // riprovare subito prolungherebbe il blocco.

@@ -11,6 +11,8 @@
  * Esegui `npm run inspect:eia` con la tua key per confermare/correggere.
  */
 
+import { leggiJsonConTimeout } from "./conTimeout";
+
 const EIA_BASE_URL = "https://api.eia.gov/v2/petroleum/pri/gnd/data/";
 
 // Codici prodotto EIA: EPMR = Gasoline Regular All Formulations,
@@ -90,7 +92,10 @@ export async function fetchUsFuelPrices(
     throw new Error(`EIA API ha risposto HTTP ${res.status}`);
   }
 
-  const json = (await res.json()) as EiaApiResponse;
+  const json = await leggiJsonConTimeout<EiaApiResponse>(res, {
+    fonte: "EIA API",
+    ms: TIMEOUT_MS,
+  });
   const rows = json.response?.data ?? [];
 
   if (rows.length === 0) {
@@ -175,7 +180,10 @@ export async function fetchUsFuelHistory(
     throw new Error(`EIA API ha risposto HTTP ${res.status}`);
   }
 
-  const json = (await res.json()) as EiaApiResponse;
+  const json = await leggiJsonConTimeout<EiaApiResponse>(res, {
+    fonte: "EIA API",
+    ms: TIMEOUT_MS,
+  });
   const rows = json.response?.data ?? [];
 
   if (rows.length === 0) {

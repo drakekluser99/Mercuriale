@@ -11,6 +11,8 @@
  * `leggiBodyConTimeout` copre il secondo tempo: il segnale vale anche mentre si
  * legge il corpo, così un server che manda le intestazioni e poi si ferma
  * produce un messaggio leggibile invece di un `AbortError` nudo.
+ * `leggiJsonConTimeout` e `leggiTestoConTimeout` fanno lo stesso per le letture
+ * `res.json()` e `res.text()`.
  */
 
 export interface TimeoutFonte {
@@ -38,6 +40,50 @@ export async function leggiBodyConTimeout(
     ) {
       throw new Error(
         `${fonte}: il file ha smesso di arrivare dopo ${ms / 1000} secondi`,
+      );
+    }
+    throw err;
+  }
+}
+
+function eTempoScaduto(err: unknown): boolean {
+  return (
+    err instanceof Error &&
+    (err.name === "TimeoutError" || err.name === "AbortError")
+  );
+}
+
+/**
+ * Come `leggiBodyConTimeout`, ma per `res.json()`. Solo il tempo scaduto viene
+ * riscritto: un JSON non valido resta l'errore di parsing originale.
+ */
+export async function leggiJsonConTimeout<T>(
+  risposta: Response,
+  { fonte, ms }: TimeoutFonte,
+): Promise<T> {
+  try {
+    return (await risposta.json()) as T;
+  } catch (err) {
+    if (eTempoScaduto(err)) {
+      throw new Error(
+        `${fonte}: la risposta ha smesso di arrivare dopo ${ms / 1000} secondi`,
+      );
+    }
+    throw err;
+  }
+}
+
+/** Come `leggiBodyConTimeout`, ma per `res.text()`. */
+export async function leggiTestoConTimeout(
+  risposta: Response,
+  { fonte, ms }: TimeoutFonte,
+): Promise<string> {
+  try {
+    return await risposta.text();
+  } catch (err) {
+    if (eTempoScaduto(err)) {
+      throw new Error(
+        `${fonte}: la risposta ha smesso di arrivare dopo ${ms / 1000} secondi`,
       );
     }
     throw err;
