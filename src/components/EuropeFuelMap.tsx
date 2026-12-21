@@ -326,7 +326,7 @@ export default function EuropeFuelMap({ prices, euAverage, euWeighted }: Props) 
                 : undefined;
               return (
                 <>
-              {/* Italia disegnata per ULTIMA, perché il suo contorno ambra
+              {/* Italia disegnata per ULTIMA, perché il suo contorno colorato
                   non sia coperto dai bordi bianchi dei vicini (in SVG vince
                   l'ultimo disegnato; trovato sulla mappa dei passaggi
                   marittimi il 24/9). Solo l'Italia, che è fissa: spostare
@@ -364,7 +364,7 @@ export default function EuropeFuelMap({ prices, euAverage, euWeighted }: Props) 
                   ? INK_HEX
                   : isItaly
                     ? "var(--color-system-accent)"
-                    : "#ffffff";
+                    : "var(--color-system-bg)";
                 const strokeWidth = isHovered ? 1.6 : isItaly ? 1 : 0.5;
 
                 const shape = {
@@ -555,7 +555,7 @@ export default function EuropeFuelMap({ prices, euAverage, euWeighted }: Props) 
           </svg>
           {/* Su telefono "media dei 27" va sopra il suo valore: in una
               riga sola i tre gruppi finivano attaccati l'uno all'altro. */}
-          <div className="mt-1 flex justify-between gap-2 font-mono text-[11px] text-system-ink-muted">
+          <div className="mt-1 flex justify-between gap-2 font-mono text-xs text-system-ink-muted">
             <span className="tabular-nums">
               {activeMeasure.format(stats.min)} {activeMeasure.unit}
             </span>
@@ -564,7 +564,7 @@ export default function EuropeFuelMap({ prices, euAverage, euWeighted }: Props) 
                 ponderata sui consumi (mostrata subito sotto). Dire
                 quale si sta guardando è lo stesso principio delle note
                 "Fonte:" sotto ogni sezione. */}
-            <span className="flex flex-col items-center uppercase tracking-wider sm:block">
+            <span className="flex flex-col items-center sm:block">
               media dei 27{" "}
               <span className="tabular-nums text-system-ink">
                 {activeMeasure.format(average)} {activeMeasure.unit}
@@ -579,8 +579,8 @@ export default function EuropeFuelMap({ prices, euAverage, euWeighted }: Props) 
               27, e un secondo segno sulla scala farebbe chiedere "quale
               dei due è il centro?". */}
           {euWeighted && weightedValue !== null && (
-            <p className="mt-1 text-right font-mono text-[11px] text-system-ink-muted">
-              <span className="uppercase tracking-wider">
+            <p className="mt-1 text-right font-mono text-xs text-system-ink-muted">
+              <span className="">
                 media UE ponderata sui consumi
               </span>{" "}
               <span className="tabular-nums text-system-ink">
@@ -689,7 +689,7 @@ function ExtremeCell({
   const route = routeForCountry(country);
   const content = (
     <>
-      <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-system-ink-muted">
+      <div className="font-mono text-xs text-system-ink-muted">
         {label}
       </div>
       <div className="mt-1 flex items-baseline gap-2">
@@ -706,7 +706,7 @@ function ExtremeCell({
         </span>
       </div>
       {delta !== null && (
-        <div className="mt-0.5 text-right font-mono text-[11px] tabular-nums text-system-ink-muted">
+        <div className="mt-0.5 text-right font-mono text-xs tabular-nums text-system-ink-muted">
           {delta > 0 ? "+" : delta < 0 ? "−" : ""}
           {measure === "price"
             ? Math.abs(delta).toFixed(0)
@@ -758,7 +758,7 @@ function Chips<T extends string>({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-system-ink-muted">
+      <span className="font-mono text-xs text-system-ink-muted">
         {label}
       </span>
       <div className="flex items-center gap-1.5" role="group" aria-label={label}>
@@ -770,7 +770,7 @@ function Chips<T extends string>({
               type="button"
               onClick={() => onSelect(o.key)}
               aria-pressed={isActive}
-              className={`rounded-md border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors ${
+              className={`rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
                 isActive
                   ? "border-system-accent bg-system-surface text-system-accent"
                   : "border-system-border text-system-ink-muted hover:border-system-accent hover:text-system-accent"

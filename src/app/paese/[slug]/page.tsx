@@ -100,7 +100,7 @@ export default async function CountryPage({ params }: PageProps) {
         consultedOn={getNow()}
       >
         <section>
-          <SectionHeading number={EUROPE.number} title={`Prezzi e imposte in ${italianName}`} />
+          <SectionHeading title={`Prezzi e imposte in ${italianName}`} />
           <p className="mt-4 text-sm leading-relaxed text-system-ink-secondary">
             Non abbiamo ancora un prezzo registrato per {italianName}. Il
             bollettino settimanale della Commissione Europea potrebbe non
@@ -165,7 +165,7 @@ export default async function CountryPage({ params }: PageProps) {
       consultedOn={getNow()}
     >
       <section>
-        <SectionHeading number={EUROPE.number} title={`Prezzi e imposte in ${italianName}`} />
+        <SectionHeading title={`Prezzi e imposte in ${italianName}`} />
         {/* La frase che prima stava nell'header è la cifra chiave, come
             nelle pagine di sezione: la quota di imposte è il numero che
             questa pagina aggiunge alla mappa. */}

@@ -30,7 +30,7 @@ export default async function CalcolatorePage() {
       consultedOn={now}
     >
       <section>
-        <SectionHeading number={PAGE.number} title="Il pieno e i trasporti" />
+        <SectionHeading title="Il pieno e i trasporti" />
         {calc.euTaxShare !== null && (
           // Una quota non è una variazione: niente "+" davanti.
           <KeyFigure value={formatPercent(calc.euTaxShare).replace("+", "")}>

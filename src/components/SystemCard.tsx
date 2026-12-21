@@ -46,7 +46,7 @@ export function SystemCard({
       <span className={`${cornerClass} -bottom-px -right-px border-r-2 border-b-2`} />
 
       {eyebrow && (
-        <p className="mb-1 font-mono text-xs uppercase tracking-wider text-system-ink-muted">
+        <p className="mb-1 font-mono text-xs text-system-ink-muted">
           {eyebrow}
         </p>
       )}

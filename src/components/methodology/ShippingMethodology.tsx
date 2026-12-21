@@ -90,7 +90,7 @@ export function ShippingMethodology() {
           >
             {hormuz.monthly.map((v, i) => (
               <div key={MONTHS[i]} className="text-right">
-                <dt className="font-mono uppercase text-system-ink-muted">{MONTHS[i]}</dt>
+                <dt className="font-mono text-system-ink-muted">{MONTHS[i]}</dt>
                 <dd className="font-mono tabular-nums text-system-ink">{formatDecimal(v)}</dd>
               </div>
             ))}

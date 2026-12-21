@@ -6,13 +6,13 @@ import { daysBefore, valueAtOrBefore } from "./pastValue";
 
 describe("divergingColor", () => {
   it("è neutro alla media e con range nullo", () => {
-    expect(divergingColor(2, 2, 1)).toBe("rgb(228, 220, 203)");
+    expect(divergingColor(2, 2, 1)).toBe("rgb(88, 122, 128)");
     expect(divergingColor(3, 2, 0)).toBe(NEUTRAL_HEX);
   });
 
   it("satura verde sotto e ruggine sopra la media", () => {
-    expect(divergingColor(1, 2, 2)).toBe("rgb(63, 111, 74)");
-    expect(divergingColor(3, 2, 2)).toBe("rgb(176, 70, 31)");
+    expect(divergingColor(1, 2, 2)).toBe("rgb(143, 217, 168)");
+    expect(divergingColor(3, 2, 2)).toBe("rgb(242, 155, 139)");
   });
 });
 

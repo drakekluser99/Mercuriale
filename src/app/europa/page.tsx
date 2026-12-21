@@ -41,7 +41,7 @@ export default async function EuropaPage() {
       {fuel.countries.length > 0 && (
         <section>
           {/* "Carburanti" e non "benzina": la mappa si commuta sul diesel. */}
-          <SectionHeading number="01·A" title="Mappa e paesi confinanti" />
+          <SectionHeading title="Mappa e paesi confinanti" />
           {italyGap && (
             <KeyFigure
               value={`${italyGap.diff >= 0 ? "+" : "−"}${formatFuelPrice(Math.abs(italyGap.diff))} €/L`}
@@ -95,7 +95,7 @@ export default async function EuropaPage() {
       )}
 
       <section className="mt-12">
-        <SectionHeading number="01·B" title="Prezzi paese per paese e andamento" />
+        <SectionHeading title="Prezzi paese per paese e andamento" />
         {countrySpread && (
           <KeyFigure value={`${formatFuelPrice(countrySpread.gap)} €/L`}>
             di differenza sulla benzina fra il paese UE più caro,{" "}

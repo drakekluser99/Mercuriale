@@ -1,7 +1,8 @@
+import { PageShell } from "@/components/site/PageShell";
+import { SectionHeading } from "@/components/SectionHeading";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { SystemCard } from "@/components/SystemCard";
-import { ProvenanceStamp } from "@/components/ProvenanceStamp";
 import {
   getLatestFetchRuns,
   getRecentCorrections,
@@ -105,35 +106,25 @@ export default async function StatoDati() {
   );
 
   return (
-    <div className="min-h-screen bg-system-bg text-system-ink">
-      <header className="border-b border-system-border bg-system-surface">
-        <div className="mx-auto max-w-3xl px-6 py-8">
-          <Link
-            href="/"
-            className="text-xs font-semibold uppercase tracking-[0.14em] text-system-accent hover:underline"
-          >
-            ← Torna alla dashboard
-          </Link>
-          <h1 className="mt-2 flex items-center gap-2 text-3xl font-semibold tracking-tight">
-            <ProvenanceStamp size={20} className="text-system-accent" />
-            Stato dei dati
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-system-ink-secondary">
-            Non i prezzi, ma la pipeline che li porta qui: quando ogni fonte
-            è stata interrogata l&apos;ultima volta, se con successo, e ogni
-            volta che un valore già pubblicato è stato corretto da una
-            versione successiva della stessa fonte. Stessa filosofia del
-            resto del sito applicata al processo, non solo al dato — vedi{" "}
-            <Link href="/metodologia" className="text-system-accent hover:underline">
-              Metodologia
-            </Link>
-            .
-          </p>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-3xl px-6 py-10 space-y-10">
-        <Section index="01" title="Pipeline di acquisizione">
+    <PageShell
+      narrow consultedOn={now}
+      title="Stato dei dati"
+      intro={
+        <>
+              Non i prezzi, ma la pipeline che li porta qui: quando ogni fonte
+              è stata interrogata l&apos;ultima volta, se con successo, e ogni
+              volta che un valore già pubblicato è stato corretto da una
+              versione successiva della stessa fonte. Stessa filosofia del
+              resto del sito applicata al processo, non solo al dato — vedi{" "}
+              <Link href="/metodologia" className="text-system-accent hover:underline">
+                Metodologia
+              </Link>
+              .
+        </>
+      }
+    >
+      <div className="space-y-10">
+        <Section title="Pipeline di acquisizione">
           <p className="mb-4 text-sm leading-relaxed text-system-ink-secondary">
             L&apos;ultima esecuzione registrata di ciascun processo
             automatico (cron). L&apos;etichetta risponde a due domande
@@ -183,7 +174,7 @@ export default async function StatoDati() {
           )}
         </Section>
 
-        <Section index="02" title="Correzioni recenti">
+        <Section title="Correzioni recenti">
           <p className="mb-4 text-sm leading-relaxed text-system-ink-secondary">
             Ogni volta che un fetcher sovrascrive un valore già salvato con
             uno diverso — una fonte che rivede una settimana passata, non un
@@ -204,7 +195,7 @@ export default async function StatoDati() {
             <div className="overflow-x-auto rounded-lg border border-system-border">
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-system-border bg-system-surface text-left text-xs uppercase tracking-wider text-system-ink-muted">
+                  <tr className="border-b border-system-border bg-system-surface text-left text-xs text-system-ink-muted">
                     <th className="px-4 py-3 font-medium">Rilevata</th>
                     <th className="px-4 py-3 font-medium">Entità</th>
                     <th className="px-4 py-3 font-medium">Campo</th>
@@ -224,7 +215,7 @@ export default async function StatoDati() {
           )}
         </Section>
 
-        <Section index="03" title="Limiti di questa pagina">
+        <Section title="Limiti di questa pagina">
           <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-system-ink-secondary">
             <li>
               Le correzioni in cui il valore vecchio e quello nuovo coincidono
@@ -245,12 +236,8 @@ export default async function StatoDati() {
             </li>
           </ul>
         </Section>
-      </main>
-
-      <footer className="mx-auto max-w-3xl px-6 py-10 text-xs text-system-ink-muted">
-        Progetto open source · dati pubblici, nessuna garanzia di accuratezza
-      </footer>
-    </div>
+      </div>
+    </PageShell>
   );
 }
 
@@ -267,7 +254,7 @@ function RunCard({ run, now }: { run: FetchRunSummary; now: Date }) {
     <SystemCard>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-system-ink-muted">
+          <p className="font-mono text-xs text-system-ink-muted">
             {run.job}
           </p>
           <p className="mt-1 text-sm font-semibold text-system-ink">{label}</p>
@@ -277,7 +264,7 @@ function RunCard({ run, now }: { run: FetchRunSummary; now: Date }) {
 
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
         <div>
-          <dt className="text-xs uppercase tracking-wider text-system-ink-muted">
+          <dt className="text-xs text-system-ink-muted">
             Ultima esecuzione
           </dt>
           <dd className="mt-0.5 font-mono tabular-nums text-system-ink">
@@ -285,7 +272,7 @@ function RunCard({ run, now }: { run: FetchRunSummary; now: Date }) {
           </dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-wider text-system-ink-muted">
+          <dt className="text-xs text-system-ink-muted">
             Punti salvati
           </dt>
           <dd className="mt-0.5 font-mono tabular-nums text-system-ink">
@@ -293,7 +280,7 @@ function RunCard({ run, now }: { run: FetchRunSummary; now: Date }) {
           </dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-wider text-system-ink-muted">
+          <dt className="text-xs text-system-ink-muted">
             Dato più recente
           </dt>
           <dd className="mt-0.5 font-mono tabular-nums text-system-ink">
@@ -377,7 +364,7 @@ function Badge({
   }[tone];
   return (
     <span
-      className={`shrink-0 rounded border px-2 py-1 font-mono text-[10px] uppercase leading-none tracking-wider ${toneClass}`}
+      className={`shrink-0 rounded border px-2 py-1 font-mono text-xs leading-none ${toneClass}`}
     >
       {children}
     </span>
@@ -446,20 +433,20 @@ function formatCorrectionValue(
 }
 
 function Section({
-  index,
   title,
+  id,
   children,
 }: {
-  index: string;
   title: string;
+  /** Ancora per i link da altre pagine. */
+  id?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section>
-      <div className="flex items-baseline gap-3">
-        <span className="font-mono text-xs text-system-ink-muted">{index} /</span>
-        <h2 className="text-lg font-semibold text-system-ink">{title}</h2>
-      </div>
+    // `scroll-mt-16`: arrivando da un link con l'ancora, il titolo non
+    // finisce sotto la barra delle sezioni.
+    <section id={id} className="scroll-mt-16">
+      <SectionHeading title={title} />
       <div className="mt-3">{children}</div>
     </section>
   );

@@ -1,18 +1,13 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { IBM_Plex_Sans, Newsreader } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-// IBM Plex Sans + Mono: una superfamiglia disegnata insieme, quindi le
-// cifre monospazio della tabella e il testo che le descrive condividono
-// proporzioni e "colore" tipografico. Vedi la nota in globals.css.
-//
-// I pesi sono dichiarati esplicitamente: IBM Plex non è una variable font
-// su Google Fonts, quindi senza `weight` next/font non sa quali file
-// scaricare. Ne prendiamo solo quattro (400/500/600 per il sans, 400/500
-// per il mono) invece dell'intera famiglia: ogni peso in più è un file in
-// più da scaricare al primo caricamento.
+// Newsreader (serif da giornale) per testata, titoli e cifre grandi; IBM Plex
+// Sans per tutto il resto, numeri compresi (ha le cifre a larghezza fissa).
+// Newsreader è una variable font: niente `weight`. Plex non lo è su Google
+// Fonts, quindi i pesi si dichiarano uno a uno.
 const plexSans = IBM_Plex_Sans({
   variable: "--font-plex-sans",
   subsets: ["latin"],
@@ -20,10 +15,10 @@ const plexSans = IBM_Plex_Sans({
   display: "swap",
 });
 
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -64,7 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // home) "scivolerebbe" lentamente verso l'alto invece di aprirsi
       // subito in cima.
       data-scroll-behavior="smooth"
-      className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${plexSans.variable} ${newsreader.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {children}

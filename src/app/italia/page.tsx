@@ -34,7 +34,7 @@ export default async function ItaliaPage() {
       consultedOn={now}
     >
       <section>
-        <SectionHeading number={PAGE.number} title="Mappa e classifica delle province" />
+        <SectionHeading title="Mappa e classifica delle province" />
         {spread && (
           <KeyFigure value={`${formatFuelPrice(spread.gap)} €/L`}>
             di differenza sulla benzina self fra la provincia più cara,{" "}

@@ -39,7 +39,7 @@ export function NeighbourTiles({
   const columns = showSwiss ? "lg:grid-cols-5" : "lg:grid-cols-4";
   return (
     <div className="mt-6">
-      <h3 className="font-mono text-xs uppercase tracking-wider text-system-ink-secondary">
+      <h3 className="font-mono text-xs text-system-ink-secondary">
         {showSwiss ? "Benzina · Italia e paesi confinanti" : "Benzina · Italia e paesi UE confinanti"}
       </h3>
       {/* Tutti in riga su desktop, due per riga su tablet, in colonna su
@@ -118,7 +118,7 @@ function SwissTile({
     <li className="bg-system-surface p-4">
       <p className="text-sm font-medium text-system-ink">
         Svizzera{" "}
-        <span className="font-mono text-[10px] uppercase tracking-wider text-system-ink-muted">
+        <span className="font-mono text-xs text-system-ink-muted">
           mensile
         </span>
       </p>
@@ -134,7 +134,7 @@ function SwissTile({
         {formatFuelPrice(Math.abs(diff))} €/L {cheaper ? "in meno" : "in più"}{" "}
         dell&apos;Italia
       </p>
-      <p className="mt-1 font-mono text-[11px] tabular-nums text-system-ink-muted">
+      <p className="mt-1 font-mono text-xs tabular-nums text-system-ink-muted">
         {swiss.petrolChf?.toFixed(2).replace(".", ",")} CHF/L ·{" "}
         {formatMonthLabel(swiss.month)}
       </p>

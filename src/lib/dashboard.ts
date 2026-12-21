@@ -34,8 +34,10 @@ import {
   formatDate,
   formatFuelPrice,
   formatDecimal,
+  formatEnergyPrice,
   formatPercent,
-  currencySymbol,
+  formatAtMonth,
+  formatSemester,
 } from "@/lib/format";
 import { computeFreshness, getFreshnessConfig } from "@/lib/freshness/compute";
 import { computeEuropeFuelStats } from "@/lib/europeFuelStats";
@@ -50,7 +52,10 @@ import {
 } from "@/lib/sectionHighlights";
 import { valueAtOrBefore, daysBefore } from "@/lib/pastValue";
 import { figureOfTheDay } from "@/lib/annualFigures";
-import type { TickerStat } from "@/components/TickerBand";
+import { buildBoard } from "@/lib/board";
+import { seriesKey } from "@/lib/inflationChart";
+import { localizedCountryName } from "@/lib/countryNames";
+import type { Sheet } from "@/lib/sheets";
 
 /**
  * DATI DELLE PAGINE — 16 set 2026.
@@ -81,6 +86,10 @@ const fuelPricesQ = cache(() => getLatestFuelPrices());
 // Carburanti: 30 giorni di storico.
 const fuelHistoryQ = cache(() =>
   getFuelPriceHistory(new Date(getNow().getTime() - 30 * DAY_MS))
+);
+// Cinque anni di medie: la figura in prima pagina.
+const fuelFiveYearsQ = cache(() =>
+  getFuelAverageHistory(new Date(getNow().getTime() - 5 * 365 * DAY_MS))
 );
 // Poco più di un anno di medie, per il "un anno fa" del calcolatore.
 const fuelYearHistoryQ = cache(() =>
@@ -322,19 +331,6 @@ export const loadCalculator = cache(async () => {
   };
 });
 
-function shippingStat(headline: Awaited<ReturnType<typeof loadShipping>>["headline"]): TickerStat {
-  if (!headline || headline.mean7 === null || headline.deviationPct === null) {
-    return { key: "traffico", label: "Traffico marittimo", value: "n/d" };
-  }
-  return {
-    key: "traffico",
-    label: CHOKEPOINT_SHORT_NAMES[headline.key],
-    value: formatDecimal(headline.mean7),
-    unit: "navi/g",
-    note: `normale ${formatDecimal(headline.baseline, 0)} · ${formatPercent(headline.deviationPct, 0)}`,
-  };
-}
-
 // ─── Panoramica (home) ──────────────────────────────────────────────────
 
 export const loadSummary = cache(async () => {
@@ -384,67 +380,163 @@ export const loadSummary = cache(async () => {
   const sourcesOnline = Array.from(sourceStates.values()).filter(Boolean).length;
   const sourcesTotal = sourceStates.size;
 
-  const changeOf = (series: typeof fuel.series, key: string) =>
-    priceMovers(series).find((m) => m.key === key)?.changePct ?? null;
-  const changeNote = (pct: number | null, windowDays: number) =>
-    pct === null
-      ? {}
-      : {
-          note: `${formatPercent(pct)} · ${windowDays}gg`,
-          noteTone: (pct >= 0 ? "up" : "down") as "up" | "down",
-        };
+  const changeOf = (key: string) =>
+    priceMovers(fuel.series).find((m) => m.key === key)?.changePct ?? null;
 
-  const avg = fuel.average;
-  const headerStats: TickerStat[] = [
-    {
-      key: "benzina",
-      label: "Benzina UE",
-      value: avg.petrol !== null ? formatFuelPrice(avg.petrol) : "n/d",
-      unit: avg.petrol !== null ? `${currencySymbol(avg.currency)}/L` : undefined,
-      ...changeNote(changeOf(fuel.series, "europe|petrol"), 30),
-    },
-    {
-      key: "diesel",
-      label: "Diesel UE",
-      value: avg.diesel !== null ? formatFuelPrice(avg.diesel) : "n/d",
-      unit: avg.diesel !== null ? `${currencySymbol(avg.currency)}/L` : undefined,
-      ...changeNote(changeOf(fuel.series, "europe|diesel"), 30),
-    },
-    // Traffico marittimo (24 set 2026): il passaggio più lontano dal
-    // normale, media degli ultimi 7 giorni. Nota in tono NEUTRO: il verde
-    // "in discesa" direbbe una buona notizia, la ruggine "in salita" il
-    // contrario del vero. Il nome del passaggio è l'etichetta: se un
-    // giorno l'altro si allontana di più, la cella lo dice da sé.
-    shippingStat(shipping.headline),
-    {
-      key: "ultimo-dato",
-      label: "Ultimo dato",
-      value: lastUpdated ? formatDate(lastUpdated) : "n/d",
-      note: "Carburanti UE e USA",
-    },
-    {
-      key: "fonti",
-      label: "Fonti in linea",
-      value: sourcesTotal > 0 ? `${sourcesOnline} / ${sourcesTotal}` : "n/d",
-      // Con un problema la cella dice quante fonti sono ferme e porta a
-      // /stato-dati; altrimenti mostra la cadenza.
-      ...(sourcesTotal > 0 && sourcesOnline < sourcesTotal
-        ? {
-            note: `${sourcesTotal - sourcesOnline} ferma oltre l'attesa`,
-            noteTone: "up" as const,
-            href: "/stato-dati",
-          }
-        : { note: "Carburanti: settimanale" }),
-    },
-  ];
+  const ship = shipping.headline;
+  const board = buildBoard({
+    petrol: fuel.average.petrol,
+    petrolChange: changeOf("europe|petrol"),
+    diesel: fuel.average.diesel,
+    dieselChange: changeOf("europe|diesel"),
+    italy: fuel.italyGap?.italy ?? null,
+    italyDiff: fuel.italyGap?.diff ?? null,
+    usPetrol: fuel.usPetrol,
+    usChange: changeOf("north_america|petrol"),
+    ship:
+      ship && ship.mean7 !== null && ship.deviationPct !== null
+        ? { name: CHOKEPOINT_SHORT_NAMES[ship.key], mean7: ship.mean7, deviationPct: ship.deviationPct }
+        : null,
+  });
 
   return {
     narratives,
     topMovers,
     figure: figureOfTheDay(now),
     lastUpdated,
-    headerStats,
+    board,
+    sourcesOnline,
+    sourcesTotal,
   };
+});
+
+/** La figura di apertura: benzina, media dei 27, cinque anni. */
+export const loadTrend = cache(async () => {
+  const history = await fuelFiveYearsQ();
+  return groupFuelHistory(history).find((s) => s.key === "europe|petrol")?.points ?? [];
+});
+
+/** I sei fogli di "Le sezioni", con i numeri delle rispettive pagine. */
+export const loadSheets = cache(async (): Promise<Sheet[]> => {
+  const [fuel, italy, calc, shipping, chart, inflation, energy] = await Promise.all([
+    loadFuel(),
+    loadItaly(),
+    loadCalculator(),
+    loadShipping(),
+    loadShippingChartInitial(),
+    loadInflation(),
+    loadEnergy(),
+  ]);
+
+  const countries = fuel.countries
+    .filter((c): c is typeof c & { petrol: number } => c.petrol !== null)
+    .sort((a, b) => a.petrol - b.petrol);
+  const gap = fuel.italyGap;
+
+  // Un pieno da 50 litri: un anno fa, un mese fa, oggi.
+  const { petrol, petrolMonthAgo, petrolYearAgo } = calc.europe;
+  const tank = [petrolYearAgo, petrolMonthAgo, petrol].map((p) => (p === null ? null : p * 50));
+  const euro = (v: number | null) => (v === null ? "n.d." : `${formatDecimal(v, 2)} €`);
+
+  const provinces = italy.rows
+    .map((r) => r.petrolSelf)
+    .filter((v): v is number => v !== null)
+    .sort((a, b) => a - b);
+
+  const ship = shipping.headline;
+  const shipSeries = chart.find((s) => s.key === ship?.key);
+
+  const infl = inflation.headline;
+  const elec = energy.electricity;
+
+  return [
+    {
+      href: "/europa",
+      title: "Europa",
+      figure: gap ? `${gap.diff >= 0 ? "+" : "−"}${formatFuelPrice(Math.abs(gap.diff))} €` : "—",
+      text: "La benzina in Italia rispetto alla media dei 27, al litro.",
+      chart: countries.length
+        ? {
+            kind: "bars",
+            values: countries.map((c) => c.petrol),
+            highlight: countries.findIndex((c) => c.countryName === "Italy"),
+            alt: `Benzina nei paesi UE, dal più economico, ${localizedCountryName(countries[0].countryName)}, al più caro, ${localizedCountryName(countries[countries.length - 1].countryName)}; in chiaro l'Italia`,
+          }
+        : null,
+    },
+    {
+      href: "/calcolatore",
+      title: "Il pieno",
+      figure: tank[2] === null ? "—" : euro(tank[2]),
+      text: `50 litri, media UE: ${euro(tank[0])} un anno fa, ${euro(tank[1])} un mese fa, ${euro(tank[2])} oggi.`,
+      chart: tank.every((v) => v !== null)
+        ? { kind: "bars", values: tank as number[], highlight: 2, alt: "Il pieno un anno fa, un mese fa e oggi" }
+        : null,
+    },
+    {
+      href: "/italia",
+      title: "Italia",
+      figure: italy.spread ? `${formatFuelPrice(italy.spread.gap)} €` : "—",
+      text: italy.spread
+        ? `Al litro, fra ${italy.spread.highest.provinceName} e ${italy.spread.lowest.provinceName}. Sotto, le province in fila.`
+        : "Il prezzo provincia per provincia.",
+      chart: provinces.length
+        ? { kind: "lines", lines: [{ values: provinces }], alt: "Benzina self nelle province, dalla più economica alla più cara" }
+        : null,
+    },
+    {
+      href: "/traffico-marittimo",
+      title: "Navi",
+      figure: ship && ship.deviationPct !== null ? formatPercent(ship.deviationPct, 0) : "—",
+      text: ship
+        ? `Le navi a ${CHOKEPOINT_SHORT_NAMES[ship.key]} rispetto al normale. Sotto, l'ultimo anno.`
+        : "Navi in transito a Hormuz, Bab el-Mandeb e Suez.",
+      chart: shipSeries
+        ? {
+            kind: "lines",
+            lines: [{ values: shipSeries.points.map((p) => p.transits) }],
+            floor: 0,
+            alt: `Navi al giorno, ${shipSeries.name}, ultimo anno`,
+          }
+        : null,
+    },
+    {
+      href: "/inflazione",
+      title: "Inflazione",
+      figure: infl && infl.yoyChangePct !== null ? formatPercent(infl.yoyChangePct) : "—",
+      text: infl
+        ? `In un anno, ${formatAtMonth(infl.month)}. Linea piena i beni energetici, tratteggiata l'indice generale.`
+        : "Prezzi al consumo in Italia.",
+      chart: inflation.chartPoints.length
+        ? {
+            kind: "lines",
+            lines: [
+              { values: inflation.chartPoints.map((p) => p[seriesKey("yoy", "ENRGY")] as number | null) },
+              { values: inflation.chartPoints.map((p) => p[seriesKey("yoy", "00")] as number | null), dashed: true },
+            ],
+            alt: "Variazione annua dei prezzi dell'energia e dell'indice generale",
+          }
+        : null,
+    },
+    {
+      href: "/energia",
+      title: "Luce e gas",
+      figure: elec.italy?.withTax != null ? `${formatEnergyPrice(elec.italy.withTax)} €` : "—",
+      text: elec.period
+        ? `Al kWh in Italia, ${formatSemester(elec.period)}. Tratteggiata la media UE.`
+        : "Il prezzo di luce e gas per le famiglie.",
+      chart: energy.chart.electricity.length
+        ? {
+            kind: "lines",
+            lines: [
+              { values: energy.chart.electricity.map((p) => p.italy) },
+              { values: energy.chart.electricity.map((p) => p.eu), dashed: true },
+            ],
+            alt: "Elettricità per le famiglie in Italia e media UE",
+          }
+        : null,
+    },
+  ];
 });
 
 /**

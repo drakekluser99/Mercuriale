@@ -1,5 +1,6 @@
+import { PageShell } from "@/components/site/PageShell";
+import { SectionHeading } from "@/components/SectionHeading";
 import Link from "next/link";
-import { ProvenanceStamp } from "@/components/ProvenanceStamp";
 
 export const metadata = {
   title: "Glossario — Mercuriale",
@@ -7,30 +8,20 @@ export const metadata = {
 
 export default function Glossario() {
   return (
-    <div className="min-h-screen bg-system-bg text-system-ink">
-      <header className="border-b border-system-border bg-system-surface">
-        <div className="mx-auto max-w-3xl px-6 py-8">
-          <Link
-            href="/"
-            className="text-xs font-semibold uppercase tracking-[0.14em] text-system-accent hover:underline"
-          >
-            ← Torna alla dashboard
-          </Link>
-          <h1 className="mt-2 flex items-center gap-2 text-3xl font-semibold tracking-tight">
-            <ProvenanceStamp size={20} className="text-system-accent" />
-            Glossario
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-system-ink-secondary">
-            I termini che compaiono sulla dashboard, spiegati in parole
-            semplici. Se un dato ti sembra strano — un valore fermo da
-            settimane, una cadenza che non capisci — qui trovi il perché.
-          </p>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-3xl px-6 py-10 space-y-10">
+    <PageShell
+      narrow
+      title="Glossario"
+      intro={
+        <>
+              I termini che compaiono sulla dashboard, spiegati in parole
+              semplici. Se un dato ti sembra strano — un valore fermo da
+              settimane, una cadenza che non capisci — qui trovi il perché.
+        </>
+      }
+    >
+      <div className="space-y-10">
         <Section
-          index="01"
+         
           title="Weekly Oil Bulletin (Commissione Europea)"
         >
           <p className="text-sm leading-relaxed text-system-ink-secondary">
@@ -48,7 +39,7 @@ export default function Glossario() {
         </Section>
 
         <Section
-          index="02"
+         
           title="EIA (U.S. Energy Information Administration)"
         >
           <p className="text-sm leading-relaxed text-system-ink-secondary">
@@ -61,7 +52,7 @@ export default function Glossario() {
         </Section>
 
         <Section
-          index="03"
+         
           title="Perché alcuni dati sono giornalieri e altri mensili"
         >
           <p className="text-sm leading-relaxed text-system-ink-secondary">
@@ -77,7 +68,7 @@ export default function Glossario() {
           </ul>
         </Section>
 
-        <Section index="04" title="I badge «in attesa» e «non aggiornato»">
+        <Section title="I badge «in attesa» e «non aggiornato»">
           <p className="text-sm leading-relaxed text-system-ink-secondary">
             Compaiono accanto alla data di un prezzo quando
             l&apos;ultimo valore che abbiamo comincia a essere vecchio
@@ -98,30 +89,26 @@ export default function Glossario() {
             .
           </p>
         </Section>
-      </main>
-
-      <footer className="mx-auto max-w-3xl px-6 py-10 text-xs text-system-ink-muted">
-        Progetto open source · dati pubblici, nessuna garanzia di accuratezza
-      </footer>
-    </div>
+      </div>
+    </PageShell>
   );
 }
 
 function Section({
-  index,
   title,
+  id,
   children,
 }: {
-  index: string;
   title: string;
+  /** Ancora per i link da altre pagine. */
+  id?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section>
-      <div className="flex items-baseline gap-3">
-        <span className="font-mono text-xs text-system-ink-muted">{index} /</span>
-        <h2 className="text-lg font-semibold text-system-ink">{title}</h2>
-      </div>
+    // `scroll-mt-16`: arrivando da un link con l'ancora, il titolo non
+    // finisce sotto la barra delle sezioni.
+    <section id={id} className="scroll-mt-16">
+      <SectionHeading title={title} />
       <div className="mt-3">{children}</div>
     </section>
   );

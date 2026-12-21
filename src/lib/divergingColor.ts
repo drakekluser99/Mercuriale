@@ -11,15 +11,15 @@
  * SVG di react-simple-maps vuole un colore risolto, non una variabile CSS.
  */
 
-export const NEUTRAL_HEX = "#e4dccb"; // system-border — centro della scala
-export const BELOW_HEX = "#3f6f4a"; // system-signal-down — sotto la media
-export const ABOVE_HEX = "#b0461f"; // system-signal-up — sopra la media
-export const INK_HEX = "#191509"; // system-ink — bordo in evidenza
+export const NEUTRAL_HEX = "#587a80"; // centro della scala
+export const BELOW_HEX = "#8fd9a8"; // system-signal-down — sotto la media
+export const ABOVE_HEX = "#f29b8b"; // system-signal-up — sopra la media
+export const INK_HEX = "#e9f2f1"; // system-ink — bordo in evidenza
 /**
  * "Nessun dato". Volutamente DIVERSO da NEUTRAL_HEX: altrimenti "manca il
  * dato" ed "esattamente alla media" sarebbero indistinguibili.
  */
-export const NO_DATA_FILL = "#f0ebe0"; // system-border-subtle
+export const NO_DATA_FILL = "#1f3d45"; // system-border-subtle
 
 function hexToRgb(hex: string): { r: number; g: number; b: number } {
   const clean = hex.replace("#", "");

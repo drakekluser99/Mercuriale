@@ -31,7 +31,7 @@ export function FreshnessBadge({
   return (
     <span
       title={title}
-      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase leading-none tracking-wider ${
+      className={`rounded border px-1.5 py-0.5 font-mono text-xs leading-none ${
         stale
           ? "border-system-signal-up/40 text-system-signal-up"
           : "border-system-signal-wait/40 text-system-signal-wait"

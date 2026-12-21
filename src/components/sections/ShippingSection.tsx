@@ -18,14 +18,12 @@ import type { ShippingChartSeries } from "@/lib/shippingChart";
  * per una verifica visiva, dal cloud dove il database non si raggiunge.
  */
 export function ShippingSection({
-  number,
   chokepoints,
   headline,
   checkedAt,
   chart,
   chartWindow,
 }: {
-  number: string;
   chokepoints: ChokepointCardData[];
   headline: ChokepointSummary | null;
   /** Ultima esecuzione del cron, per la nota "Fonte". */
@@ -36,7 +34,7 @@ export function ShippingSection({
 }) {
   return (
     <section>
-      <SectionHeading number={number} title="Situazione nei passaggi obbligati" />
+      <SectionHeading title="Situazione nei passaggi obbligati" />
       {headline && headline.mean7 !== null && headline.deviationPct !== null && (
         // Tono neutro: il verde "in discesa" qui direbbe una buona notizia.
         <KeyFigure value={formatPercent(headline.deviationPct, 0)}>

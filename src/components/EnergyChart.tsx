@@ -35,8 +35,10 @@ const SERIES = [
 const tooltipStyle = {
   borderRadius: 0,
   border: "1px solid var(--color-system-border)",
+  background: "var(--color-system-bg)",
+  color: "var(--color-system-ink)",
   fontSize: 12,
-  fontFamily: "monospace",
+  fontFamily: "inherit",
 };
 
 /** "2026-S1" → "2026 S1" sull'asse del tempo. */

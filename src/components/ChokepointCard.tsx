@@ -60,7 +60,7 @@ export function ChokepointCard({ data }: { data: ChokepointCardData }) {
         <h3 className="text-base font-semibold">{name}</h3>
         {state && (
           <span
-            className={`rounded border px-1.5 py-0.5 font-mono text-[10px] uppercase leading-none tracking-wider ${STATE_CLASSES[state]}`}
+            className={`rounded border px-1.5 py-0.5 font-mono text-xs leading-none ${STATE_CLASSES[state]}`}
           >
             {TRANSIT_STATE_LABELS[state]}
           </span>
