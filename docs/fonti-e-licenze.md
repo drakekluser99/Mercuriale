@@ -31,8 +31,9 @@ Verifiche del 18/12/2026, con le citazioni nelle righe della tabella.
 | Fonte | Dove | Base | Obblighi |
 |---|---|---|---|
 | Commissione Europea — Bollettino Petrolifero Settimanale | `/europa` | politica di riuso della Commissione (Decisione 2011/833/EU) → CC BY 4.0; il bollettino stesso: «Reproduction is authorised provided the source is acknowledged» | citare la fonte, dichiarare le modifiche (i nostri aggregati), niente endorsement |
-| MIMIT — carburanti Italia | carburanti, province | dati aperti riutilizzabili «liberamente secondo i termini della licenza **IODL 2.0**» (`mimit.gov.it/it/open-data`) | attribuzione |
+| MIMIT — carburanti Italia | carburanti, province e comuni | dati aperti riutilizzabili «liberamente secondo i termini della licenza **IODL 2.0**» (`mimit.gov.it/it/open-data`) | attribuzione |
 | ISTAT — indice NIC | inflazione | **CC BY 4.0** (note legali e pagina Open Data) | attribuzione, link alla licenza, indicare se modificato |
+| ISTAT — confini di province e comuni | mappe di `/italia` | **CC BY 4.0**, edizione ottobre 2025 via `openpolis/geojson-italy` | attribuzione; dichiarare che i confini sono semplificati |
 | EIA — carburanti USA | carburanti USA | pubblicazioni del governo statunitense: **pubblico dominio** | acknowledgment con la data («Source: U.S. EIA …»); il logo EIA non si usa |
 | BFS — carburanti Svizzera | confronto CH | **OPEN-BY**: uso anche commerciale | citare autore, titolo e link |
 | BCE — cambio CHF/EUR | conversione dei prezzi svizzeri | «free access and free reuse» | citare («Source: ECB statistics»); non modificare le statistiche, e dichiarare le trasformazioni |
