@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Search } from "lucide-react";
+import type { FuelMetric } from "@/lib/comuni";
 import { formatFuelPrice } from "@/lib/format";
 
 export type ProvinceFuelRow = {
@@ -13,7 +14,11 @@ export type ProvinceFuelRow = {
    * provinceForCode dentro un Client Component. */
   slug: string;
   petrolSelf: number | null;
+  petrolServed: number | null;
   dieselSelf: number | null;
+  dieselServed: number | null;
+  /** Impianti dietro ciascuna media. */
+  stations: Record<FuelMetric, number | null>;
 };
 
 type ItalyProvinceFuelTableProps = {

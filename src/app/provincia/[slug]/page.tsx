@@ -209,6 +209,15 @@ export default async function ProvincePage({ params }: PageProps) {
           </SystemCard>
         </div>
 
+        <p className="mt-4 text-sm">
+          <Link
+            href={`/italia?provincia=${provinceRoute.slug}`}
+            className="text-system-accent underline hover:no-underline"
+          >
+            I comuni di {province.provinceName} nel modello 3D
+          </Link>
+        </p>
+
         {/* Nota a tutta larghezza sotto le schede: non è un dato, spiega
             perché un dato manca. */}
         <p className="mt-4 text-sm leading-relaxed text-system-ink-secondary">

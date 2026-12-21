@@ -291,6 +291,41 @@ h3 {
     }
   }
 
+  /* ---------- mappa 3D di /italia (ItalyScene) ---------- */
+  /* le etichette sono HTML sopra il disegno: nitide a ogni zoom */
+  .mappa3d-etichette {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .mappa3d-etichette > div {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding-bottom: 3px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--color-system-ink);
+    text-shadow:
+      0 0 3px var(--color-system-board),
+      0 0 3px var(--color-system-board),
+      0 1px 5px var(--color-system-board);
+  }
+  .mappa3d-etichette strong {
+    display: block;
+    font-weight: 600;
+  }
+  .mappa3d-etichette span {
+    font-variant-numeric: tabular-nums;
+  }
+  /* l'avviso sulla rotella: si legge, poi se ne va da solo */
+  .mappa3d-avviso {
+    animation: avviso-via 2.4s forwards;
+  }
+
   /* telefono: una riga per paese, caselle più strette e più alte */
   @media (max-width: 700px) {
     .tabellone {
@@ -348,5 +383,16 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .menu-colonna[open] {
     animation: none;
+  }
+}
+
+@keyframes avviso-via {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
   }
 }
