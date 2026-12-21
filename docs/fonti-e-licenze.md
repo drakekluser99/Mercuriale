@@ -26,7 +26,7 @@ ripubblicare: prima di aggiungere una fonte si legge licenza e disclaimer, si sc
 
 ## Altre fonti verificate il 18/12/2026
 
-Verifica di @researcher, con le citazioni; il dettaglio riga per riga sta nella discussione del 18/12.
+Verifiche del 18/12/2026, con le citazioni nelle righe della tabella.
 
 | Fonte | Dove | Base | Obblighi |
 |---|---|---|---|
@@ -38,23 +38,17 @@ Verifica di @researcher, con le citazioni; il dettaglio riga per riga sta nella 
 | BCE — cambio CHF/EUR | conversione dei prezzi svizzeri | «free access and free reuse» | citare («Source: ECB statistics»); non modificare le statistiche, e dichiarare le trasformazioni |
 | IMF PortWatch — traffico marittimo | `/traffico-marittimo` | *Special Terms for Statistical Data*: riuso, ridistribuzione e opere derivate ammessi con attribuzione, ma per ogni **riuso commerciale** va scritto a copyright@imf.org, e i download massivi automatizzati richiedono permesso | citare («Source: IMF PortWatch»), indicare le trasformazioni. **Oggi regge** perché il sito è gratuito e senza pubblicità; se un giorno entra una sponsorizzazione o diventa parte di un'attività commerciale, serve il permesso dell'IMF |
 
-## Alpha Vantage — materie prime: base non sufficiente (18/12/2026)
+## Alpha Vantage — materie prime: ritirate il 18/12/2026
 
-Verificato sui *Terms of Service* di Alpha Vantage (PDF scaricato oggi da `alphavantage.co/terms_of_service`), non su riassunti:
+Verifica sui *Terms of Service* di Alpha Vantage (PDF scaricato il 18/12/2026 da `alphavantage.co/terms_of_service`), non su riassunti:
 
 - §2a: la licenza è «for **personal, non-commercial use**, unless you and Alpha Vantage have agreed otherwise in writing».
 - §2a (iii-iv): l'uso è «commercial use» anche quando si fornisce informazione presa dalla piattaforma «as part of any type of commercial activity that **allows individuals or entities other than User to access information** directly or indirectly». Un sito pubblico rientra in questa descrizione.
 - §20: le *Commodities APIs* usano la FRED® API e chi le usa «agree to be bound by the FRED® API Terms of Use», che vietano la conservazione e la ridistribuzione a terzi senza consenso scritto.
 
-Quindi le 10 serie di materie prime pubblicate (Brent, WTI, gas, rame, mais, grano, alluminio, cotone, zucchero, caffè) **oggi non hanno una base che le sorregga**. Le strade, da decidere con Yuri:
+Le 10 serie di materie prime pubblicate fino al 18/12/2026 (Brent, WTI, gas, rame, mais, grano, alluminio, cotone, zucchero, caffè) non avevano una base che le sorreggesse: la sezione materie prime e i cron di acquisizione sono stati rimossi il 18/12/2026 (PR #56). Le serie restano nel database ma non vengono più pubblicate. Una fonte sostitutiva (EIA, Pink Sheet) o un accordo scritto con Alpha Vantage sono possibilità future, non attive; finché non c'è, la regola in testa a questa pagina dice che quei dati non si pubblicano.
 
-1. **cambiare fonte**: le energetiche sono già nell'EIA (pubblico dominio: WTI, Brent, gas), metalli e agricoli nel **World Bank Commodity Price Data (Pink Sheet)**, CC BY 4.0 — da confermare serie per serie;
-2. chiedere ad Alpha Vantage un accordo scritto (la §2a lo prevede: «unless … agreed otherwise in writing»);
-3. togliere la sezione materie prime come si è fatto per il GME.
-
-Finché una delle tre non è fatta, la regola in testa a questa pagina dice che quei dati non vanno pubblicati.
-
-## Sostituti pronti, se Yuri sceglie la strada 1 (verificati il 18/12/2026)
+## Sostituti possibili, se in futuro si scegliesse un'altra fonte (verificati il 18/12/2026)
 
 ### EIA — le tre serie energetiche (Brent, WTI, gas)
 
@@ -87,15 +81,13 @@ Finché una delle tre non è fatta, la regola in testa a questa pagina dice che 
 
 - **Conversioni necessarie**: cotone, zucchero e caffè vanno convertiti da $/kg a ¢/lb (`$/kg × 100 / 2,20462`) e la conversione va dichiarata in pagina.
 - **Scelte da fare e da scrivere in pagina**: grano SRW o HRW, caffè Arabica o Robusta, zucchero world o EU.
-- **I numeri si spostano**: il grano soprattutto (oggi mostriamo 196,35, dal Pink Sheet sarebbero 239,4 o 281 — è un'altra serie, non un aggiornamento), mentre rame e alluminio combaciano quasi (13.109 contro 13.108,56; 3.093 contro 3.091,64).
+- **I numeri si spostano**: il grano soprattutto (il valore pubblicato fino al 18/12/2026 era 196,35; dal Pink Sheet sarebbero 239,4 o 281 — è un'altra serie, non un aggiornamento), mentre rame e alluminio combaciano quasi (13.109 contro 13.108,56; 3.093 contro 3.091,64).
 
 ## Rimosse
 
 ### GME — PUN (elettricità) e IGI (gas) · rimossa il 18/12/2026
 
-Pubblicata dal 17/12/2026 e rimossa il giorno dopo: il GME ha chiesto per email di togliere i propri dati
-dal sito, che erano pubblicati senza autorizzazione scritta mentre la richiesta di consenso era ancora
-aperta. Dettagli e cronologia: `/opt/data/mercuriale-gme/` (copia del thread e delle pagine com'erano).
+Pubblicata dal 17/12/2026 e rimossa il giorno dopo, il 18/12/2026, per assenza di autorizzazione scritta al riuso pubblico. La serie non è più pubblicata.
 
 **Lezione**: la richiesta di consenso non è un consenso. Una fonte che richiede autorizzazione scritta
 non si pubblica «intanto che aspetto la risposta».
