@@ -28,8 +28,8 @@ export function CiteBox({ consultedOn }: { consultedOn: string }) {
   const citation = buildCitation(consultedOn);
 
   return (
-    <section className="mt-12 rounded-lg border border-system-border bg-system-surface p-5">
-      <h2 className="text-lg font-semibold text-system-ink">
+    <section className="filetto mt-12">
+      <h2 className="text-[26px] text-system-ink">
         Come citare questi dati
       </h2>
       <p className="mt-1 text-sm leading-relaxed text-system-ink-secondary">
@@ -38,7 +38,7 @@ export function CiteBox({ consultedOn }: { consultedOn: string }) {
         fonte ha le proprie condizioni di riutilizzo.
       </p>
 
-      <div className="mt-4 flex flex-col gap-3 rounded-md border border-system-border-subtle bg-system-bg p-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mt-4 flex flex-col gap-3 border-l-2 border-system-sea py-1 pl-3 sm:flex-row sm:items-start sm:justify-between">
         {/* `select-all`: un clic seleziona l'intera citazione, utile se il
             pulsante di copia non funziona in quel browser. */}
         <p className="select-all font-mono text-xs leading-relaxed text-system-ink">

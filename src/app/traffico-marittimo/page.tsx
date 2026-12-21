@@ -38,7 +38,6 @@ export default async function TrafficoMarittimoPage() {
       consultedOn={now}
     >
       <ShippingSection
-        number={PAGE.number}
         chokepoints={chokepoints}
         headline={headline}
         checkedAt={run?.startedAt ?? null}

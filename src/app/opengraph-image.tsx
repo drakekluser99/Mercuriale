@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { WORDMARK } from "./wordmarkPath";
 
 /**
  * Immagine di anteprima per social e chat (Open Graph + Twitter card).
@@ -21,25 +22,21 @@ import { ImageResponse } from "next/og";
  *     fetch di rete in fase di build per un'immagine che si guarda a
  *     200 px di larghezza in una timeline.
  *
- * Il marchio è ridisegnato inline invece di importare MercurialeMark
- * perché quel componente usa `currentColor`, che qui non eredita nulla:
- * Satori non ha un albero CSS da cui risalire. Se il segno cambia, vanno
- * aggiornati entrambi — è il prezzo di non avere un browser in fase di
- * build.
+ * La scritta è il marchio: qui entra come tracciato SVG (wordmarkPath.ts).
  */
 export const alt = "Mercuriale · Prezzi dei carburanti e dell'energia";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Gli stessi due valori di globals.css: --color-system-chrome e
-// --color-system-chrome-accent. Ripetuti come costanti perché le custom
-// property CSS non arrivano fin qui.
-const CHROME = "#14110c";
-const ACCENT = "#e8a33d";
-const INK = "#efe7d8";
-const INK_MUTED = "#9a8f7c";
+// Gli stessi valori di globals.css, ripetuti perché le custom property CSS
+// non arrivano fin qui.
+const BG = "#0e2127";
+const ACCENT = "#5fd6c4";
+const INK = "#e9f2f1";
+const INK_MUTED = "#9dbcbe";
 
 export default function OpenGraphImage() {
+  const width = 760;
   return new ImageResponse(
     (
       <div
@@ -49,54 +46,29 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          backgroundColor: CHROME,
+          alignItems: "center",
+          backgroundColor: BG,
           padding: "0 90px",
-          // Filo ambra in basso: la stessa chiusura del footer del sito.
-          borderBottom: `10px solid ${ACCENT}`,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: "34px" }}>
-          <svg width="132" height="132" viewBox="0 0 64 64" fill="none">
-            <g stroke={ACCENT} strokeWidth="3">
-              <path d="M5 32 H57" />
-              <path d="M5 24 V40" />
-              <path d="M32 5 V59" />
-              <path d="M24 5 H40" />
-              <path d="M24 59 H40" />
-            </g>
-            <path
-              fill={ACCENT}
-              d="M32 9 Q34.5 29 47 32 Q34.5 35 32 55 Q29.5 35 17 32 Q29.5 29 32 9 Z"
-            />
-            <circle cx="57" cy="32" r="4" fill={ACCENT} />
-          </svg>
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div
-              style={{
-                fontSize: 92,
-                fontWeight: 600,
-                letterSpacing: "0.05em",
-                color: INK,
-              }}
-            >
-              MERCURIALE
-            </div>
-            <div
-              style={{
-                fontSize: 26,
-                letterSpacing: "0.18em",
-                color: ACCENT,
-                marginTop: 8,
-              }}
-            >
-              OSSERVATORIO APERTO · DATI PUBBLICI
-            </div>
-          </div>
+        <div style={{ display: "flex", fontSize: 30, color: INK_MUTED }}>
+          Osservatorio aperto dei prezzi
         </div>
-        <div style={{ fontSize: 34, color: INK, marginTop: 56 }}>
+        <svg
+          width={width}
+          height={Math.round((width * WORDMARK.height) / WORDMARK.width)}
+          viewBox={`0 0 ${WORDMARK.width} ${WORDMARK.height}`}
+          style={{ marginTop: 28 }}
+        >
+          <path fill={INK} d={WORDMARK.d} />
+        </svg>
+        {/* il filetto doppio della testata */}
+        <div style={{ display: "flex", width: "100%", height: 3, backgroundColor: INK_MUTED, marginTop: 40 }} />
+        <div style={{ display: "flex", width: "100%", height: 2, backgroundColor: INK_MUTED, marginTop: 4 }} />
+        <div style={{ display: "flex", fontSize: 36, color: ACCENT, marginTop: 44 }}>
           Prezzi dei carburanti e dell&apos;energia
         </div>
-        <div style={{ fontSize: 26, color: INK_MUTED, marginTop: 14 }}>
+        <div style={{ display: "flex", fontSize: 26, color: INK_MUTED, marginTop: 14 }}>
           Ogni dato con la sua fonte, la sua data e i suoi limiti dichiarati.
         </div>
       </div>

@@ -30,7 +30,6 @@ export default async function InflazionePage() {
       consultedOn={now}
     >
       <InflationSection
-        number={PAGE.number}
         series={series}
         headline={headline}
         latestMonth={latestMonth}

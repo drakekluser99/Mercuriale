@@ -98,7 +98,7 @@ export function ItalyProvinceFuelTable({
   return (
     <div className="overflow-hidden rounded-lg border border-system-border bg-system-surface">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-system-border bg-system-bg px-4 py-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-system-ink-secondary">
+        <span className="text-xs font-semibold text-system-ink-secondary">
           Province
         </span>
 
@@ -122,7 +122,7 @@ export function ItalyProvinceFuelTable({
               <button
                 type="button"
                 onClick={() => setExpanded((v) => !v)}
-                className="whitespace-nowrap font-mono text-xs uppercase tracking-wider text-system-accent hover:underline"
+                className="whitespace-nowrap font-mono text-xs text-system-accent hover:underline"
               >
                 {expanded
                   ? "Mostra solo estremi ↑"
@@ -151,7 +151,7 @@ export function ItalyProvinceFuelTable({
               la colonna del gasolio usciva dallo schermo del telefono. */}
           <table className="w-full text-sm sm:min-w-[420px]">
             <thead>
-              <tr className="border-b border-system-border text-left font-mono text-xs uppercase tracking-wider text-system-ink-secondary">
+              <tr className="border-b border-system-border text-left font-mono text-xs text-system-ink-secondary">
                 <th className="px-3 py-3 font-medium sm:px-4">Provincia</th>
                 <th className="px-3 py-3 text-right font-medium sm:px-4">
                   Benzina self

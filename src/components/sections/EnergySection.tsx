@@ -66,7 +66,6 @@ function FuelCard({ title, summary }: { title: string; summary: EnergyFuelSummar
 }
 
 export function EnergySection({
-  number,
   electricity,
   gas,
   latestPeriod,
@@ -74,7 +73,6 @@ export function EnergySection({
   checkedAt,
   chart,
 }: {
-  number: string;
   electricity: EnergyFuelSummary;
   gas: EnergyFuelSummary;
   latestPeriod: string | null;
@@ -89,7 +87,7 @@ export function EnergySection({
 
   return (
     <section>
-      <SectionHeading number={number} title="Luce e gas in casa" />
+      <SectionHeading title="Luce e gas in casa" />
       {itWith !== null && euWith !== null && electricity.period && (
         <KeyFigure value={`${formatEnergyPrice(itWith)} €/kWh`}>
           Il prezzo dell&apos;elettricità per una famiglia italiana, tasse

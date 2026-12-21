@@ -1,79 +1,99 @@
+import Link from "next/link";
 import { SummaryBand } from "@/components/sections/SummaryBand";
-import { SectionPreview } from "@/components/site/SectionPreview";
 import { PageShell } from "@/components/site/PageShell";
-import { TickerBand } from "@/components/TickerBand";
-import { localizedCountryName } from "@/lib/countryNames";
-import {
-  getNow,
-  loadCalculator,
-  loadEnergy,
-  loadFuel,
-  loadInflation,
-  loadItaly,
-  loadShipping,
-  loadSummary,
-} from "@/lib/dashboard";
-import {
-  formatAtMonth,
-  formatDecimal,
-  formatEnergyPrice,
-  formatFuelPrice,
-  formatPercent,
-  formatSemester,
-} from "@/lib/format";
-import { sectionPage } from "@/lib/siteNav";
+import { SectionAccordion } from "@/components/SectionAccordion";
+import { SectionHeading } from "@/components/SectionHeading";
+import { SourceNote } from "@/components/SourceNote";
+import { TickerBoard } from "@/components/TickerBoard";
+import { TrendFigure } from "@/components/TrendFigure";
+import { taxHeadline } from "@/lib/board";
+import { getNow, loadFuel, loadSheets, loadSummary, loadTrend } from "@/lib/dashboard";
+import { formatDate, formatDayMonthYear, formatDecimal, formatFuelPrice } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 /**
- * PANORAMICA (home) — 16 set 2026.
- *
- * Fino al 15 settembre la home conteneva TUTTO: cinque sezioni lunghe una
- * dopo l'altra. Una recensione l'ha detto chiaramente: "tanto testo per
- * una sola pagina", meglio "più route, una per sezione". Ora:
- * - qui restano la fascia dei valori, la sintesi della settimana e una
- *   cifra chiave per ogni sezione, con il link alla sua pagina;
- * - il dettaglio (mappe, tabelle, grafici, calcolatore) vive in /europa,
- *   /calcolatore, /italia, /traffico-marittimo,
- *   /inflazione, /energia (elenco in src/lib/siteNav.ts).
+ * PRIMA PAGINA, impaginata come un bollettino: il tabellone dei prezzi, il
+ * titolo del giorno con la sua cifra, la sintesi della settimana e "Le
+ * sezioni" a fisarmonica.
  *
  * I dati arrivano da src/lib/dashboard.ts, lo stesso modulo che usano le
- * pagine di sezione: i numeri in anteprima sono per costruzione gli stessi
- * che si trovano aprendo la pagina.
+ * pagine di sezione: i numeri qui sono per costruzione gli stessi.
  */
 export default async function Home() {
-  const [summary, fuel, italy, calc, shipping, inflation, energyData] = await Promise.all([
+  const [summary, fuel, trend, sheets] = await Promise.all([
     loadSummary(),
     loadFuel(),
-    loadItaly(),
-    loadCalculator(),
-    loadShipping(),
-    loadInflation(),
-    loadEnergy(),
+    loadTrend(),
+    loadSheets(),
   ]);
   const now = getNow();
-
-  const europa = sectionPage("/europa");
-  const calcolatore = sectionPage("/calcolatore");
-  const italia = sectionPage("/italia");
-  const traffico = sectionPage("/traffico-marittimo");
-  const inflazione = sectionPage("/inflazione");
-  const energia = sectionPage("/energia");
-  const elec = energyData.electricity;
-  const gasIt = energyData.gas.italy?.withTax ?? null;
-  const infl = inflation.headline;
-  const energy = inflation.series.find((s) => s.code === "ENRGY");
-  const basket = inflation.series.find((s) => s.code === "FOODHPC");
-  const ship = shipping.headline;
-  const { italyGap, countrySpread } = fuel;
+  const { lastUpdated, sourcesOnline, sourcesTotal } = summary;
+  const { petrol, petrolNet } = fuel.average;
+  const share = fuel.euTaxShare;
+  const stopped = sourcesTotal - sourcesOnline;
 
   return (
     <PageShell
-      title="Prezzi dei carburanti e dell'energia"
-      intro="Dati raccolti da fonti pubbliche — Commissione Europea, EIA, Ministero delle Imprese, ISTAT, Eurostat, IMF PortWatch — aggiornati alla cadenza di ciascuna fonte, con fonte, data e limiti dichiarati."
       consultedOn={now}
-      headerExtra={summary.lastUpdated && <TickerBand stats={summary.headerStats} />}
+      edition={lastUpdated ? `Settimana del ${formatDayMonthYear(lastUpdated)}` : undefined}
     >
+      {lastUpdated && (
+        <>
+          <TickerBoard rows={summary.board} />
+          <p className="mb-9 mt-2.5 text-sm text-system-ink-muted">
+            Ultimo dato carburanti: {formatDate(lastUpdated)}.{" "}
+            {stopped > 0 ? (
+              <Link href="/stato-dati" className="text-system-signal-up underline underline-offset-4">
+                Fonti in linea {sourcesOnline} su {sourcesTotal}
+              </Link>
+            ) : (
+              <>Fonti in linea {sourcesOnline} su {sourcesTotal}.</>
+            )}
+          </p>
+        </>
+      )}
+
+      <section aria-labelledby="apertura">
+        <h1 id="apertura" className="text-balance text-[clamp(34px,5.4vw,66px)] leading-[1.04]">
+          {share === null ? "Prezzi dei carburanti e dell'energia" : taxHeadline(share)}
+        </h1>
+        {share !== null && petrol !== null && petrolNet !== null && (
+          <p className="mt-4 max-w-[60ch] font-serif text-xl leading-normal text-system-ink-muted md:text-[22px]">
+            Nella media dei 27 paesi dell&apos;Unione Europea, {formatFuelPrice(petrol - petrolNet)} € su{" "}
+            {formatFuelPrice(petrol)} € per litro sono accisa, IVA e altre voci.
+          </p>
+        )}
+        <div className="mt-6 grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-end">
+          {share !== null && petrol !== null && petrolNet !== null && (
+            <div>
+              <p className="font-serif text-[clamp(90px,14vw,170px)] leading-[0.9] tabular-nums text-system-accent">
+                {formatDecimal(share)}%
+              </p>
+              <div aria-hidden="true" className="mb-2 mt-4 flex h-3.5">
+                <i className="bg-system-ink" style={{ flex: 100 - share }} />
+                <i className="bg-system-accent" style={{ flex: share }} />
+              </div>
+              <p className="flex justify-between gap-4 text-sm text-system-ink-muted">
+                <span>Carburante {formatFuelPrice(petrolNet)} €</span>
+                <span>Imposte {formatFuelPrice(petrol - petrolNet)} €</span>
+              </p>
+            </div>
+          )}
+          {trend.length > 1 && (
+            <figure className="border-t border-system-border-strong pt-2.5">
+              <figcaption className="text-sm text-system-ink-muted">
+                Benzina, media dei 27 paesi UE, €/L dal {new Date(trend[0].date).getUTCFullYear()}
+              </figcaption>
+              <TrendFigure points={trend} name="Benzina, media dei 27" />
+            </figure>
+          )}
+        </div>
+        <SourceNote sources={["eu-commission"]}>
+          Fonte: Bollettino Petrolifero Settimanale, Commissione Europea · media semplice dei 27 paesi
+        </SourceNote>
+      </section>
+
       <SummaryBand
         narratives={summary.narratives}
         topMovers={summary.topMovers}
@@ -81,104 +101,10 @@ export default async function Home() {
         euRunAt={fuel.runs.eu?.startedAt ?? null}
       />
 
-      {/* Le sezioni: una cifra per pagina. Due colonne su desktop, una su
-          telefono. */}
-      <section aria-labelledby="sezioni-titolo" className="mb-12">
-        <div className="flex items-baseline gap-3">
-          <span className="font-mono text-xs text-system-ink-muted">▦</span>
-          <h2 id="sezioni-titolo" className="text-lg font-semibold text-system-ink">
-            Le sezioni
-          </h2>
-        </div>
-        <p className="mt-1 text-sm text-system-ink-secondary">
-          Ogni sezione ha la sua pagina, con mappe, tabelle e grafici.
-        </p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <SectionPreview
-            href={europa.href}
-            number={europa.number}
-            title={europa.label}
-            value={
-              italyGap
-                ? `${italyGap.diff >= 0 ? "+" : "−"}${formatFuelPrice(Math.abs(italyGap.diff))} €/L`
-                : null
-            }
-            tone={italyGap ? (italyGap.diff >= 0 ? "up" : "down") : "neutral"}
-          >
-            {italyGap
-              ? `La benzina in Italia rispetto alla media dei 27 paesi UE. Mappa, paesi confinanti, tabelle e andamento${countrySpread ? `; fra ${localizedCountryName(countrySpread.highest.countryName)} e ${localizedCountryName(countrySpread.lowest.countryName)} ci sono ${formatFuelPrice(countrySpread.gap)} €/L` : ""}.`
-              : "Mappa dei 27 paesi UE, paesi confinanti, tabelle e andamento."}
-          </SectionPreview>
-          <SectionPreview
-            href={calcolatore.href}
-            number={calcolatore.number}
-            title={calcolatore.label}
-            value={calc.euTaxShare !== null ? formatPercent(calc.euTaxShare).replace("+", "") : null}
-          >
-            Del prezzo medio della benzina nei 27 paesi UE è imposta. Quanto
-            costa un pieno oggi, un mese fa e un anno fa, e quanto pesa sui
-            trasporti.
-          </SectionPreview>
-          <SectionPreview
-            href={italia.href}
-            number={italia.number}
-            title={italia.label}
-            value={italy.spread ? `${formatFuelPrice(italy.spread.gap)} €/L` : null}
-          >
-            {italy.spread
-              ? `Di differenza sulla benzina self fra ${italy.spread.highest.provinceName} e ${italy.spread.lowest.provinceName}. Mappa e classifica delle 107 province.`
-              : "Mappa e classifica delle 107 province italiane."}
-          </SectionPreview>
-          {/* Sette anteprime; su telefono una colonna. */}
-          <SectionPreview
-            href={traffico.href}
-            number={traffico.number}
-            title={traffico.label}
-            value={
-              ship && ship.deviationPct !== null ? formatPercent(ship.deviationPct, 0) : null
-            }
-          >
-            {ship && ship.mean7 !== null
-              ? `${ship.name}: ${formatDecimal(ship.mean7)} navi al giorno negli ultimi 7 giorni, contro le ${formatDecimal(ship.baseline)} del ${ship.baselineLabel}. Mappa, schede e grafico per Hormuz, Bab el-Mandeb e Suez.`
-              : "Navi in transito a Hormuz, Bab el-Mandeb e Suez: mappa, schede e grafico."}
-          </SectionPreview>
-          <SectionPreview
-            href={inflazione.href}
-            number={inflazione.number}
-            title={inflazione.label}
-            value={infl && infl.yoyChangePct !== null ? formatPercent(infl.yoyChangePct) : null}
-            tone={
-              infl && infl.yoyChangePct !== null
-                ? infl.yoyChangePct > 0
-                  ? "up"
-                  : infl.yoyChangePct < 0
-                    ? "down"
-                    : "neutral"
-                : "neutral"
-            }
-          >
-            {infl && infl.yoyChangePct !== null
-              ? `Prezzi al consumo in Italia ${formatAtMonth(infl.month)} rispetto a un anno prima (ISTAT)${
-                  energy?.yoyChangePct != null && basket?.yoyChangePct != null
-                    ? `; beni energetici ${formatPercent(energy.yoyChangePct)}, carrello della spesa ${formatPercent(basket.yoyChangePct)}`
-                    : ""
-                }. Schede e grafico dal 2016.`
-              : "Prezzi al consumo in Italia, carrello della spesa, alimentari ed energetici: schede e grafico dal 2016."}
-          </SectionPreview>
-          <SectionPreview
-            href={energia.href}
-            number={energia.number}
-            title={energia.title}
-            value={
-              elec.italy?.withTax != null ? `${formatEnergyPrice(elec.italy.withTax)} €/kWh` : null
-            }
-          >
-            {elec.italy?.withTax != null && elec.eu.withTax !== null && elec.period
-              ? `Elettricità per una famiglia italiana, tasse comprese, nel ${formatSemester(elec.period)}: la media UE27 è ${formatEnergyPrice(elec.eu.withTax)} €/kWh${
-                  gasIt !== null ? `; il gas in Italia costa ${formatEnergyPrice(gasIt)} €/kWh` : ""
-                } (Eurostat). Tabelle per Paese e storico dal 2016.`
-              : "Prezzi dell'elettricità e del gas per le famiglie nei 27 paesi UE, con e senza tasse: tabelle per Paese e storico dal 2016."}
-          </SectionPreview>
+      <section aria-labelledby="sezioni-titolo" className="mt-14">
+        <SectionHeading id="sezioni-titolo" title="Le sezioni" />
+        <div className="mt-4">
+          <SectionAccordion sheets={sheets} />
         </div>
       </section>
     </PageShell>

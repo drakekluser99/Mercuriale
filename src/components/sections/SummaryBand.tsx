@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import { SectionHeading } from "@/components/SectionHeading";
 import { SourceNote } from "@/components/SourceNote";
 import {
-  formatFigureValue,
   formatFigureValueShort,
   otherFigures,
   type AnnualFigure,
@@ -11,9 +10,8 @@ import { formatDate, formatFuelPrice, formatPercent, shortUnit } from "@/lib/for
 import type { PriceMover } from "@/lib/priceHistory";
 
 /**
- * Fascia di sintesi della panoramica: "cosa è cambiato", "maggiori
- * variazioni" e "il numero del giorno", a riquadri su desktop.
- * Estratta da `app/page.tsx` il 16 set 2026 (home divisa in pagine).
+ * La sintesi della prima pagina: "cosa è cambiato", "maggiori variazioni" e
+ * "il numero del giorno", una sotto l'altra come rubriche di un bollettino.
  */
 export function SummaryBand({
   narratives,
@@ -26,195 +24,118 @@ export function SummaryBand({
   figure: AnnualFigure;
   euRunAt: Date | null;
 }) {
-  // "26,7 miliardi di €" → "26,7" + "miliardi di €"; "57%" resta intero.
-  const [figureHead, ...rest] = formatFigureValue(figure.value).split(" ");
-  const figureTail = rest.join(" ");
-
   return (
-        <div className="mb-12 grid gap-x-8 gap-y-12 lg:grid-cols-3">
-        {narratives.length > 0 && (
-          <section className="lg:col-span-2">
-            <div className="flex items-baseline gap-3">
-              <span className="font-mono text-xs text-system-ink-muted">✎</span>
-              <h2 className="text-lg font-semibold text-system-ink">
-                Cosa è cambiato questa settimana
-              </h2>
-            </div>
-            <p className="mt-1 text-sm text-system-ink-secondary">
-              Settimana del {formatDate(narratives[0].weekOf)}, rispetto
-              alla precedente.
+    <>
+      {narratives.length > 0 && (
+        <section className="mt-14">
+          <SectionHeading title="Cosa è cambiato questa settimana" />
+          <p className="mt-1 text-sm text-system-ink-muted">
+            Settimana del {formatDate(narratives[0].weekOf)}, rispetto alla precedente.
+          </p>
+          <ul className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+            {narratives.map((n) => (
+              <li key={n.kind} className="border-t border-system-border pt-3 leading-relaxed">
+                {n.text}
+              </li>
+            ))}
+          </ul>
+          <SourceNote
+            sources={["eu-commission"]}
+            checks={[{ label: "UE", cadence: "ogni giorno", checkedAt: euRunAt }]}
+          >
+            Fonte: Bollettino Petrolifero Settimanale, Commissione Europea ·
+            confronto tra le due rilevazioni settimanali più recenti
+          </SourceNote>
+        </section>
+      )}
+
+      {topMovers.length > 0 && (
+        <section className="mt-14">
+          <SectionHeading title="Maggiori variazioni in 30 giorni" />
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-[15px] tabular-nums">
+              <thead>
+                <tr className="border-b border-system-border-strong text-left text-[13.5px] text-system-ink-muted">
+                  <th className="py-2 pr-3 font-medium">Serie</th>
+                  <th className="px-3 py-2 text-right font-medium">Da</th>
+                  <th className="px-3 py-2 text-right font-medium">A</th>
+                  <th className="py-2 pl-3 text-right font-medium">Variazione</th>
+                </tr>
+              </thead>
+              <tbody>
+                {topMovers.map((m) => (
+                  <tr key={m.key} className="border-b border-system-border">
+                    <td className="py-2.5 pr-3">
+                      {m.label}
+                      <span className="block text-xs text-system-ink-muted">
+                        {m.points} rilevazioni in {m.windowDays} giorni
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-right">
+                      {formatFuelPrice(m.first)}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-right">
+                      {formatFuelPrice(m.last)} {shortUnit(m.unit)}
+                    </td>
+                    {/* corallo se sale, verde se scende, come sulle mappe */}
+                    <td
+                      className={`whitespace-nowrap py-2.5 pl-3 text-right font-semibold ${
+                        m.changePct >= 0 ? "text-system-signal-up" : "text-system-signal-down"
+                      }`}
+                    >
+                      {formatPercent(m.changePct)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <SourceNote sources={["eu-commission", "eia"]}>
+            Fonte: come le rispettive sezioni (Commissione Europea ed EIA per i
+            carburanti) · variazione calcolata sui soli dati disponibili nella
+            finestra, non sull&apos;intero storico
+          </SourceNote>
+        </section>
+      )}
+
+      <section className="mt-14">
+        <SectionHeading title="Il numero del giorno" />
+        <div className="mt-4 grid gap-x-10 gap-y-8 lg:grid-cols-2">
+          <div>
+            <p className="font-serif text-[clamp(46px,8vw,72px)] leading-tight tabular-nums text-system-accent">
+              {formatFigureValueShort(figure.value)}
             </p>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {narratives.map((n) => (
-                <li
-                  key={n.kind}
-                  className="rounded-lg border border-system-border bg-system-surface p-4 text-sm leading-relaxed text-system-ink"
-                >
-                  {n.text}
+            <p className="mt-2 leading-relaxed text-system-ink-secondary">{figure.headline}</p>
+            <Link
+              href={`/numeri#${figure.id}`}
+              className="mt-3 inline-block text-system-accent underline underline-offset-4"
+            >
+              Tutti i numeri
+            </Link>
+          </div>
+          <div>
+            <h3 className="text-xl">Nei prossimi giorni</h3>
+            <ul className="mt-2">
+              {otherFigures(figure).map((f) => (
+                <li key={f.id} className="border-b border-system-border">
+                  <Link href={`/numeri#${f.id}`} className="flex items-baseline gap-4 py-2 hover:text-system-accent">
+                    <span className="w-28 shrink-0 font-semibold tabular-nums">
+                      {formatFigureValueShort(f.value)}
+                    </span>
+                    <span className="text-sm leading-snug text-system-ink-muted">
+                      {f.shortLabel} · {f.year}
+                    </span>
+                  </Link>
                 </li>
               ))}
             </ul>
-            <SourceNote
-              sources={["eu-commission"]}
-              checks={[
-                { label: "UE", cadence: "ogni giorno", checkedAt: euRunAt },
-              ]}
-            >
-              Fonte: Bollettino Petrolifero Settimanale, Commissione Europea ·
-              confronto tra le due rilevazioni settimanali più recenti
-            </SourceNote>
-          </section>
-        )}
-
-        {/* "Maggiori variazioni": riepilogo in cima, senza numero di
-            sezione — è una sintesi dei dati delle pagine di sezione. */}
-        {topMovers.length > 0 && (
-          <section className="lg:col-span-2">
-            <div className="flex items-baseline gap-3">
-              <span className="font-mono text-xs text-system-ink-muted">◆</span>
-              <h2 className="text-lg font-semibold text-system-ink">
-                Maggiori variazioni
-              </h2>
-            </div>
-            <p className="mt-1 text-sm text-system-ink-secondary">
-              Scostamento tra la prima e l&apos;ultima rilevazione nella
-              finestra dei grafici delle rispettive pagine (carburanti, 30 giorni).
-            </p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {topMovers.map((m) => {
-                // In salita = ruggine, in discesa = verde: stessa lettura
-                // del colore usata nella mappa ("più caro" ruggine) e
-                // documentata in globals.css.
-                const up = m.changePct >= 0;
-                return (
-                  <div
-                    key={m.key}
-                    className="rounded-lg border border-system-border bg-system-surface p-4"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="truncate font-medium text-system-ink">
-                          {m.label}
-                        </div>
-                        <div className="mt-0.5 font-mono text-xs tabular-nums text-system-ink-muted">
-                          {formatFuelPrice(m.first)} →{" "}
-                          {formatFuelPrice(m.last)} {shortUnit(m.unit)}
-                        </div>
-                      </div>
-                      <div
-                        className={`flex shrink-0 items-center gap-1 font-mono font-semibold tabular-nums ${
-                          up
-                            ? "text-system-signal-up"
-                            : "text-system-signal-down"
-                        }`}
-                      >
-                        {up ? (
-                          <ArrowUpRight size={16} />
-                        ) : (
-                          <ArrowDownRight size={16} />
-                        )}
-                        {formatPercent(m.changePct)}
-                      </div>
-                    </div>
-                    <div className="mt-2 font-mono text-[11px] uppercase tracking-wider text-system-ink-muted">
-                      {m.windowDays} giorni · {m.points} rilevazioni
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <SourceNote sources={["eu-commission", "eia"]}>
-              Fonte: come le rispettive sezioni (Commissione Europea ed EIA
-              per i carburanti) · variazione
-              calcolata sui soli dati disponibili nella finestra, non
-              sull&apos;intero storico
-            </SourceNote>
-          </section>
-        )}
-
-        {/* "Il numero del giorno": Fase 3, l'ultima voce della roadmap del
-            3 settembre. Diverso da ogni altra sezione della pagina — non
-            un cron, non ricalcolato a ogni visita: una cifra che l'Agenzia
-            delle Dogane pubblica una volta l'anno nel proprio bilancio
-            dell'attività (vedi src/lib/annualFigures.ts). Dal 15 set 2026
-            ruota ogni giorno fra le cifre della raccolta /numeri. L'anno
-            in etichetta ("dati {figure.year}") è deliberato: se questo
-            file non viene toccato per anni, l'etichetta lo dice invece di
-            far sembrare il numero più fresco di quanto sia — l'errore
-            isolato nell'analisi competitor (un numero statico spacciato
-            per vivo). */}
-        {/* Riquadro a destra. `row-start-1` lo tiene in alto anche se nel
-            codice viene dopo; `row-span-2` solo quando a sinistra ci sono
-            DAVVERO due sintesi — con una sola, la seconda riga sarebbe
-            vuota e aggiungerebbe comunque uno spazio. */}
-        <section
-          className={`flex flex-col lg:col-start-3 lg:row-start-1 ${
-            narratives.length > 0 && topMovers.length > 0 ? "lg:row-span-2" : ""
-          }`}
-        >
-          <div className="flex items-baseline gap-3">
-            <span className="font-mono text-xs text-system-ink-muted">§</span>
-            <h2 className="text-lg font-semibold text-system-ink">
-              Il numero del giorno
-            </h2>
           </div>
-          {/* Il riquadro si allunga per pareggiare la colonna di sinistra
-              (`flex-1`). Prima il numero stava centrato in verticale e
-              sopra e sotto restava un grande vuoto (visto il 15/9 su
-              desktop): ora il numero sta in alto e lo spazio sotto lo
-              riempiono le altre cifre della raccolta. */}
-          <div className="mt-4 flex flex-1 flex-col rounded-lg border-t-4 border-x border-b border-system-border border-t-system-mark bg-system-surface p-6">
-            {/* Cifra grande e unità più piccola sulla stessa linea di base,
-                come nella fascia in alto ("98,97 $/barile"). Tutto alla
-                stessa dimensione, nella colonna stretta di `lg` andava a
-                capo lasciando "€" da solo sull'ultima riga. */}
-            <p className="flex flex-wrap items-baseline gap-x-2 font-mono font-semibold tabular-nums text-system-ink">
-              <span className="text-3xl sm:text-4xl lg:text-5xl">{figureHead}</span>
-              {figureTail && <span className="text-lg sm:text-xl">{figureTail}</span>}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-system-ink-secondary">
-              {figure.headline}
-            </p>
-            {/* "Altri numeri": SOLO da `lg` (`hidden lg:block`). Su
-                telefono il riquadro non è allungato e l'elenco sarebbe
-                solo altra pagina da scorrere; lì basta il link. */}
-            <div className="mt-6 hidden border-t border-system-border pt-4 lg:block">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-system-ink-muted">
-                Nei prossimi giorni
-              </p>
-              <ul className="mt-2 divide-y divide-system-border-subtle">
-                {otherFigures(figure).map((f) => (
-                  <li key={f.id}>
-                    <Link
-                      href={`/numeri#${f.id}`}
-                      className="flex items-baseline gap-3 py-2 hover:text-system-accent"
-                    >
-                      {/* Larghezza fissa del valore: le frasi partono
-                          tutte dalla stessa colonna e si leggono in fila. */}
-                      <span className="w-28 shrink-0 font-mono text-sm font-semibold tabular-nums text-system-ink">
-                        {formatFigureValueShort(f.value)}
-                      </span>
-                      <span className="text-xs leading-snug text-system-ink-secondary">
-                        {f.shortLabel} · {f.year}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {/* `mt-auto` spinge il link in fondo al riquadro su desktop. */}
-            <Link
-              href={`/numeri#${figure.id}`}
-              className="mt-4 text-xs font-semibold uppercase tracking-[0.14em] text-system-accent hover:underline lg:mt-auto lg:pt-4"
-            >
-              Tutti i numeri →
-            </Link>
-          </div>
-          <SourceNote sources={[figure.sourceId]}>
-            Fonte: {figure.sourceTitle} · dati {figure.year} · dato annuale,
-            cambia ogni giorno la cifra mostrata, non il suo valore
-          </SourceNote>
-        </section>
         </div>
+        <SourceNote sources={[figure.sourceId]}>
+          Fonte: {figure.sourceTitle} · dati {figure.year} · dato annuale, cambia
+          ogni giorno la cifra mostrata, non il suo valore
+        </SourceNote>
+      </section>
+    </>
   );
 }

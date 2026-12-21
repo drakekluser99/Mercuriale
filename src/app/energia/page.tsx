@@ -29,7 +29,6 @@ export default async function EnergiaPage() {
       consultedOn={now}
     >
       <EnergySection
-        number={PAGE.number}
         electricity={electricity}
         gas={gas}
         latestPeriod={latestPeriod}

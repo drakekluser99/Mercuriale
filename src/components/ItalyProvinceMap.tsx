@@ -99,7 +99,7 @@ export function ItalyProvinceMap({ rows, average }: Props) {
   return (
     <div className="rounded-lg border border-system-border bg-system-surface p-4">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-system-ink-muted">
+        <span className="font-mono text-xs text-system-ink-muted">
           Carburante
         </span>
         {FUELS.map((f) => (
@@ -108,9 +108,9 @@ export function ItalyProvinceMap({ rows, average }: Props) {
             type="button"
             onClick={() => setFuel(f.key)}
             aria-pressed={f.key === fuel}
-            className={`rounded-md border px-2.5 py-1 font-mono text-xs uppercase tracking-wider transition-colors ${
+            className={`rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
               f.key === fuel
-                ? "border-system-accent bg-system-accent text-white"
+                ? "border-system-accent bg-system-accent text-system-bg"
                 : "border-system-border text-system-ink-secondary hover:border-system-accent hover:text-system-accent"
             }`}
           >
@@ -183,7 +183,7 @@ export function ItalyProvinceMap({ rows, average }: Props) {
               const isHovered = hovered?.provinceCode === code;
               const shape = {
                 fill: colorOf(value),
-                stroke: isHovered ? INK_HEX : "#ffffff",
+                stroke: isHovered ? INK_HEX : "var(--color-system-bg)",
                 strokeWidth: isHovered ? 1.4 : 0.4,
                 outline: "none",
                 cursor: row ? "pointer" : "default",
@@ -252,7 +252,7 @@ export function ItalyProvinceMap({ rows, average }: Props) {
               background: `linear-gradient(to right, ${colorOf(range.min)} 0%, ${colorOf(avg)} ${avgPosition}%, ${colorOf(range.max)} 100%)`,
             }}
           />
-          <div className="mt-1 flex justify-between font-mono text-[11px] tabular-nums text-system-ink-muted">
+          <div className="mt-1 flex justify-between font-mono text-xs tabular-nums text-system-ink-muted">
             <span>{formatFuelPrice(range.min)} €/L</span>
             <span>media {formatFuelPrice(avg)}</span>
             <span>{formatFuelPrice(range.max)} €/L</span>

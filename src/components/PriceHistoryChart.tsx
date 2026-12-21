@@ -178,9 +178,9 @@ export function PriceHistoryChart({
               type="button"
               onClick={() => setSelectedKey(s.key)}
               aria-pressed={s.key === selected.key}
-              className={`rounded-md border px-2.5 py-1 font-mono text-xs uppercase tracking-wider transition-colors ${
+              className={`rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
                 s.key === selected.key
-                  ? "border-system-accent bg-system-accent text-white"
+                  ? "border-system-accent bg-system-accent text-system-bg"
                   : "border-system-border text-system-ink-secondary hover:border-system-accent hover:text-system-accent"
               }`}
             >
@@ -250,8 +250,10 @@ export function PriceHistoryChart({
               contentStyle={{
                 borderRadius: 0,
                 border: "1px solid var(--color-system-border)",
+  background: "var(--color-system-bg)",
+  color: "var(--color-system-ink)",
                 fontSize: 12,
-                fontFamily: "monospace",
+                fontFamily: "inherit",
               }}
             />
             <Area

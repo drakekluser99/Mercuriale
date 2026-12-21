@@ -215,7 +215,7 @@ export default function FuelImpactCalculator({ europe, us }: Props) {
     <div className="rounded-lg border border-system-border bg-system-surface p-4 sm:p-6">
       <div className="grid gap-6 sm:grid-cols-2">
         <label className="block">
-          <span className="text-xs font-medium uppercase tracking-wide text-system-ink-secondary">
+          <span className="text-xs font-medium text-system-ink-secondary">
             Capacità serbatoio auto (litri)
           </span>
           <input
@@ -229,7 +229,7 @@ export default function FuelImpactCalculator({ europe, us }: Props) {
           />
         </label>
         <label className="block">
-          <span className="text-xs font-medium uppercase tracking-wide text-system-ink-secondary">
+          <span className="text-xs font-medium text-system-ink-secondary">
             Consumo camion (litri ogni 100 km)
           </span>
           <input
@@ -257,7 +257,7 @@ export default function FuelImpactCalculator({ europe, us }: Props) {
             {/* Intestazioni in stile terminale, come le altre tabelle del sito. */}
             <tr
               role="row"
-              className="border-b border-system-border text-left font-mono text-xs uppercase tracking-wider text-system-ink-secondary max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4"
+              className="border-b border-system-border text-left font-mono text-xs text-system-ink-secondary max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-4"
             >
               <th role="columnheader" className="py-3 pr-4 font-medium max-sm:hidden">
                 Metrica

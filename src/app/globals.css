@@ -1,299 +1,343 @@
 @import "tailwindcss";
 
-:root {
-  /* Mercuriale è light-only per scelta nelle sezioni DATI (palette chiara,
-     stile open-data). Il "chrome" del sito (header, fascia sintetica,
-     footer) è invece scuro per scelta: vedi il blocco @theme sotto.
-     `color-scheme: light` lo dichiara esplicitamente così anche i controlli
-     nativi (input, scrollbar) restano chiari sui browser in dark mode —
-     tutti gli input del sito vivono nelle sezioni chiare. */
-  color-scheme: light;
-  --background: #f8f5ee;
-  --foreground: #191509;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-plex-sans);
-  --font-mono: var(--font-plex-mono);
-}
-
 /*
  * ============================================================
- * PALETTE "CRT AMBRA" — restyling di settembre 2026
+ * STILE "BOLLETTINO" — petrolio (dicembre 2026)
  * ============================================================
  *
- * Schema: CHROME SCURO + DATI CHIARI.
+ * Il sito è un giornale di listino: testata con il nome in corsivo, filetti
+ * doppi al posto dei riquadri, cifre grandi in serif, fondo petrolio su
+ * tutte le pagine. Ha sostituito lo schema "chrome scuro + dati avorio" con
+ * accento ambra: ora c'è UN solo fondo scuro, quindi `color-scheme: dark`
+ * perché anche i controlli nativi (input, barre di scorrimento) lo seguano.
+ * Non c'è una versione chiara: niente `prefers-color-scheme`.
  *
- *   - Il "chrome" (header, fascia sintetica dei valori, barra di
- *     navigazione, footer) è bruno scuro con accento ambra: è la cornice
- *     del sito, quella che dà carattere e si vede in due secondi.
- *   - I "dati" (tabelle, mappa, grafici, calcolatore) restano su fondo
- *     avorio chiaro: sono contenuto che si legge a lungo, e il testo
- *     scuro su fondo chiaro resta più riposante per la lettura estesa di
- *     numeri in colonna.
+ * I token `system-*` restano gli stessi nomi: ogni `--color-system-*`
+ * genera le utility `bg-system-*`, `text-system-*`, `border-system-*`.
  *
- * Perché ambra e non il verde petrolio precedente: il sito si chiama
- * Mercuriale (il nome storico italiano del listino ufficiale dei prezzi
- * all'ingrosso) e la fonte principale è un "Bollettino". L'ambra su bruno
- * è il colore dei terminali a fosforo ambra e della carta invecchiata:
- * dice "bollettino ufficiale" e "terminale" nello stesso segno. Il verde
- * fosforo avrebbe detto solo "terminale".
+ * ACCENTO DI MARCA ≠ COLORI DI SEGNALE
+ *   `system-accent`      → marca: link, voce attiva, cifra in evidenza
+ *   `system-signal-up`   → prezzo IN SALITA / sopra la media (corallo)
+ *   `system-signal-down` → prezzo IN DISCESA / sotto la media (verde)
+ *   `system-signal-wait` → `in_attesa` (ambra)
+ * Un colore di significato non deve mai coincidere con l'accento.
  *
- * Perché i token stanno qui e non in un tailwind.config.ts: questo
- * progetto usa Tailwind v4, che NON ha più il file di config JS/TS — i
- * token di tema si dichiarano come custom property dentro @theme in
- * questo CSS. Ogni `--color-system-*` genera automaticamente le utility
- * `bg-system-*`, `text-system-*`, `border-system-*`.
- *
- * ------------------------------------------------------------
- * SEPARAZIONE IMPORTANTE: accento di marca ≠ colori di segnale
- * ------------------------------------------------------------
- * Prima di questo restyling `system-accent` faceva due lavori insieme:
- * era il colore del marchio E il colore di "prezzo in discesa". Con un
- * accento verde funzionava per caso (verde = giù, ruggine = su). Con
- * l'ambra no: ambra e ruggine sono vicini, e "in salita"/"in discesa"
- * sarebbero diventati indistinguibili in un colpo d'occhio.
- *
- * Quindi ora sono due famiglie separate:
- *   `system-accent`      → marca: link, hover, wordmark, timbro
- *   `system-signal-up`   → prezzo IN SALITA / sopra la media (ruggine)
- *   `system-signal-down` → prezzo IN DISCESA / sotto la media (verde bosco)
- * Un colore semantico non deve mai coincidere con l'accento estetico:
- * se un giorno cambiamo marchio, il significato dei numeri non cambia.
+ * Contrasti misurati (WCAG) su `bg` / `panel`: ink 14,6 / 12,0 ·
+ * ink-secondary 12,2 / 10,0 · ink-muted 8,2 / 6,8 · accent 9,4 / 7,8 ·
+ * signal-up 7,8 / 6,4 · signal-down 10,0 / 8,3 · signal-wait 10,5 / 8,7.
+ * Chi cambia un valore li ricontrolli.
  */
 @theme {
-  /* --- superfici chiare (sezioni dati) --- */
-  --color-system-bg: #f8f5ee;
-  --color-system-panel: #f0ebe0;
-  /*
-   * `system-surface` (#fffdf8) — sfondo di una card/pannello SOLLEVATO
-   * sopra `system-bg`: sempre accoppiato a un bordo che lo separa dalla
-   * pagina. Non è bianco puro ma avorio: il bianco puro accanto al bruno
-   * del chrome sembrerebbe "bucato". Diverso da `system-panel`, che non è
-   * sollevato ma uno sfondo secondario piatto nello stesso piano della
-   * pagina (es. hover di riga).
-   */
-  --color-system-surface: #fffdf8;
+  /* fondi: pagina, piano appena rialzato, piano in evidenza */
+  --color-system-bg: #0e2127;
+  --color-system-panel: #15313a;
+  --color-system-surface: #15313a;
+  --color-system-raised: #1b4650;
+  --color-system-board: #0a181d; /* il fondo del tabellone */
 
-  /* --- inchiostri (due livelli gerarchici, vanno tenuti separati) --- */
-  --color-system-ink: #191509;
-  /*   `ink-secondary` — testo di lettura: paragrafi, descrizioni, link.
-   *   `ink-muted`     — dettagli marginali: text-xs, unità, celle
-   *                     secondarie. Deve restare in secondo piano. */
-  --color-system-ink-secondary: #57503f;
-  --color-system-ink-muted: #6f6857;
-  /*   Era #8b8371 fino al 16 set 2026: contrasto 3,5:1 sullo sfondo e
-   *   3,2:1 sui pannelli, sotto il minimo WCAG AA di 4,5:1 per il testo
-   *   normale (segnalato da un visitatore: "poco contrasto"). #6f6857 fa
-   *   5,1 sullo sfondo, 5,5 sulle superfici e 4,7 sui pannelli: passa
-   *   ovunque e resta distinguibile da `ink-secondary`. Chi cambia questo
-   *   valore ricontrolli il rapporto su `panel`, il fondo più scuro. */
+  --color-system-ink: #e9f2f1;
+  --color-system-ink-secondary: #cfe0df;
+  --color-system-ink-muted: #9dbcbe;
 
-  /* --- bordi (idem, due livelli) --- */
-  --color-system-border: #e4dccb;
-  --color-system-border-subtle: #f0ebe0;
-  --color-system-border-strong: #191509;
+  --color-system-border: #2c525a;
+  --color-system-border-subtle: #1f3d45;
+  --color-system-border-strong: #9dbcbe; /* i filetti doppi */
 
-  /* --- chrome scuro (header, fascia, nav, footer) --- */
-  /*
-   * Due livelli anche qui: `chrome` è il fondo, `chrome-raised` è la
-   * fascia dei valori che ci sta sopra. La differenza è volutamente
-   * minima (8 punti di luminosità): deve leggersi come uno strato, non
-   * come un blocco diverso.
-   */
-  --color-system-chrome: #14110c;
-  --color-system-chrome-raised: #1c1811;
-  --color-system-chrome-ink: #efe7d8;
-  --color-system-chrome-ink-muted: #9a8f7c;
-  --color-system-chrome-border: #2c2519;
-  /*
-   * Due ambre, non una: lo stesso colore non può funzionare su entrambi i
-   * fondi. `accent` (#8a5a10) è tarato per il CONTRASTO SU AVORIO (circa
-   * 6.5:1, sopra la soglia AA per il testo normale); `chrome-accent`
-   * (#e8a33d) è tarato per il contrasto SU BRUNO SCURO. Usare il primo
-   * sul fondo scuro darebbe testo illeggibile, il secondo sul chiaro
-   * pure. Sono lo stesso colore percettivo a due luminosità diverse.
-   */
-  --color-system-accent: #8a5a10;
-  --color-system-chrome-accent: #e8a33d;
+  --color-system-accent: #5fd6c4;
+  --color-system-sea: #1f6f72; /* barre dei grafici, non testo */
 
-  /* --- colori di segnale (significato, non estetica) --- */
-  --color-system-signal-up: #b0461f;
-  --color-system-signal-down: #3f6f4a;
-  /*
-   * `signal-wait` — terzo colore semantico per il modello di freshness a
-   * 3 stati (aggiornato / in_attesa / non_aggiornato, vedi
-   * src/lib/freshness). Ocra spento: stessa famiglia calda degli altri
-   * due ma tono neutro, non un allarme — comunica "in attesa del prossimo
-   * dato", non un problema.
-   */
-  --color-system-signal-wait: #7a6122;
-  /* Era #8a6f28 (4,0:1 sui pannelli): scurito il 16 set 2026 per
-   * superare 4,5:1 su tutti i fondi chiari (ora 5,0 sui pannelli). */
-
-  /* --- segno di struttura (15 set 2026) --- */
-  /*
-   * `system-mark` — cremisi, il "pallino rosso" del disegno originale del
-   * logo. Nasce da un feedback reale: "aggiungerei un colore in contrasto,
-   * dopo il primo scroll ho notato un calo di attenzione". L'ambra da sola
-   * è troppo vicina all'avorio per fare da richiamo nelle sezioni chiare.
-   *
-   * REGOLA: è un colore di STRUTTURA, non di significato. Si usa solo per
-   * le etichette numerate delle sezioni (SectionHeading) e per il filo della
-   * cifra chiave (KeyFigure). MAI su un prezzo o una variazione: lì il
-   * rosso-ruggine `signal-up` vuol dire "in salita", e due rossi con due
-   * significati sullo stesso numero confonderebbero. Per questo il cremisi
-   * è spostato verso il blu (tonalità 345°) mentre la ruggine va verso
-   * l'arancio (16°), e compare solo come blocco pieno o filo, mai come
-   * colore di un testo numerico.
-   * Contrasto del testo avorio sopra: circa 7,6:1 (AA anche a 12px).
-   */
-  --color-system-mark: #a3163a;
+  --color-system-signal-up: #f29b8b;
+  --color-system-signal-down: #8fd9a8;
+  --color-system-signal-wait: #f2c879;
 
   /*
    * `system-series-1…3` — colori di IDENTITÀ per i grafici con più serie
-   * (24 set 2026, grafico dell'inflazione: carrello, alimentari,
-   * energetici; l'indice generale usa `system-ink`, linea più spessa).
-   * Dicono solo "quale serie", mai "sale/scende": per questo niente
-   * ruggine né verde (segnali), niente cremisi (struttura), niente ambra
-   * del marchio. Viola, verde-acqua, ocra dorato.
-   * Verificati con lo script del validatore delle palette (sfondo
-   * #fffdf8, confronto fra TUTTE le coppie): luminosità e saturazione nei
-   * limiti, coppia peggiore ΔE 12,3 per il daltonismo deuteranopo (soglia
-   * 8) e 20,6 per la visione normale (soglia 15), contrasto ≥ 3:1.
-   * Scartati prima: blu + viola (ΔE 3,1 per i protanopi) e un verde-acqua
-   * più scuro (troppo poco saturo, si leggeva grigio). Chi cambia un
-   * valore rilancia il validatore.
+   * (carrello, alimentari, energetici; l'indice generale usa `system-ink`,
+   * linea più spessa). Dicono "quale serie", mai "sale/scende".
+   * Verificati con un validatore di palette sul fondo #15313a, tutte le
+   * coppie: daltonismo ΔE ≥ 13, visione normale ΔE ≥ 19, contrasto ≥ 3:1.
+   * Chi cambia un valore rifà la verifica.
    */
-  --color-system-series-1: #7b4fb0;
-  --color-system-series-2: #00959e;
-  --color-system-series-3: #a06a00;
-  /*
-   * Stessa storia delle due ambre: i colori di segnale tarati per il
-   * fondo avorio sono troppo scuri sul bruno del chrome (la ruggine
-   * #b0461f su #1c1811 dà circa 2.3:1, sotto ogni soglia di leggibilità).
-   * Queste sono le versioni schiarite, per la fascia sintetica e per
-   * qualsiasi altro segnale che finisca sul fondo scuro.
-   */
-  --color-system-chrome-signal-up: #ef8a5a;
-  --color-system-chrome-signal-down: #6fcf9a;
+  --color-system-series-1: #3987e5;
+  --color-system-series-2: #d55181;
+  --color-system-series-3: #c98500;
+
+  /* angoli vivi ovunque: è un listino stampato, non un'app a schede */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+}
+
+@theme inline {
+  --font-sans: var(--font-plex-sans);
+  --font-serif: var(--font-newsreader);
+  /* I numeri usano la classe `font-mono` in molti componenti: qui punta al
+     Plex Sans, che ha le cifre a larghezza fissa e si legge meglio. */
+  --font-mono: var(--font-plex-sans);
+}
+
+:root {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  /* IBM Plex Sans (caricato in layout.tsx come `--font-plex-sans`) come
-     font di interfaccia, IBM Plex Mono per prezzi/date/unità via
-     l'utility `font-mono`. Perché Plex e non Geist: Plex è nato come
-     typeface istituzionale con Sans e Mono disegnati insieme, quindi le
-     cifre della tabella e il testo che le descrive hanno la stessa
-     larghezza percettiva e lo stesso "colore" tipografico in pagina —
-     esattamente ciò che serve a un sito fatto di numeri in colonna. */
+  background: var(--color-system-bg);
+  color: var(--color-system-ink);
   font-family: var(--font-plex-sans), ui-sans-serif, system-ui, -apple-system,
     sans-serif;
+}
+
+/* Fuori dai layer di Tailwind: i titoli sono sempre in serif non grassetto,
+   qualunque utility abbiano accanto. */
+h1,
+h2,
+h3 {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-weight: 400;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-system-accent);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* filetto doppio da giornale sopra una parte della pagina */
+  .filetto {
+    border-top: 3px double var(--color-system-border-strong);
+    padding-top: 1.1rem;
+  }
+
+  /* ---------- tabellone (TickerBoard) ---------- */
+  .tabellone {
+    container-type: inline-size;
+    background: var(--color-system-board);
+    border: 1px solid var(--color-system-border);
+    padding: 12px 14px;
+  }
+  /* la misura di una casella si ricava dalla larghezza del tabellone (cqw):
+     `--tot` = caselle per riga, messa dal componente. Massimo 26px. */
+  .riga {
+    --t: min(26px, calc((100cqw - 40px) / var(--tot) - 2px));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding: 3px 0;
+  }
+  .riga-testa {
+    font-size: 13px;
+    color: var(--color-system-ink-muted);
+  }
+  .riga-testa span {
+    width: calc(var(--n) * (var(--t) + 2px));
+  }
+  .gruppo {
+    display: flex;
+    gap: 2px;
+    perspective: 300px;
+  }
+  .gruppo i {
+    display: grid;
+    place-items: center;
+    width: var(--t);
+    height: calc(var(--t) * 1.4);
+    font-style: normal;
+    font-weight: 600;
+    font-size: calc(var(--t) * 0.68);
+    line-height: 1;
+    text-transform: uppercase;
+    background: linear-gradient(
+      var(--color-system-raised) 0 48%,
+      #061014 48% 52%,
+      var(--color-system-panel) 52%
+    );
+    border-radius: 2px;
+  }
+  a.riga:hover i {
+    box-shadow: inset 0 -2px var(--color-system-accent);
+  }
+
+  /* ---------- fisarmonica delle sezioni (SectionAccordion) ---------- */
+  .fisarmonica {
+    display: flex;
+    gap: 8px;
+    height: 330px;
+    container-type: inline-size;
+  }
+  .foglio {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--color-system-panel);
+    border-top: 3px solid var(--color-system-border);
+    transition:
+      flex-grow 0.55s cubic-bezier(0.2, 0.9, 0.3, 1),
+      background-color 0.3s;
+  }
+  .foglio-aperto {
+    flex-grow: 3.4;
+    background: var(--color-system-raised);
+    border-top-color: var(--color-system-accent);
+  }
+  .foglio-num {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    font: 400 22px/1.1 var(--font-newsreader), Georgia, serif;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    transition: font-size 0.45s;
+  }
+  .foglio-aperto .foglio-num {
+    font-size: 46px;
+    color: var(--color-system-accent);
+  }
+  .foglio-costa {
+    position: absolute;
+    left: 14px;
+    bottom: 16px;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font: 400 22px/1 var(--font-newsreader), Georgia, serif;
+    color: var(--color-system-ink-muted);
+    transition: opacity 0.2s;
+  }
+  .foglio-aperto .foglio-costa {
+    opacity: 0;
+  }
+  /* il testo ha già la larghezza del foglio aperto, così non va a capo di
+     continuo mentre si allarga. 6 fogli, 5 spazi da 8px, uno largo 3,4. */
+  .foglio-corpo {
+    position: absolute;
+    left: 18px;
+    top: 78px;
+    bottom: 14px;
+    width: calc((100cqw - 40px) * 3.4 / 8.4 - 36px);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .foglio-aperto .foglio-corpo {
+    opacity: 1;
+    transition: opacity 0.35s 0.25s;
+  }
+  .foglio-titolo {
+    font: 400 24px/1.2 var(--font-newsreader), Georgia, serif;
+  }
+  .foglio-testo {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-system-ink-secondary);
+  }
+  .foglio-grafico {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .foglio-apri {
+    font-size: 14px;
+    color: var(--color-system-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* su schermi stretti: elenco semplice, numero sempre visibile */
+  @media (max-width: 860px) {
+    .fisarmonica {
+      flex-direction: column;
+      height: auto;
+      gap: 0;
+    }
+    .foglio,
+    .foglio-aperto {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      background: none;
+      border-top: 1px solid var(--color-system-border);
+      padding: 12px 0 14px;
+    }
+    .foglio-num,
+    .foglio-aperto .foglio-num {
+      position: static;
+      font-size: 32px;
+      color: var(--color-system-ink);
+    }
+    .foglio-costa,
+    .foglio-grafico,
+    .foglio-apri {
+      display: none;
+    }
+    .foglio-corpo {
+      display: contents;
+    }
+    .foglio-titolo {
+      order: -1;
+      font-size: 19px;
+    }
+    .foglio-testo {
+      color: var(--color-system-ink-muted);
+    }
+  }
+
+  /* telefono: ogni voce del tabellone sta su due righe */
+  @media (max-width: 700px) {
+    .tabellone {
+      padding: 8px;
+    }
+    .riga {
+      --t: calc((100cqw - 8px) / var(--tot-stretto) - 2px);
+      justify-content: flex-start;
+      gap: 3px 8px;
+      padding: 5px 0;
+    }
+    .riga-testa {
+      display: none;
+    }
+    .riga .gruppo:first-child {
+      width: 100%;
+    }
+  }
 }
 
 /*
  * ============================================================
  * ANIMAZIONI
  * ============================================================
- *
- * Regola che seguiamo ovunque: si anima SOLO a partire da uno stato già
- * visibile. Niente `opacity: 0` in attesa di uno scroll o di un
- * IntersectionObserver — chi arriva con JS lento, chi ha le animazioni
- * disattivate, e il primo fotogramma catturato dai social devono vedere
- * la pagina già leggibile. Qui si anima quindi solo la SATURAZIONE
- * dell'ingresso, mai la presenza dell'elemento.
- *
- * Sono tutte CSS pure, senza JavaScript: non servono componenti client,
- * non c'è rischio di hydration mismatch, e costano zero KB di bundle.
- */
-
-/* Ingresso "a scansione" delle celle della fascia sintetica: partono al
-   65% di opacità e leggermente spostate, arrivano a piena resa. Lo
-   sfalsamento fra le celle è dato inline con animation-delay. */
-@keyframes system-scan-in {
-  from {
-    opacity: 0.65;
-    transform: translateY(3px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.animate-scan-in {
-  animation: system-scan-in 0.5s ease-out both;
-}
-
-/* Cursore del terminale accanto all'occhiello dell'header. `steps(1)`
-   invece di un ease: un cursore vero lampeggia netto, non sfuma. */
-@keyframes system-caret {
-  50% {
-    opacity: 0;
-  }
-}
-
-.animate-caret {
-  animation: system-caret 1.1s steps(1) infinite;
-}
-
-/*
- * Traccia dell'hero: la curva del Brent disegnata dietro il wordmark si
- * "scrive" da sinistra a destra al caricamento, come un pennino su carta.
- * `stroke-dasharray` pari alla lunghezza del percorso + `stroke-dashoffset`
- * che va a zero è la tecnica standard per animare un tracciato SVG. Il
- * valore 2000 è una lunghezza abbondante: qualsiasi eccedenza resta fuori
- * dal tracciato e non si vede.
- *
- * Qui l'eccezione alla regola "mai da invisibile" è accettabile perché
- * l'elemento è puramente decorativo (opacità 12%, aria-hidden): se non
- * parte, non manca nessuna informazione.
- */
-@keyframes system-draw {
-  from {
-    stroke-dashoffset: 2000;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.animate-draw {
-  stroke-dasharray: 2000;
-  animation: system-draw 2.4s ease-out both;
-}
-
-/*
- * Scorrimento morbido quando si clicca una voce dell'indice fisso
- * (SectionNav, 15 set 2026): la pagina "scivola" fino alla sezione invece
- * di saltarci, così si capisce che si è rimasti sulla stessa pagina e in
- * che direzione ci si è mossi. Tolto più sotto per chi chiede meno
- * movimento, come le altre animazioni.
+ * Si anima solo a partire da uno stato già visibile: il tabellone arriva
+ * dal server con i valori scritti, e le caselle girano dopo.
  */
 html {
   scroll-behavior: smooth;
 }
 
-/*
- * Rispetto delle preferenze di sistema. Non "riduciamo" le animazioni:
- * le togliamo del tutto e portiamo ogni elemento al suo stato finale.
- * Chi imposta questa preferenza spesso lo fa per disturbi vestibolari o
- * per emicrania: una versione "più lenta" non risolve il problema.
- */
+/* Con "meno movimento" le animazioni si tolgono, non si rallentano (le
+   caselle del tabellone le ferma anche il componente). */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-scan-in,
-  .animate-caret,
-  .animate-draw {
-    animation: none;
+  * {
+    transition: none !important;
   }
-  .animate-draw {
-    stroke-dasharray: none;
+}
+
+/* il menu da telefono entra da sinistra */
+@keyframes menu-entra {
+  from {
+    transform: translateX(-100%);
+  }
+}
+.menu-colonna[open] {
+  animation: menu-entra 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-colonna[open] {
+    animation: none;
   }
 }

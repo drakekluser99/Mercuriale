@@ -50,7 +50,7 @@ function triggerDownload(filename: string, mime: string, content: string) {
 
 export function DownloadDataButtons({ filenameBase, columns, rows }: Props) {
   const buttonClass =
-    "rounded-md border border-system-border px-2.5 py-1 font-mono text-xs uppercase tracking-wider text-system-ink-secondary transition-colors hover:border-system-accent hover:text-system-accent disabled:cursor-not-allowed disabled:opacity-40";
+    "rounded-md border border-system-border px-2.5 py-1 font-mono text-xs text-system-ink-secondary transition-colors hover:border-system-accent hover:text-system-accent disabled:cursor-not-allowed disabled:opacity-40";
 
   // Data calcolata al click (non in fase di render): tiene il componente
   // puro e il nome file riflette il momento dello scaricamento.

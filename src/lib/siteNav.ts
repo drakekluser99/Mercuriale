@@ -21,8 +21,10 @@ export interface SectionPage {
   label: string;
   /** Titolo completo della pagina (h1). */
   title: string;
-  /** Numero della sezione, come nei titoli ("01"). */
+  /** Numero della sezione ("01"): ne fissa l'ordine. */
   number: string;
+  /** Etichetta da testata di giornale, per la barra e il menu da telefono. */
+  short: string;
 }
 
 export const SECTION_PAGES: readonly SectionPage[] = [
@@ -31,30 +33,35 @@ export const SECTION_PAGES: readonly SectionPage[] = [
     label: "Carburanti in Europa",
     title: "Prezzo dei carburanti in Europa",
     number: "01",
+    short: "Europa",
   },
   {
     href: "/calcolatore",
     label: "Cosa significa",
     title: "Cosa significa in pratica",
     number: "02",
+    short: "Il pieno",
   },
   {
     href: "/italia",
     label: "Province italiane",
     title: "Carburanti in Italia, provincia per provincia",
     number: "03",
+    short: "Italia",
   },
   {
     href: "/traffico-marittimo",
     label: "Traffico marittimo",
     title: "Traffico marittimo nei passaggi obbligati",
     number: "04",
+    short: "Navi",
   },
   {
     href: "/inflazione",
     label: "Inflazione",
     title: "Inflazione in Italia",
     number: "05",
+    short: "Inflazione",
   },
   {
     // Etichetta CORTA di proposito: la barra è al limite della larghezza su PC.
@@ -62,7 +69,19 @@ export const SECTION_PAGES: readonly SectionPage[] = [
     label: "Energia",
     title: "Luce e gas in casa",
     number: "06",
+    short: "Luce e gas",
   },
+];
+
+/**
+ * Le voci della barra in testata e del menu da telefono. "Il pieno" sta in
+ * fondo perché è uno strumento, non una serie di dati.
+ */
+export const NAV_ITEMS: readonly { href: string; label: string }[] = [
+  { href: "/", label: "Prima pagina" },
+  ...["/europa", "/italia", "/traffico-marittimo", "/inflazione", "/energia", "/calcolatore"].map(
+    (href) => ({ href, label: SECTION_PAGES.find((p) => p.href === href)!.short }),
+  ),
 ];
 
 /** Pagine secondarie (metodo, glossario...). */

@@ -226,3 +226,24 @@ export function formatIsoDayShort(day: string): string {
   if (!m) return day;
   return `${Number(m[3])} ${MONTH_SHORT_IT[Number(m[2]) - 1]} ${m[1]}`;
 }
+
+/** "lunedì 21 dicembre 2026", per la testata. Ora di Roma: il server è in UTC. */
+export function formatLongDate(date: Date): string {
+  return new Intl.DateTimeFormat("it-IT", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Rome",
+  }).format(date);
+}
+
+/** "14 dicembre 2026" (data di un dato: nel database è mezzanotte UTC). */
+export function formatDayMonthYear(date: Date): string {
+  return new Intl.DateTimeFormat("it-IT", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}

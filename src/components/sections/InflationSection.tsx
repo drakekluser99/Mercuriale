@@ -21,7 +21,6 @@ import {
  * verifica visiva dal cloud, come ShippingSection.
  */
 export function InflationSection({
-  number,
   series,
   headline,
   latestMonth,
@@ -29,7 +28,6 @@ export function InflationSection({
   checkedAt,
   chartPoints,
 }: {
-  number: string;
   series: InflationSummary[];
   /** L'indice generale, per la cifra chiave. */
   headline: InflationSummary | null;
@@ -47,7 +45,7 @@ export function InflationSection({
 
   return (
     <section>
-      <SectionHeading number={number} title="Quanto aumentano i prezzi" />
+      <SectionHeading title="Quanto aumentano i prezzi" />
       {headline?.yoyChangePct != null && (
         <KeyFigure
           value={formatPercent(headline.yoyChangePct)}

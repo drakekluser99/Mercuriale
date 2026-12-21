@@ -70,8 +70,10 @@ const MEASURES: { key: InflationMeasure; label: string }[] = [
 const tooltipStyle = {
   borderRadius: 0,
   border: "1px solid var(--color-system-border)",
+  background: "var(--color-system-bg)",
+  color: "var(--color-system-ink)",
   fontSize: 12,
-  fontFamily: "monospace",
+  fontFamily: "inherit",
 };
 
 function formatValue(measure: InflationMeasure, v: number): string {
@@ -136,9 +138,9 @@ export function InflationChart({ points }: { points: InflationChartPoint[] }) {
               type="button"
               onClick={() => setMeasure(m.key)}
               aria-pressed={m.key === measure}
-              className={`rounded-md border px-2.5 py-1 font-mono text-xs uppercase tracking-wider transition-colors ${
+              className={`rounded-md border px-2.5 py-1 font-mono text-xs transition-colors ${
                 m.key === measure
-                  ? "border-system-accent bg-system-accent text-white"
+                  ? "border-system-accent bg-system-accent text-system-bg"
                   : "border-system-border text-system-ink-secondary hover:border-system-accent hover:text-system-accent"
               }`}
             >

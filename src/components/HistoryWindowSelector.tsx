@@ -33,7 +33,7 @@ export function HistoryWindowSelector<K extends string = HistoryWindowKey>({
           onClick={() => onSelect(w.key)}
           aria-pressed={w.key === active}
           disabled={status === "loading"}
-          className={`rounded px-2 py-0.5 font-mono text-[11px] tabular-nums transition-colors disabled:cursor-wait ${
+          className={`rounded px-2 py-0.5 font-mono text-xs tabular-nums transition-colors disabled:cursor-wait ${
             w.key === active
               ? "bg-system-ink text-system-surface"
               : "text-system-ink-secondary hover:bg-system-panel hover:text-system-ink"

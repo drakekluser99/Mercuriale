@@ -24,9 +24,10 @@ dietro un valore che sembra vivo.
 
 ## Le sezioni
 
-La home è una panoramica: una fascia con i valori principali, la sintesi
-della settimana e una cifra chiave per ogni sezione. Il dettaglio sta nelle
-pagine dedicate.
+La prima pagina è impaginata come un bollettino: in cima un tabellone con i
+prezzi del momento, poi il titolo del giorno con la sua cifra, la sintesi
+della settimana e le sei sezioni. Ogni numero rimanda alla pagina che lo
+spiega.
 
 | # | Pagina | Cosa trovi |
 | --- | --- | --- |

@@ -75,8 +75,8 @@ export function SourceNote({ sources, checks, children }: SourceNoteProps) {
             key={kind}
             className={
               kind === "primaria"
-                ? "rounded border border-system-accent/40 px-1.5 py-0.5 font-mono text-[10px] uppercase leading-none tracking-wider text-system-accent"
-                : "rounded border border-system-ink-muted/40 px-1.5 py-0.5 font-mono text-[10px] uppercase leading-none tracking-wider text-system-ink-muted"
+                ? "rounded border border-system-accent/40 px-1.5 py-0.5 font-mono text-xs leading-none text-system-accent"
+                : "rounded border border-system-ink-muted/40 px-1.5 py-0.5 font-mono text-xs leading-none text-system-ink-muted"
             }
           >
             {KIND_LABEL[kind]}

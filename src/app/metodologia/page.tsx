@@ -1,6 +1,7 @@
-import Link from "next/link";
-import { SystemCard } from "@/components/SystemCard";
 import { ProvenanceStamp } from "@/components/ProvenanceStamp";
+import { PageShell } from "@/components/site/PageShell";
+import { SectionHeading } from "@/components/SectionHeading";
+import { SystemCard } from "@/components/SystemCard";
 import { EnergyMethodology } from "@/components/methodology/EnergyMethodology";
 import { InflationMethodology } from "@/components/methodology/InflationMethodology";
 import { ShippingMethodology } from "@/components/methodology/ShippingMethodology";
@@ -11,29 +12,19 @@ export const metadata = {
 
 export default function Metodologia() {
   return (
-    <div className="min-h-screen bg-system-bg text-system-ink">
-      <header className="border-b border-system-border bg-system-surface">
-        <div className="mx-auto max-w-3xl px-6 py-8">
-          <Link
-            href="/"
-            className="text-xs font-semibold uppercase tracking-[0.14em] text-system-accent hover:underline"
-          >
-            ← Torna alla dashboard
-          </Link>
-          <h1 className="mt-2 flex items-center gap-2 text-3xl font-semibold tracking-tight">
-            <ProvenanceStamp size={20} className="text-system-accent" />
-            Metodologia
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-system-ink-secondary">
-            Come raccogliamo i dati, da dove vengono, e quali sono i loro
-            limiti. Un numero senza contesto può essere fuorviante quanto
-            un numero sbagliato — qui trovi il contesto.
-          </p>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-3xl px-6 py-10 space-y-10">
-        <Section index="01" title="Fonti dei dati">
+    <PageShell
+      narrow
+      title="Metodologia"
+      intro={
+        <>
+              Come raccogliamo i dati, da dove vengono, e quali sono i loro
+              limiti. Un numero senza contesto può essere fuorviante quanto
+              un numero sbagliato — qui trovi il contesto.
+        </>
+      }
+    >
+      <div className="space-y-10">
+        <Section title="Fonti dei dati">
           {/* Ordine per argomento: carburanti, traffico
               marittimo, cifre annuali. Ogni fonte citata in una nota
               "Fonte:" del sito (registro in src/lib/sources.ts) deve avere
@@ -91,7 +82,7 @@ export default function Metodologia() {
           />
         </Section>
 
-        <Section index="02" title="Frequenza di aggiornamento">
+        <Section title="Frequenza di aggiornamento">
           <p className="text-sm leading-relaxed text-system-ink-secondary">
             I dati vengono raccolti automaticamente tramite processi
             pianificati (cron job): i carburanti europei e USA ogni giorno — entrambi i dati sono
@@ -144,7 +135,7 @@ export default function Metodologia() {
           </ul>
         </Section>
 
-        <Section index="03" title="Limiti da conoscere">
+        <Section title="Limiti da conoscere">
           <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-system-ink-secondary">
             <li>
               I prezzi dei carburanti sono <strong>medie nazionali</strong>,
@@ -194,19 +185,19 @@ export default function Metodologia() {
           </ul>
         </Section>
 
-        <Section index="04" title="Traffico marittimo" id="traffico-marittimo">
+        <Section title="Traffico marittimo" id="traffico-marittimo">
           <ShippingMethodology />
         </Section>
 
-        <Section index="05" title="Inflazione" id="inflazione">
+        <Section title="Inflazione" id="inflazione">
           <InflationMethodology />
         </Section>
 
-        <Section index="06" title="Luce e gas in casa" id="luce-e-gas">
+        <Section title="Luce e gas in casa" id="luce-e-gas">
           <EnergyMethodology />
         </Section>
 
-        <Section index="07" title="Codice sorgente">
+        <Section title="Codice sorgente">
           <p className="text-sm leading-relaxed text-system-ink-secondary">
             Questo è un progetto open source: chiunque può ispezionare il
             codice, verificare come i dati vengono raccolti e processati,
@@ -216,7 +207,7 @@ export default function Metodologia() {
           </p>
         </Section>
 
-        <Section index="09" title="API pubblica">
+        <Section title="API pubblica">
           <p className="text-sm leading-relaxed text-system-ink-secondary">
             Gli stessi ultimi prezzi mostrati sulla dashboard sono
             disponibili in JSON, per riusarli in altri progetti:
@@ -263,35 +254,26 @@ export default function Metodologia() {
 }`}
           </pre>
         </Section>
-      </main>
-
-      <footer className="mx-auto max-w-3xl px-6 py-10 text-xs text-system-ink-muted">
-        Progetto open source · dati pubblici, nessuna garanzia di accuratezza
-      </footer>
-    </div>
+      </div>
+    </PageShell>
   );
 }
 
 function Section({
-  index,
   title,
   id,
   children,
 }: {
-  index: string;
   title: string;
-  /** Ancora per i link da altre pagine (es. /metodologia#traffico-marittimo). */
+  /** Ancora per i link da altre pagine. */
   id?: string;
   children: React.ReactNode;
 }) {
   return (
     // `scroll-mt-16`: arrivando da un link con l'ancora, il titolo non
-    // finisce sotto il bordo superiore della finestra.
+    // finisce sotto la barra delle sezioni.
     <section id={id} className="scroll-mt-16">
-      <div className="flex items-baseline gap-3">
-        <span className="font-mono text-xs text-system-ink-muted">{index} /</span>
-        <h2 className="text-lg font-semibold text-system-ink">{title}</h2>
-      </div>
+      <SectionHeading title={title} />
       <div className="mt-3">{children}</div>
     </section>
   );

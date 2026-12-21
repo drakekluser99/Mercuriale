@@ -1,19 +1,15 @@
 import Link from "next/link";
 import { Bug, Code2 } from "lucide-react";
-import { MercurialeMark } from "@/components/MercurialeMark";
 import { GITHUB_URL, SECTION_PAGES } from "@/lib/siteNav";
 
 /**
  * Footer del sito, estratto da `app/page.tsx` il 16 set 2026 per usarlo
- * su tutte le pagine di sezione. Stesso chrome scuro dell'header.
+ * su tutte le pagine di sezione. Si apre con un filetto doppio.
  */
-// La pagina è "incorniciata" in alto e in basso dal bruno, e le sezioni
-// dati stanno nel mezzo sull'avorio. Il filo ambra è il segno di chiusura.
 export function SiteFooter() {
   return (
-    <footer className="mt-12 bg-system-chrome text-system-chrome-ink">
-      <div className="h-0.5 bg-system-chrome-accent/50" />
-      <div className="mx-auto max-w-7xl px-6 py-12">
+    <footer className="mx-auto max-w-6xl px-5 pb-10 pt-4 md:px-6">
+      <div className="filetto">
         {/* Colonne del footer separate da divisori verticali (border-l col
             colore bordo del design system) invece che dal solo spazio
             vuoto. Attivi solo da `lg` in su, dove la griglia è a 4
@@ -23,25 +19,22 @@ export function SiteFooter() {
             la linea centrata. */}
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-0">
           <div className="lg:pr-8">
-            <p className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-[0.18em] text-system-chrome-accent">
-              <MercurialeMark size={28} className="shrink-0 text-system-chrome-accent" />
-              Mercuriale
-            </p>
-            <p className="mt-3 text-xs leading-relaxed text-system-chrome-ink-muted">
+            <p className="font-serif text-2xl italic">Mercuriale</p>
+            <p className="mt-3 text-xs leading-relaxed text-system-ink-muted">
               Progetto open source · dati pubblici, nessuna garanzia di
               accuratezza
             </p>
           </div>
 
-          <div className="lg:border-l lg:border-system-chrome-border lg:pl-8">
-            <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-system-chrome-ink-muted">
+          <div className="lg:border-l lg:border-system-border lg:pl-8">
+            <h3 className="text-xl">
               Naviga
             </h3>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <Link
                   href="/"
-                  className="text-system-chrome-ink transition-colors hover:text-system-chrome-accent"
+                  className="text-system-ink-secondary transition-colors hover:text-system-accent"
                 >
                   Panoramica
                 </Link>
@@ -50,7 +43,7 @@ export function SiteFooter() {
                 <li key={href}>
                   <Link
                     href={href}
-                    className="text-system-chrome-ink transition-colors hover:text-system-chrome-accent"
+                    className="text-system-ink-secondary transition-colors hover:text-system-accent"
                   >
                     {label}
                   </Link>
@@ -59,15 +52,15 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          <div className="lg:border-l lg:border-system-chrome-border lg:pl-8">
-            <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-system-chrome-ink-muted">
+          <div className="lg:border-l lg:border-system-border lg:pl-8">
+            <h3 className="text-xl">
               Progetto
             </h3>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <Link
                   href="/metodologia"
-                  className="text-system-chrome-ink transition-colors hover:text-system-chrome-accent"
+                  className="text-system-ink-secondary transition-colors hover:text-system-accent"
                 >
                   Metodologia
                 </Link>
@@ -75,7 +68,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/glossario"
-                  className="text-system-chrome-ink transition-colors hover:text-system-chrome-accent"
+                  className="text-system-ink-secondary transition-colors hover:text-system-accent"
                 >
                   Glossario
                 </Link>
@@ -83,7 +76,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/numeri"
-                  className="text-system-chrome-ink transition-colors hover:text-system-chrome-accent"
+                  className="text-system-ink-secondary transition-colors hover:text-system-accent"
                 >
                   Numeri
                 </Link>
@@ -91,7 +84,7 @@ export function SiteFooter() {
               <li>
                 <Link
                   href="/stato-dati"
-                  className="text-system-chrome-ink transition-colors hover:text-system-chrome-accent"
+                  className="text-system-ink-secondary transition-colors hover:text-system-accent"
                 >
                   Stato dei dati
                 </Link>
@@ -101,7 +94,7 @@ export function SiteFooter() {
                   href={GITHUB_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-system-chrome-ink transition-colors hover:text-system-chrome-accent"
+                  className="inline-flex items-center gap-2 text-system-ink-secondary transition-colors hover:text-system-accent"
                 >
                   <Code2 size={15} />
                   Codice sorgente
@@ -112,7 +105,7 @@ export function SiteFooter() {
                   href={`${GITHUB_URL}/issues/new`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-system-chrome-ink transition-colors hover:text-system-chrome-accent"
+                  className="inline-flex items-center gap-2 text-system-ink-secondary transition-colors hover:text-system-accent"
                 >
                   <Bug size={15} />
                   Segnala un errore
@@ -121,8 +114,8 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          <div className="lg:border-l lg:border-system-chrome-border lg:pl-8">
-            <h3 className="text-xs font-mono uppercase tracking-[0.14em] text-system-chrome-ink-muted">
+          <div className="lg:border-l lg:border-system-border lg:pl-8">
+            <h3 className="text-xl">
               Autore
             </h3>
             <p className="mt-3 text-sm">
@@ -130,7 +123,7 @@ export function SiteFooter() {
                 href="https://www.linkedin.com/in/yuri-copparini"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-system-chrome-ink transition-colors hover:text-system-chrome-accent"
+                className="inline-flex items-center gap-2 text-system-ink-secondary transition-colors hover:text-system-accent"
               >
                 <LinkedinGlyph size={15} />
                 Yuri Copparini

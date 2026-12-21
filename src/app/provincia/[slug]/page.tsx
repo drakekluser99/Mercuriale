@@ -96,7 +96,7 @@ export default async function ProvincePage({ params }: PageProps) {
         consultedOn={getNow()}
       >
         <section>
-          <SectionHeading number={ITALY.number} title={`Prezzi a ${provinceRoute.name}`} />
+          <SectionHeading title={`Prezzi a ${provinceRoute.name}`} />
           <p className="mt-4 text-sm leading-relaxed text-system-ink-secondary">
             Non abbiamo ancora un prezzo registrato per {provinceRoute.name}.
             Il dataset del MIMIT potrebbe non avere ancora impianti
@@ -128,7 +128,7 @@ export default async function ProvincePage({ params }: PageProps) {
       consultedOn={getNow()}
     >
       <section>
-        <SectionHeading number={ITALY.number} title={`Prezzi a ${province.provinceName}`} />
+        <SectionHeading title={`Prezzi a ${province.provinceName}`} />
         {/* La frase che prima stava nell'header è la cifra chiave, come
             nelle pagine di sezione. */}
         {province.petrolSelf !== null ? (

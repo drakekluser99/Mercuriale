@@ -7,7 +7,6 @@ import {
   type ChokepointKey,
   type ChokepointSummary,
 } from "@/lib/chokepointStatus";
-import { NO_DATA_FILL } from "@/lib/divergingColor";
 import { formatPercent } from "@/lib/format";
 import { WORLD_ATLAS_50M_URL } from "@/lib/geo";
 
@@ -108,18 +107,19 @@ export function ChokepointMap({ chokepoints }: { chokepoints: ChokepointSummary[
           <Geographies geography={WORLD_ATLAS_50M_URL}>
             {({ geographies }) =>
               // Italia disegnata per ULTIMA: in SVG vince l'ultimo elemento
-              // disegnato, e i bordi bianchi di Francia, Svizzera, Austria e
-              // Slovenia coprivano il suo contorno ambra sui confini di terra
+              // disegnato, e i bordi di Francia, Svizzera, Austria e
+              // Slovenia coprivano il suo contorno colorato sui confini di terra
               // (segnalato da Yuri sulla Preview del 24/9).
               [...geographies]
                 .sort((a, b) => Number(a.properties.name === "Italy") - Number(b.properties.name === "Italy"))
                 .map((geo) => {
-                // L'Italia col contorno ambra, come nella mappa d'Europa:
+                // L'Italia col contorno colorato, come nella mappa d'Europa:
                 // il punto di vista di chi legge.
                 const isItaly = geo.properties.name === "Italy";
                 const style = {
-                  fill: NO_DATA_FILL,
-                  stroke: isItaly ? "var(--color-system-accent)" : "#ffffff",
+                  // la terra più chiara del riquadro, se no col fondo scuro sparisce
+                  fill: "var(--color-system-border)",
+                  stroke: isItaly ? "var(--color-system-accent)" : "var(--color-system-bg)",
                   strokeWidth: isItaly ? 1.2 : 0.5,
                   outline: "none",
                 };
@@ -154,7 +154,7 @@ export function ChokepointMap({ chokepoints }: { chokepoints: ChokepointSummary[
             };
             return (
               <Marker key={c.key} coordinates={COORDINATES[c.key]}>
-                <circle r={10} style={{ fill: color, stroke: "#ffffff", strokeWidth: 3 }} />
+                <circle r={10} style={{ fill: color, stroke: "var(--color-system-bg)", strokeWidth: 3 }} />
                 {/* Dimensioni in classi e non in `style`: in SVG la
                     dimensione del testo è in unità della mappa, che su un
                     telefono si rimpicciolisce di più della metà. Sotto `sm`

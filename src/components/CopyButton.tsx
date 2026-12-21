@@ -33,7 +33,7 @@ export function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={copy}
-      className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-system-border bg-system-surface px-3 py-1.5 font-mono text-xs uppercase tracking-wider text-system-ink-secondary transition-colors hover:border-system-accent hover:text-system-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-system-accent"
+      className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-system-border bg-system-surface px-3 py-1.5 font-mono text-xs text-system-ink-secondary transition-colors hover:border-system-accent hover:text-system-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-system-accent"
     >
       {state === "done" ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
       {/* `aria-live`: uno screen reader annuncia il cambio di stato. */}
