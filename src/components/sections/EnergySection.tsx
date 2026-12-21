@@ -164,7 +164,10 @@ export function EnergySection({
         (nrg_pc_202) per i consumatori domestici, semestrali, in €/kWh · fascia
         «consumo medio» · la «media UE27» è l&apos;aggregato calcolato da
         Eurostat, non una media nostra · il dato esce circa tre mesi e mezzo dopo la
-        fine del semestre; il sito controlla ogni giorno se è uscito il semestre nuovo ·{" "}
+        fine del semestre; il sito controlla ogni giorno se è uscito il semestre nuovo ·
+        dati ripubblicati come Eurostat li pubblica: la Commissione Europea ne autorizza
+        il riuso, commerciale e non, con la citazione della fonte, e Eurostat non è
+        responsabile dell&apos;uso che ne facciamo ·{" "}
         <Link
           href="/metodologia#luce-e-gas"
           className="text-system-accent underline decoration-dotted underline-offset-2 hover:decoration-solid"
