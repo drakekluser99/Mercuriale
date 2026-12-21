@@ -73,7 +73,7 @@ export const PAGE_LINKS = [
   { href: "/stato-dati", label: "Stato dei dati" },
 ] as const;
 
-export const GITHUB_URL = "https://github.com/drakekluser99/commodity-tracker";
+export const GITHUB_URL = "https://github.com/drakekluser99/Mercuriale";
 
 export function sectionPage(href: string): SectionPage {
   const page = SECTION_PAGES.find((p) => p.href === href);

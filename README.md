@@ -6,8 +6,9 @@ con la sua fonte, la sua data e i suoi limiti dichiarati esplicitamente.
 
 Il nome viene dal *mercuriale*, il listino ufficiale dei prezzi all'ingrosso
 che le Camere di Commercio pubblicavano periodicamente: la stessa cosa che
-fa questo sito, con fonti diverse. (Il repository resta `commodity-tracker`,
-come i nomi di file e le variabili interne.)
+fa questo sito, con fonti diverse. (Il repository GitHub è
+`drakekluser99/Mercuriale`; resta `commodity-tracker` solo il campo `name`
+di `package.json`, insieme ad alcuni nomi di file e variabili interne.)
 
 **Sito live:** https://mercuriale.vercel.app
 
