@@ -6,7 +6,6 @@ import {
   ComposedChart,
   CartesianGrid,
   Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -16,23 +15,12 @@ import { HistoryWindowSelector } from "@/components/HistoryWindowSelector";
 import { HISTORY_WINDOWS, type HistoryWindowKey } from "@/lib/historyWindows";
 import { CHOKEPOINT_SHORT_NAMES } from "@/lib/chokepointStatus";
 import type { ShippingChartSeries } from "@/lib/shippingChart";
-import { formatCommodityPrice, formatDecimal, formatIsoDay } from "@/lib/format";
+import { formatDecimal, formatIsoDay } from "@/lib/format";
 
 /**
- * Grafico dei transiti con il Brent sotto (24 set 2026, passo 2 della UI
- * del traffico marittimo).
- *
- * Due grafici e non uno con due assi Y: navi al giorno e dollari al
- * barile non hanno una scala comune, e con due assi sovrapposti la
- * posizione relativa delle due linee dipenderebbe solo da come si scelgono
- * i limiti degli assi — un "nesso" disegnato dall'impaginazione. Uno sopra
- * l'altro, con lo stesso asse del tempo, il lettore confronta i tempi da
- * sé. Il testo sotto lo dice: il grafico MOSTRA, non afferma.
- *
- * I due grafici leggono lo stesso elenco di punti (vedi shippingChart.ts)
- * e hanno lo stesso `syncId`: passando sopra uno, il tooltip indica lo
- * stesso giorno anche nell'altro. Gli assi Y hanno la stessa larghezza,
- * così le due aree di disegno cominciano allo stesso pixel.
+ * Grafico dei transiti (24 set 2026). Fino al 18 dic 2026 sotto c'era il
+ * prezzo del Brent (Alpha Vantage); è stato tolto perché i termini della
+ * fonte non consentono la ridistribuzione pubblica.
  *
  * Il cambio di periodo funziona come in PriceHistoryChart: il primo
  * periodo arriva con la pagina, gli altri da /api/history al clic, e
@@ -40,7 +28,6 @@ import { formatCommodityPrice, formatDecimal, formatIsoDay } from "@/lib/format"
  */
 
 const Y_AXIS_WIDTH = 48;
-const SYNC_ID = "traffico-brent";
 
 /** "AAAA-MM-GG" → "gg/mm" o "mm/aa", senza passare da Date (niente fuso). */
 function tickLabel(day: string, longRange: boolean): string {
@@ -112,7 +99,7 @@ export function ShippingHistoryChart({
   if (!selected || selected.points.length === 0) {
     return (
       <div className="rounded-lg border border-system-border bg-system-surface p-4">
-        <h3 className="mb-2 text-sm font-semibold">Transiti e prezzo del Brent</h3>
+        <h3 className="mb-2 text-sm font-semibold">Transiti nei passaggi obbligati</h3>
         {selector}
         <p className="mt-2 text-sm text-system-ink-muted">Dati insufficienti per questo periodo.</p>
       </div>
@@ -121,28 +108,21 @@ export function ShippingHistoryChart({
 
   const points = selected.points;
   const withTransits = points.filter((p) => p.transits !== null);
-  const withBrent = points.filter((p) => p.brent !== null);
   const firstT = withTransits[0];
   const lastT = withTransits.at(-1);
-  const firstB = withBrent[0];
-  const lastB = withBrent.at(-1);
 
   // Alternativa testuale ai due grafici (lo stesso criterio di
   // PriceHistoryChart): i numeri di inizio e fine, senza interpretarli.
-  const summary = [
+  const summary =
     firstT && lastT
       ? `${selected.name}, media a 7 giorni delle navi in transito: da ${formatDecimal(firstT.transits as number)} il ${formatIsoDay(firstT.date)} a ${formatDecimal(lastT.transits as number)} il ${formatIsoDay(lastT.date)}; normale a fine periodo ${formatDecimal(lastT.normal)}.`
-      : `${selected.name}: nessuna media a 7 giorni nel periodo.`,
-    firstB && lastB
-      ? `Brent: da ${formatCommodityPrice(firstB.brent as number)} a ${formatCommodityPrice(lastB.brent as number)} dollari al barile.`
-      : "Brent: nessuna quotazione nel periodo.",
-  ].join(" ");
+      : `${selected.name}: nessuna media a 7 giorni nel periodo.`;
 
   return (
     <div className="rounded-lg border border-system-border bg-system-surface p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-sm font-semibold">
-          Transiti e prezzo del Brent
+          Transiti nei passaggi obbligati
           {activeWindow && (
             <span className="font-normal text-system-ink-muted"> · {activeWindow.label}</span>
           )}
@@ -185,9 +165,9 @@ export function ShippingHistoryChart({
         aria-label={summary}
       >
         <div aria-hidden="true">
-          <div className="h-56 w-full">
+          <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={points} syncId={SYNC_ID} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <ComposedChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="var(--color-system-accent)" stopOpacity={0.25} />
@@ -195,8 +175,14 @@ export function ShippingHistoryChart({
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-system-border)" vertical={false} />
-                {/* Asse del tempo nascosto qui: lo porta il grafico sotto. */}
-                <XAxis dataKey="date" hide />
+                <XAxis
+                  dataKey="date"
+                  tickLine={false}
+                  axisLine={false}
+                  minTickGap={24}
+                  tick={{ fontSize: 11, fill: "var(--color-system-ink-muted)" }}
+                  tickFormatter={(value: string) => tickLabel(value, longRange)}
+                />
                 <YAxis
                   tickLine={false}
                   axisLine={false}
@@ -237,61 +223,10 @@ export function ShippingHistoryChart({
               </ComposedChart>
             </ResponsiveContainer>
           </div>
-
-          <p className="mt-3 flex items-center gap-1.5 text-xs text-system-ink-secondary">
-            <span aria-hidden="true" className="inline-block h-0.5 w-5 bg-system-ink-secondary" />
-            Brent, dollari al barile
-          </p>
-          <div className="h-32 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={points} syncId={SYNC_ID} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-system-border)" vertical={false} />
-                <XAxis
-                  dataKey="date"
-                  tickLine={false}
-                  axisLine={false}
-                  minTickGap={24}
-                  tick={{ fontSize: 11, fill: "var(--color-system-ink-muted)" }}
-                  tickFormatter={(value: string) => tickLabel(value, longRange)}
-                />
-                <YAxis
-                  tickLine={false}
-                  axisLine={false}
-                  width={Y_AXIS_WIDTH}
-                  tick={{ fontSize: 11, fill: "var(--color-system-ink-muted)" }}
-                  domain={["auto", "auto"]}
-                />
-                <Tooltip
-                  contentStyle={tooltipStyle}
-                  labelFormatter={(label) => formatIsoDay(String(label))}
-                  formatter={(value) => [
-                    value === null || value === undefined ? "—" : `${formatCommodityPrice(Number(value))} $/barile`,
-                    "Brent",
-                  ]}
-                />
-                <Line
-                  type="monotone"
-                  dataKey="brent"
-                  stroke="var(--color-system-ink-secondary)"
-                  strokeWidth={1.5}
-                  dot={false}
-                  activeDot={{ r: 3 }}
-                  // Il Brent non quota nei fine settimana: unire i giorni
-                  // di borsa è corretto, non nasconde nessun dato mancante.
-                  connectNulls
-                  isAnimationActive={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
         </div>
       </div>
 
       <div className="mt-3 space-y-1 text-xs leading-relaxed text-system-ink-muted">
-        <p>
-          Il Brent è affiancato per confronto sullo stesso periodo: il grafico
-          mostra i due andamenti, non dice che uno dipenda dall&apos;altro.
-        </p>
         <p>
           La linea dei transiti si interrompe dove manca un giorno dei 7 della
           media

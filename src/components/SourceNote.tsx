@@ -24,7 +24,7 @@ export type PipelineCheck = {
 type SourceNoteProps = {
   /**
    * Le fonti citate in questa nota. Più di una è normale (es. "Maggiori
-   * variazioni" mescola Alpha Vantage, Commissione Europea ed EIA): i badge
+   * variazioni" mescola Commissione Europea ed EIA): i badge
    * si deduplicano da soli sul `kind`, quindi due fonti primarie non
    * producono due badge identici.
    */
@@ -34,7 +34,7 @@ type SourceNoteProps = {
    * esecuzione registrata del cron corrispondente — la stessa domanda a
    * cui risponde /stato-dati (che oggi va scoperta navigando lì apposta),
    * mostrata qui accanto al numero stesso invece che solo in una pagina
-   * a parte. Omesso per le fonti a cadenza mista (Alpha Vantage) o senza
+   * a parte. Omesso per le fonti a cadenza mista o senza
    * ancora un cron tracciato in fetch_runs.
    */
   checks?: PipelineCheck[];

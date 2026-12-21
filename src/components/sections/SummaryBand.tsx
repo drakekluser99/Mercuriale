@@ -7,7 +7,7 @@ import {
   otherFigures,
   type AnnualFigure,
 } from "@/lib/annualFigures";
-import { formatCommodityPrice, formatDate, formatPercent, shortUnit } from "@/lib/format";
+import { formatDate, formatFuelPrice, formatPercent, shortUnit } from "@/lib/format";
 import type { PriceMover } from "@/lib/priceHistory";
 
 /**
@@ -78,8 +78,7 @@ export function SummaryBand({
             </div>
             <p className="mt-1 text-sm text-system-ink-secondary">
               Scostamento tra la prima e l&apos;ultima rilevazione nella
-              finestra dei grafici delle rispettive pagine — materie prime
-              90 giorni, carburanti 30 giorni.
+              finestra dei grafici delle rispettive pagine (carburanti, 30 giorni).
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {topMovers.map((m) => {
@@ -98,8 +97,8 @@ export function SummaryBand({
                           {m.label}
                         </div>
                         <div className="mt-0.5 font-mono text-xs tabular-nums text-system-ink-muted">
-                          {formatCommodityPrice(m.first)} →{" "}
-                          {formatCommodityPrice(m.last)} {shortUnit(m.unit)}
+                          {formatFuelPrice(m.first)} →{" "}
+                          {formatFuelPrice(m.last)} {shortUnit(m.unit)}
                         </div>
                       </div>
                       <div
@@ -124,9 +123,9 @@ export function SummaryBand({
                 );
               })}
             </div>
-            <SourceNote sources={["alpha-vantage", "eu-commission", "eia"]}>
-              Fonte: come le rispettive sezioni (Alpha Vantage per le materie
-              prime, Commissione Europea ed EIA per i carburanti) · variazione
+            <SourceNote sources={["eu-commission", "eia"]}>
+              Fonte: come le rispettive sezioni (Commissione Europea ed EIA
+              per i carburanti) · variazione
               calcolata sui soli dati disponibili nella finestra, non
               sull&apos;intero storico
             </SourceNote>

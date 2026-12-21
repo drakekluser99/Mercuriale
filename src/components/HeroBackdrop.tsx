@@ -20,8 +20,7 @@ const PAD_Y = 26;
 const MIN_POINTS = 8;
 
 /**
- * Sfondo dell'header: la curva REALE della serie passata (il Brent a 90
- * giorni) disegnata a piena larghezza dietro il wordmark, in ambra al 12%
+ * Sfondo dell'header: la curva REALE della serie passata disegnata a piena larghezza dietro il wordmark, in ambra al 12%
  * di opacità.
  *
  * Perché così e non un'immagine o una gif: il principio del progetto è che
@@ -33,7 +32,7 @@ const MIN_POINTS = 8;
  * primo caricamento. È ornamento e informazione nello stesso segno.
  *
  * Perché NON ha assi né etichette: qui è deliberatamente illeggibile come
- * grafico. Il grafico vero, con scala e valori, sta nella sezione 03. Un
+ * grafico. Il grafico vero, con scala e valori, sta nella pagina della serie. Un
  * grafico "quasi leggibile" nell'header inviterebbe a leggerne i valori
  * senza dare gli strumenti per farlo — peggio che non averlo. Per questo è
  * anche `aria-hidden`: per uno screen reader non c'è nulla da annunciare,
@@ -48,11 +47,7 @@ export function HeroBackdrop({ points, className = "" }: HeroBackdropProps) {
   // diagonale che attraversa tutto l'header, e una retta suggerisce un
   // andamento regolare che i dati non dimostrano affatto — è esattamente
   // il contrario di quello che questo progetto vuole comunicare.
-  // Succede davvero: se il cron di Alpha Vantage salta qualche giorno, la
-  // finestra di 90 giorni può contenere pochissimi punti (verificato in
-  // produzione il 3 set 2026, dove il Brent aveva solo 2 rilevazioni e
-  // l'header mostrava una diagonale netta). Meglio nessuno sfondo che uno
-  // sfondo che mente.
+  // Meglio nessuno sfondo che uno sfondo che mente.
   if (points.length < MIN_POINTS) return null;
 
   const values = points.map((p) => p.value);

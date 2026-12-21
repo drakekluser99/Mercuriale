@@ -19,7 +19,7 @@ import type { NextConfig } from "next";
  *   un file servito come testo ma che "sembra" JavaScript può finire
  *   eseguito.
  * - `Referrer-Policy` — quando l'utente clicca un link verso l'esterno
- *   (le fonti: Commissione Europea, EIA, Alpha Vantage), invia solo il
+ *   (le fonti: Commissione Europea, EIA, MIMIT), invia solo il
  *   nostro dominio come provenienza, non l'URL completo della pagina.
  * - `Permissions-Policy` — spegne esplicitamente fotocamera, microfono e
  *   geolocalizzazione. Non li usiamo: dichiararlo impedisce che uno

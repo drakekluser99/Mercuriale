@@ -1,15 +1,10 @@
 /**
- * Dati del grafico "transiti + Brent" della pagina /traffico-marittimo
+ * Dati del grafico dei transiti della pagina /traffico-marittimo
  * (passo 2 della UI, 24 set 2026). File PURO: niente database e niente
  * React, lo usano la pagina, /api/history e i test.
  *
- * Forma scelta: UN solo elenco di punti per giorno, con dentro transiti,
- * normale e Brent. I due grafici (transiti sopra, Brent sotto) leggono lo
- * stesso elenco: l'asse del tempo è identico per costruzione, e il
- * tooltip di recharts (`syncId`, sincronizzato per posizione) indica lo
- * stesso giorno in entrambi. Con due elenchi separati basterebbe un giorno
- * in più in uno dei due (il Brent non ha i fine settimana, PortWatch sì)
- * per disallineare tutto.
+ * Forma scelta: UN solo elenco di punti per giorno, con dentro transiti
+ * e normale.
  *
  * Cosa si disegna:
  * - TRANSITI: la media mobile a 7 giorni che finisce in quel giorno, la
@@ -18,8 +13,7 @@
  *   una macchia. Se manca anche un giorno dei 7, il punto è vuoto (null):
  *   la linea si interrompe invece di inventare;
  * - NORMALE: `baselineFor` del giorno (a gradini mese per mese per Hormuz,
- *   piatto per Bab el-Mandeb), la linea tratteggiata;
- * - BRENT: il prezzo di quel giorno, vuoto nei giorni senza quotazione.
+ *   piatto per Bab el-Mandeb), la linea tratteggiata.
  *
  * Sui periodi lunghi i giorni si raggruppano a blocchi (stesso principio
  * di `downsampleSeries` in historyWindows.ts): ogni blocco diventa un
@@ -35,8 +29,6 @@ import {
 } from "@/lib/chokepointStatus";
 import { MAX_POINTS_PER_SERIES } from "@/lib/historyWindows";
 
-export type DayValue = { date: string; value: number };
-
 export type ShippingChartPoint = {
   /** Ultimo giorno del punto, "AAAA-MM-GG". */
   date: string;
@@ -44,8 +36,6 @@ export type ShippingChartPoint = {
   transits: number | null;
   /** Transiti "normali" per quel giorno. */
   normal: number;
-  /** Brent, USD/barile; null nei giorni senza quotazione. */
-  brent: number | null;
 };
 
 export type ShippingChartSeries = {
@@ -75,17 +65,16 @@ function mean(values: number[]): number | null {
 
 /**
  * Le serie del grafico, una per passaggio seguito, dal giorno `from`
- * (compreso) all'ultimo giorno con un dato (transiti o Brent). Se lo
+ * (compreso) all'ultimo giorno con un dato di transito. Se lo
  * storico dei transiti comincia dopo `from`, il grafico parte dal primo
- * transito: altrimenti anni di Brent e di linea del "normale" senza
- * nessun dato di traffico sotto farebbero pensare a un buco della fonte.
+ * transito: altrimenti anni di linea del "normale" senza
+ * nessun dato di traffico farebbero pensare a un buco della fonte.
  *
  * `rows` deve partire almeno 6 giorni prima di `from`, altrimenti i primi
  * giorni non hanno la loro media a 7 giorni (e restano vuoti, non stimati).
  */
 export function buildShippingChart(
   rows: ChokepointRow[],
-  brent: DayValue[],
   from: string,
   maxPoints: number = MAX_POINTS_PER_SERIES
 ): ShippingChartSeries[] {
@@ -95,10 +84,7 @@ export function buildShippingChart(
   const firstTransit = rows.map((r) => r.date).sort()[0];
   const start = firstTransit > from ? firstTransit : from;
 
-  const brentByDate = new Map(brent.map((p) => [p.date, p.value]));
-  const lastDates = [...rows.map((r) => r.date), ...brent.map((p) => p.date)].filter(
-    (d) => d >= start
-  );
+  const lastDates = rows.map((r) => r.date).filter((d) => d >= start);
   if (lastDates.length === 0) return [];
   const to = lastDates.sort().at(-1) as string;
 
@@ -122,7 +108,6 @@ export function buildShippingChart(
         date,
         transits: window.length === WINDOW_DAYS ? (mean(window) as number) : null,
         normal: baselineFor(baseline, date),
-        brent: brentByDate.get(date) ?? null,
       };
     });
 
@@ -135,7 +120,6 @@ export function buildShippingChart(
         date: block[block.length - 1].date,
         transits: mean(present((p) => p.transits)),
         normal: mean(block.map((p) => p.normal)) as number,
-        brent: mean(present((p) => p.brent)),
       });
     }
 
