@@ -29,6 +29,8 @@
  * la Grecia 20. Sono lacune della fonte, non nostre: non si inventa niente.
  */
 
+import { leggiTestoConTimeout } from "./conTimeout";
+
 const DATA_URL = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data";
 
 export type FuelType = "electricity" | "gas";
@@ -369,7 +371,10 @@ async function fetchOne(fuel: FuelType, since: string, timeoutMs: number): Promi
     }
     throw err;
   }
-  const text = await res.text();
+  const text = await leggiTestoConTimeout(res, {
+    fonte: `Eurostat ${spec.dataset}`,
+    ms: timeoutMs,
+  });
   if (!res.ok) throw new Error(`Eurostat ${spec.dataset}: HTTP ${res.status} — ${text.slice(0, 200)}`);
   let json: unknown;
   try {

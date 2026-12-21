@@ -1,5 +1,10 @@
 import ExcelJS from "exceljs";
-import { fetchConTimeout, leggiBodyConTimeout } from "./conTimeout";
+import {
+  fetchConTimeout,
+  leggiBodyConTimeout,
+  leggiJsonConTimeout,
+  leggiTestoConTimeout,
+} from "./conTimeout";
 
 /**
  * Carburanti in Svizzera — blocco D, parte 3 (15 set 2026).
@@ -76,7 +81,10 @@ export async function findCurrentBfsAssetId(): Promise<number> {
     { fonte: "catalogo BFS", ms: 15_000 },
   );
   if (!res.ok) throw new Error(`Catalogo BFS: HTTP ${res.status}`);
-  const body = (await res.json()) as { data?: BfsAsset[] };
+  const body = await leggiJsonConTimeout<{ data?: BfsAsset[] }>(res, {
+    fonte: "catalogo BFS",
+    ms: 15_000,
+  });
   return pickCurrentAsset(body.data ?? []);
 }
 
@@ -212,7 +220,9 @@ export async function fetchEcbChfPerEur(fromMonth: string): Promise<Map<string, 
     ms: 15_000,
   });
   if (!res.ok) throw new Error(`Cambio BCE CHF/EUR: HTTP ${res.status}`);
-  return parseEcbCsv(await res.text());
+  return parseEcbCsv(
+    await leggiTestoConTimeout(res, { fonte: "cambio BCE CHF/EUR", ms: 15_000 }),
+  );
 }
 
 /**
