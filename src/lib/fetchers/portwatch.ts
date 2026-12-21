@@ -1,3 +1,5 @@
+import { fetchConTimeout } from "./conTimeout";
+
 /**
  * IMF PortWatch — transiti giornalieri nei passaggi marittimi obbligati
  * ("Daily Chokepoint Transit Calls and Trade Volume Estimates").
@@ -67,6 +69,9 @@ export type ChokepointTransitPoint = {
  * del servizio (quindi niente paginazione da gestire).
  */
 export const RECENT_RECORDS = 60;
+
+/** Tetto di tempo per ogni singola chiamata a PortWatch, in millisecondi. */
+const PORTWATCH_TIMEOUT_MS = 8_000;
 
 // Campi che devono esserci in ogni riga. `capacity` è nell'elenco anche se
 // il suo valore può essere null: se sparisce la CHIAVE, la fonte ha
@@ -294,7 +299,13 @@ export async function fetchChokepointHistory(
 
   // Quante righe dice di avere la fonte: alla fine dev'essere lo stesso
   // numero di quelle ricevute, altrimenti la paginazione ha perso qualcosa.
-  const countRes = await fetch(buildCountUrl(chokepoint), { cache: "no-store" });
+  // Timeout di 8 s per chiamata (la route ha `maxDuration = 10`): l'errore resta
+  // leggibile in `fetch_runs.error_text` prima che la piattaforma chiuda la funzione.
+  const countRes = await fetchConTimeout(
+    buildCountUrl(chokepoint),
+    { fonte: `${where}: conteggio`, ms: PORTWATCH_TIMEOUT_MS },
+    { cache: "no-store" },
+  );
   if (!countRes.ok) throw new Error(`${where}: conteggio, HTTP ${countRes.status}`);
   const countJson = (await countRes.json()) as { count?: unknown; error?: unknown };
   if (countJson.error || typeof countJson.count !== "number") {
@@ -311,9 +322,11 @@ export async function fetchChokepointHistory(
     if (pages >= MAX_HISTORY_PAGES) {
       throw new Error(`${where}: più di ${MAX_HISTORY_PAGES} pagine, paginazione fuori controllo`);
     }
-    const res = await fetch(buildHistoryPageUrl(chokepoint, offset, pageSize), {
-      cache: "no-store",
-    });
+    const res = await fetchConTimeout(
+      buildHistoryPageUrl(chokepoint, offset, pageSize),
+      { fonte: `${where}: pagina ${pages + 1}`, ms: PORTWATCH_TIMEOUT_MS },
+      { cache: "no-store" },
+    );
     if (!res.ok) throw new Error(`${where}: pagina ${pages + 1}, HTTP ${res.status}`);
     const json = (await res.json()) as { features?: unknown[]; exceededTransferLimit?: unknown };
     pages++;
@@ -353,7 +366,11 @@ export async function fetchChokepointTransits(
   chokepoint: Chokepoint,
   records = RECENT_RECORDS
 ): Promise<ChokepointTransitPoint[]> {
-  const res = await fetch(buildQueryUrl(chokepoint, records), { cache: "no-store" });
+  const res = await fetchConTimeout(
+    buildQueryUrl(chokepoint, records),
+    { fonte: `PortWatch (${chokepoint.portname})`, ms: PORTWATCH_TIMEOUT_MS },
+    { cache: "no-store" },
+  );
   if (!res.ok) {
     throw new Error(`PortWatch (${chokepoint.portname}): HTTP ${res.status}`);
   }
