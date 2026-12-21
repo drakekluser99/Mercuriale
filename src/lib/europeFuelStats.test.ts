@@ -62,6 +62,12 @@ describe("otherTaxesPerLiter", () => {
     expect(otherTaxesPerLiter(0.99, 1, 0, 0)).toBe(0);
   });
 
+  it("ritorna null se accisa e IVA superano le imposte vere (aliquota non più in vigore)", () => {
+    // Polonia, benzina, 14/12/2026: IVA all'8% ma letta al 23%
+    expect(otherTaxesPerLiter(1.303, 0.864, 0.342, vatEurPerLiter(0.864, 0.342, 23))).toBeNull();
+    expect(otherTaxesPerLiter(1.303, 0.864, 0.342, vatEurPerLiter(0.864, 0.342, 8))).toBeCloseTo(0, 2);
+  });
+
   it("ritorna null se manca uno qualunque dei quattro input, mai forzato a 0", () => {
     expect(otherTaxesPerLiter(null, 1, 0.3, 0.33)).toBeNull();
     expect(otherTaxesPerLiter(2, null, 0.3, 0.33)).toBeNull();

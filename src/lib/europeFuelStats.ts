@@ -179,7 +179,15 @@ export function vatEurPerLiter(
  * sotto zero PUÒ comparire per via di arrotondamenti fra fogli diversi
  * della stessa fonte: si clampa a 0 solo qui, in visualizzazione, senza
  * toccare i dati salvati.
+ *
+ * Se invece il buco supera `MAX_BREAKDOWN_GAP_EUR`, accisa o IVA non sono
+ * quelle in vigore quella settimana (21 dic 2026: la Polonia ha l'IVA all'8%
+ * fino a fine anno e qui risultava al 23%, 18 centesimi di troppo). Allora
+ * si torna `null`: la pagina mostra solo il totale delle imposte, che viene
+ * da lordo e netto ed è giusto.
  */
+const MAX_BREAKDOWN_GAP_EUR = 0.015;
+
 export function otherTaxesPerLiter(
   gross: number | null,
   net: number | null,
@@ -189,7 +197,8 @@ export function otherTaxesPerLiter(
   if (gross === null || net === null || exciseEur === null || vatEur === null) {
     return null;
   }
-  return Math.max(0, gross - net - exciseEur - vatEur);
+  const rest = gross - net - exciseEur - vatEur;
+  return rest < -MAX_BREAKDOWN_GAP_EUR ? null : Math.max(0, rest);
 }
 
 /**
