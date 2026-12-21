@@ -40,7 +40,7 @@ export type MimitFuelType = "petrol" | "diesel";
  * media del gasolio standard la sposterebbe verso l'alto in modo silenzioso
  * — meglio scartare la riga che contarla nel posto sbagliato.
  */
-function normalizeFuelType(descCarburante: string): MimitFuelType | null {
+export function normalizeFuelType(descCarburante: string): MimitFuelType | null {
   const v = descCarburante.trim().toLowerCase();
   if (v === "benzina") return "petrol";
   if (v === "gasolio") return "diesel";
@@ -103,12 +103,21 @@ export interface MimitFetchResult {
   };
 }
 
+export interface MimitFiles {
+  /** Riga "Estrazione del ..." del file prezzi. */
+  extractedOn: string | null;
+  anagraficaRows: string[][];
+  prezziRows: string[][];
+  decodingUsedFallback: boolean;
+}
+
 /**
- * Scarica, unisce e aggrega. Una sola chiamata di rete per file: non c'è
- * un rate limit noto, ma NON è stato verificato — se il primo lancio reale
- * fallisce con un 429, quello è il primo sospetto.
+ * Scarica e legge i due file, senza aggregare: serve alle province (qui
+ * sotto) e ai comuni (mimitComuni.ts). Una sola chiamata di rete per file:
+ * non c'è un rate limit noto, ma NON è stato verificato — se un lancio
+ * reale fallisce con un 429, quello è il primo sospetto.
  */
-export async function fetchAndAggregateMimit(): Promise<MimitFetchResult> {
+export async function downloadMimitFiles(): Promise<MimitFiles> {
   // `maxDuration = 30` sulla route, i due file arrivano in parallelo: 15 s
   // per ciascuno lascia margine a entrambi e scrive in log quale dei due è lento.
   const [anagraficaRes, prezziRes] = await Promise.all([
@@ -132,6 +141,13 @@ export async function fetchAndAggregateMimit(): Promise<MimitFetchResult> {
 
   const { rows: anagraficaRows } = parseMimitRows(anagraficaText);
   const { extractedOn, rows: prezziRows } = parseMimitRows(prezziText);
+  return { extractedOn, anagraficaRows, prezziRows, decodingUsedFallback };
+}
+
+/** Scarica, unisce e aggrega per provincia. */
+export async function fetchAndAggregateMimit(): Promise<MimitFetchResult> {
+  const { extractedOn, anagraficaRows, prezziRows, decodingUsedFallback } =
+    await downloadMimitFiles();
 
   // idImpianto -> sigla provincia. Colonne dell'anagrafica (vedi
   // CLAUDE.md/metadati MIMIT): idImpianto, Gestore, Bandiera, Tipo
