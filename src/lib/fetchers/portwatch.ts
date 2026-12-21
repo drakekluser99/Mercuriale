@@ -1,4 +1,4 @@
-import { fetchConTimeout } from "./conTimeout";
+import { fetchConTimeout, leggiJsonConTimeout } from "./conTimeout";
 
 /**
  * IMF PortWatch — transiti giornalieri nei passaggi marittimi obbligati
@@ -307,7 +307,10 @@ export async function fetchChokepointHistory(
     { cache: "no-store" },
   );
   if (!countRes.ok) throw new Error(`${where}: conteggio, HTTP ${countRes.status}`);
-  const countJson = (await countRes.json()) as { count?: unknown; error?: unknown };
+  const countJson = await leggiJsonConTimeout<{ count?: unknown; error?: unknown }>(
+    countRes,
+    { fonte: `${where}: conteggio`, ms: PORTWATCH_TIMEOUT_MS },
+  );
   if (countJson.error || typeof countJson.count !== "number") {
     throw new Error(`${where}: conteggio non leggibile: ${JSON.stringify(countJson)}`);
   }
@@ -328,7 +331,10 @@ export async function fetchChokepointHistory(
       { cache: "no-store" },
     );
     if (!res.ok) throw new Error(`${where}: pagina ${pages + 1}, HTTP ${res.status}`);
-    const json = (await res.json()) as { features?: unknown[]; exceededTransferLimit?: unknown };
+    const json = await leggiJsonConTimeout<{ features?: unknown[]; exceededTransferLimit?: unknown }>(
+      res,
+      { fonte: `${where}: pagina ${pages + 1}`, ms: PORTWATCH_TIMEOUT_MS },
+    );
     pages++;
 
     // Pagina vuota dopo almeno una piena: lo storico è finito esattamente
@@ -374,7 +380,10 @@ export async function fetchChokepointTransits(
   if (!res.ok) {
     throw new Error(`PortWatch (${chokepoint.portname}): HTTP ${res.status}`);
   }
-  const json: unknown = await res.json();
+  const json = await leggiJsonConTimeout<unknown>(res, {
+    fonte: `PortWatch (${chokepoint.portname})`,
+    ms: PORTWATCH_TIMEOUT_MS,
+  });
   return parsePortwatchResponse(json, chokepoint);
 }
 

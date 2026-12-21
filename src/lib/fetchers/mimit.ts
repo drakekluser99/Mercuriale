@@ -1,6 +1,6 @@
 import { provinceForCode } from "@/lib/provinces";
 
-import { fetchConTimeout } from "./conTimeout";
+import { fetchConTimeout, leggiBodyConTimeout } from "./conTimeout";
 
 /**
  * Fetcher Fase 4 (MIMIT). Scarica i due CSV pubblici del Ministero delle
@@ -123,8 +123,8 @@ export async function fetchAndAggregateMimit(): Promise<MimitFetchResult> {
     throw new Error(`Prezzi MIMIT: HTTP ${prezziRes.status}`);
   }
 
-  const anagraficaBuf = await anagraficaRes.arrayBuffer();
-  const prezziBuf = await prezziRes.arrayBuffer();
+  const anagraficaBuf = await leggiBodyConTimeout(anagraficaRes, { fonte: "anagrafica MIMIT", ms: 15_000 });
+  const prezziBuf = await leggiBodyConTimeout(prezziRes, { fonte: "prezzi MIMIT", ms: 15_000 });
   const anagraficaText = decodeMimitCsv(anagraficaBuf);
   const prezziText = decodeMimitCsv(prezziBuf);
   const decodingUsedFallback =

@@ -259,3 +259,66 @@ describe("timeout sulle chiamate PortWatch", () => {
     );
   });
 });
+
+// Il tetto di 8 s sul `fetch` non basta: la fonte può mandare le intestazioni e
+// fermarsi mentre si legge il corpo. Il messaggio deve restare quello italiano
+// con la fonte giusta, altrimenti in `fetch_runs.error_text` arriva un
+// AbortError nudo.
+function rispostaCheSiFerma(): Response {
+  return {
+    ok: true,
+    status: 200,
+    json: async () => {
+      throw erroreNominato("AbortError");
+    },
+  } as unknown as Response;
+}
+
+describe("corpo della risposta sotto timeout (PortWatch)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("fetchChokepointTransits: il corpo che si ferma dà un messaggio italiano", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => rispostaCheSiFerma()));
+    await expect(fetchChokepointTransits(HORMUZ, 5)).rejects.toThrow(
+      "PortWatch (Strait of Hormuz): la risposta ha smesso di arrivare dopo 8 secondi",
+    );
+  });
+
+  it("fetchChokepointHistory: conteggio e pagina si distinguono anche sul corpo", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => rispostaCheSiFerma()));
+    await expect(fetchChokepointHistory(HORMUZ, 10)).rejects.toThrow(
+      "PortWatch (Strait of Hormuz): conteggio: la risposta ha smesso di arrivare dopo 8 secondi",
+    );
+
+    const base = fakeService(25);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL) => {
+        if (new URL(String(input)).searchParams.get("returnCountOnly") === "true") {
+          return base(input);
+        }
+        return rispostaCheSiFerma();
+      }),
+    );
+    await expect(fetchChokepointHistory(HORMUZ, 10)).rejects.toThrow(
+      "PortWatch (Strait of Hormuz): pagina 1: la risposta ha smesso di arrivare dopo 8 secondi",
+    );
+  });
+
+  it("un errore di lettura diverso dal timeout passa inalterato", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          ({
+            ok: true,
+            status: 200,
+            json: async () => {
+              throw new SyntaxError("Unexpected token <");
+            },
+          }) as unknown as Response,
+      ),
+    );
+    await expect(fetchChokepointTransits(HORMUZ, 5)).rejects.toThrow(SyntaxError);
+  });
+});
