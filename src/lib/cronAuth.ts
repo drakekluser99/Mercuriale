@@ -16,7 +16,7 @@ import type { NextRequest } from "next/server";
  *    STRINGA "undefined". Il confronto atteso diventava quindi
  *    letteralmente `Bearer undefined`, e chiunque inviasse quell'header
  *    passava il controllo e poteva far scattare i cron a piacimento,
- *    bruciando il rate limit giornaliero di Alpha Vantage. Qui il
+ *    consumando le chiamate alle fonti. Qui il
  *    segreto mancante NEGA l'accesso invece di aprirlo: è la regola
  *    generale "fail closed", un controllo di sicurezza che non può
  *    funzionare deve dire di no.

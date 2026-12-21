@@ -13,8 +13,8 @@ import {
 
 /**
  * COMMODITIES — TABELLA NON PIÙ USATA (18 dic 2026).
- * Le materie prime (fonte Alpha Vantage) non si pubblicano più, perché i
- * termini della fonte non consentono la ridistribuzione pubblica: il codice
+ * Le materie prime non si pubblicano più (la fonte non consentiva la
+ * ridistribuzione pubblica): il codice
  * non legge né scrive più questa tabella e `price_history`. La dichiarazione
  * RESTA qui di proposito, con le righe nel database. NON generare una
  * migrazione di cancellazione (`db:generate` la proporrebbe vedendo la
@@ -60,7 +60,7 @@ export const priceHistory = pgTable(
     // colonna hanno acquisizione non tracciata.
     recordedAt: timestamp("recorded_at").notNull().defaultNow(),
     retrievedAt: timestamp("retrieved_at"),
-    source: varchar("source", { length: 64 }).notNull(), // es. "alpha_vantage"
+    source: varchar("source", { length: 64 }).notNull(), // es. "eu_weekly_oil_bulletin"
   },
   (table) => ({
     // Indice: le query più comuni filtrano per materia prima + data,
@@ -166,15 +166,15 @@ export const retailFuelPrices = pgTable(
  * non resta traccia strutturata. Senza questo non si può costruire una
  * pagina "Stato dei dati" né una freshness che distingua "fonte rotta"
  * da "fonte che non ha ancora pubblicato". È il posto dove intercettare
- * anche i fallimenti silenziosi (Alpha Vantage risponde HTTP 200 con un
- * rate limit al posto dei dati: `pointsSaved` a 0 quando ne attendevamo
- * di più è il segnale).
+ * anche i fallimenti silenziosi (una fonte può rispondere HTTP 200 con un
+ * errore o un limite al posto dei dati: `pointsSaved` a 0 quando ne
+ * attendevamo di più è il segnale).
  */
 export const fetchRuns = pgTable(
   "fetch_runs",
   {
     id: serial("id").primaryKey(),
-    source: varchar("source", { length: 64 }).notNull(), // "alpha_vantage" | "eu_weekly_oil_bulletin" | "eia_us"
+    source: varchar("source", { length: 64 }).notNull(), // "eu_weekly_oil_bulletin" | "eia_us"
     job: varchar("job", { length: 64 }).notNull(), // es. "fetch-market-prices-3"
     startedAt: timestamp("started_at").notNull().defaultNow(),
     finishedAt: timestamp("finished_at"), // null = run ancora in corso o interrotta
@@ -224,8 +224,8 @@ export const fetchRuns = pgTable(
  * un'unione fra tabelle diverse.
  *
  * NON scritta per ogni fetcher: solo dove una "correzione" ha senso perché
- * la stessa fonte pubblica ripetutamente la stessa data (Alpha Vantage, il
- * bollettino UE, l'EIA). Il backfill storico e il cron MIMIT non la usano —
+ * la stessa fonte pubblica ripetutamente la stessa data (il bollettino
+ * UE, l'EIA). Il backfill storico e il cron MIMIT non la usano —
  * vedi i commenti in savePricePointsBulk, saveRetailFuelPricesBulk e
  * saveMimitPrices per il perché caso per caso.
  */
