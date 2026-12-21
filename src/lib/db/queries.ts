@@ -367,9 +367,9 @@ export async function getRecentCorrections(
       source: dataCorrections.source,
     })
     .from(dataCorrections)
-    // Le correzioni dei prezzi delle materie prime (price_history, fonte
-    // Alpha Vantage) restano nel database ma non si pubblicano più: i
-    // termini della fonte non consentono la ridistribuzione pubblica.
+    // Le correzioni dei prezzi delle materie prime (price_history) restano
+    // nel database ma non si pubblicano più: la fonte non consentiva la
+    // ridistribuzione pubblica.
     .where(ne(dataCorrections.tableName, "price_history"))
     .orderBy(desc(dataCorrections.detectedAt))
     .limit(limit);

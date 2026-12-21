@@ -121,7 +121,7 @@ export function parsePortwatchResponse(
   const body = json as Record<string, unknown>;
 
   // ArcGIS segnala gli errori con HTTP 200 e un campo `error` nel corpo —
-  // lo stesso tranello del rate limit di Alpha Vantage: controllare solo
+  // lo stesso tranello di un limite servito con HTTP 200: controllare solo
   // lo status HTTP lo farebbe passare per una risposta valida e vuota.
   if (body.error) {
     const err = body.error as { code?: unknown; message?: unknown };

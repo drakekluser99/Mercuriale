@@ -19,8 +19,8 @@ import { formatDecimal, formatIsoDay } from "@/lib/format";
 
 /**
  * Grafico dei transiti (24 set 2026). Fino al 18 dic 2026 sotto c'era il
- * prezzo del Brent (Alpha Vantage); è stato tolto perché i termini della
- * fonte non consentono la ridistribuzione pubblica.
+ * prezzo del Brent; è stato tolto insieme alle materie prime, la cui fonte
+ * non consentiva la ridistribuzione pubblica.
  *
  * Il cambio di periodo funziona come in PriceHistoryChart: il primo
  * periodo arriva con la pagina, gli altri da /api/history al clic, e

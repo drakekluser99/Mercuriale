@@ -22,7 +22,7 @@ import { GITHUB_URL } from "@/lib/siteNav";
  * - `backLink`: link alla sezione madre sopra il titolo, per le pagine di
  *   dettaglio (/paese, /provincia) che si raggiungono da una mappa;
  * - `backdropPoints`: una curva in filigrana; la home non la passa più dal 18 dic 2026
- *   (era il Brent, fonte Alpha Vantage, non ridistribuibile);
+ *   (era il Brent, serie ritirata il 18 dic 2026);
  * - `children`: cosa mettere in fondo all'header (la fascia di valori,
  *   solo in home).
  */

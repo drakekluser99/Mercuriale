@@ -104,10 +104,9 @@ export interface MimitFetchResult {
 }
 
 /**
- * Scarica, unisce e aggrega. Una sola chiamata di rete per file (nessun
- * batch, a differenza di Alpha Vantage: qui non c'è rate limit noto, ma
- * NON è stato verificato — se il primo lancio reale fallisce con un 429,
- * quello è il primo sospetto).
+ * Scarica, unisce e aggrega. Una sola chiamata di rete per file: non c'è
+ * un rate limit noto, ma NON è stato verificato — se il primo lancio reale
+ * fallisce con un 429, quello è il primo sospetto.
  */
 export async function fetchAndAggregateMimit(): Promise<MimitFetchResult> {
   // `maxDuration = 30` sulla route, i due file arrivano in parallelo: 15 s
