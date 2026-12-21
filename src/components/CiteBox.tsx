@@ -28,10 +28,12 @@ export function CiteBox({ consultedOn }: { consultedOn: string }) {
   const citation = buildCitation(consultedOn);
 
   return (
-    <section className="filetto mt-12">
-      <h2 className="text-[26px] text-system-ink">
+    // Chiuso (21 dic 2026): serve a chi scrive, ma era in fondo a ogni pagina
+    // con un centinaio di parole sempre uguali.
+    <details className="filetto mt-12">
+      <summary className="w-fit cursor-pointer py-1 font-serif text-xl text-system-ink hover:text-system-accent">
         Come citare questi dati
-      </h2>
+      </summary>
       <p className="mt-1 text-sm leading-relaxed text-system-ink-secondary">
         Per articoli, tesi e ricerche: cita Mercuriale insieme alla fonte
         originale del numero che usi, indicata sotto ogni sezione. Ogni
@@ -74,6 +76,6 @@ export function CiteBox({ consultedOn }: { consultedOn: string }) {
           (ultima rilevazione di ogni fonte).
         </li>
       </ul>
-    </section>
+    </details>
   );
 }

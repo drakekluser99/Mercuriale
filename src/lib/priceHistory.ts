@@ -115,7 +115,8 @@ export type PriceMover = {
 
 /**
  * Variazione percentuale tra la prima e l'ultima rilevazione di ogni
- * serie, per la sezione "Maggiori variazioni" in homepage.
+ * serie, usata da sectionHighlights. Per "quanto è cambiato in 30 giorni"
+ * si usa invece `changeSince` (pastValue.ts), che parte dalla data giusta.
  *
  * I `points` di ogni PriceSeries sono già ordinati per data crescente
  * (le query fanno `ORDER BY recorded_at`, e groupFuelHistory ri-ordina),

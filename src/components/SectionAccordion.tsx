@@ -100,7 +100,10 @@ export function SectionAccordion({ sheets }: { sheets: Sheet[] }) {
           </span>
           <span className="foglio-corpo">
             <span className="foglio-titolo">{sheet.title}</span>
-            <span className="foglio-testo">{sheet.text}</span>
+            <span className="foglio-testo">
+              {sheet.text}
+              {sheet.chartNote && <span className="max-[860px]:hidden"> {sheet.chartNote}</span>}
+            </span>
             {sheet.chart && <Chart chart={sheet.chart} />}
             <span className="foglio-apri" aria-hidden="true">
               Apri la sezione

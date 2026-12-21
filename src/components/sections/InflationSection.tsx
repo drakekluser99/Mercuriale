@@ -4,6 +4,7 @@ import { InflationCard } from "@/components/InflationCard";
 import { InflationChart } from "@/components/InflationChart";
 import { KeyFigure } from "@/components/KeyFigure";
 import { SectionHeading } from "@/components/SectionHeading";
+import { ReadingGuide } from "@/components/ReadingGuide";
 import { SourceNote } from "@/components/SourceNote";
 import { EmptyState, NO_DATA_YET } from "@/components/site/PageShell";
 import type { FreshnessState } from "@/lib/freshness/config";
@@ -26,6 +27,7 @@ export function InflationSection({
   latestMonth,
   freshness,
   checkedAt,
+  checkFailed = false,
   chartPoints,
 }: {
   series: InflationSummary[];
@@ -35,6 +37,8 @@ export function InflationSection({
   freshness: FreshnessState | null;
   /** Ultima esecuzione del cron, per la nota "Fonte". */
   checkedAt: Date | null;
+  /** L'ultima esecuzione del cron è fallita. */
+  checkFailed?: boolean;
   /** Punti del grafico, uno per mese (inflationChart.ts). */
   chartPoints: InflationChartPoint[];
 }) {
@@ -62,14 +66,14 @@ export function InflationSection({
           )}
         </KeyFigure>
       )}
-      <p className="mt-4 max-w-3xl text-sm leading-relaxed text-system-ink-secondary">
+      <ReadingGuide>
         Ogni mese ISTAT rileva i prezzi di un paniere di beni e servizi
         acquistati dalle famiglie e ne calcola l&apos;indice. Il numero grande
         di ogni scheda è la variazione rispetto allo stesso mese dell&apos;anno
         prima: è il dato che i comunicati chiamano &quot;inflazione&quot;.
         Sotto, l&apos;indice (la media del 2025 vale 100) dice di quanto sono
         cambiati i prezzi in un periodo più lungo.
-      </p>
+      </ReadingGuide>
 
       {series.length === 0 ? (
         <EmptyState label={NO_DATA_YET} />
@@ -97,7 +101,7 @@ export function InflationSection({
 
       <SourceNote
         sources={["istat"]}
-        checks={[{ label: "ISTAT", cadence: "ogni giorno", checkedAt }]}
+        checks={[{ label: "ISTAT", cadence: "ogni giorno", checkedAt, failed: checkFailed }]}
       >
         Fonte: ISTAT, indice dei prezzi al consumo per l&apos;intera collettività
         (NIC), mensile · variazioni annue come pubblicate da ISTAT · indice dal

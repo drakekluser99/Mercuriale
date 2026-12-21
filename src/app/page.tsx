@@ -14,8 +14,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * PRIMA PAGINA, impaginata come un bollettino: il tabellone dei prezzi, il
- * titolo del giorno con la sua cifra, la sintesi della settimana e "Le
- * sezioni" a fisarmonica.
+ * titolo del giorno con la sua cifra, "Le sezioni" a fisarmonica e, in
+ * fondo, le rubriche da leggere.
  *
  * I dati arrivano da src/lib/dashboard.ts, lo stesso modulo che usano le
  * pagine di sezione: i numeri qui sono per costruzione gli stessi.
@@ -28,7 +28,7 @@ export default async function Home() {
     loadSheets(),
   ]);
   const now = getNow();
-  const { lastUpdated, sourcesOnline, sourcesTotal } = summary;
+  const { lastUpdated, sourcesOnline, sourcesTotal, failedRuns } = summary;
   const { petrol, petrolNet } = fuel.average;
   const share = fuel.euTaxShare;
   const stopped = sourcesTotal - sourcesOnline;
@@ -42,13 +42,19 @@ export default async function Home() {
         <>
           <TickerBoard rows={summary.board} />
           <p className="mb-9 mt-2.5 text-sm text-system-ink-muted">
-            Ultimo dato carburanti: {formatDate(lastUpdated)}.{" "}
+            Carburanti al {formatDate(lastUpdated)}.{" "}
             {stopped > 0 ? (
               <Link href="/stato-dati" className="text-system-signal-up underline underline-offset-4">
-                Fonti in linea {sourcesOnline} su {sourcesTotal}
+                {stopped === 1 ? "Una fonte è ferma" : `${stopped} fonti sono ferme`}
+              </Link>
+            ) : failedRuns > 0 ? (
+              <Link href="/stato-dati" className="text-system-signal-wait underline underline-offset-4">
+                {failedRuns === 1
+                  ? "Una raccolta non è riuscita all'ultimo tentativo"
+                  : `${failedRuns} raccolte non sono riuscite all'ultimo tentativo`}
               </Link>
             ) : (
-              <>Fonti in linea {sourcesOnline} su {sourcesTotal}.</>
+              <>Fonti nei tempi: {sourcesOnline} su {sourcesTotal}.</>
             )}
           </p>
         </>
@@ -67,7 +73,7 @@ export default async function Home() {
         <div className="mt-6 grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-end">
           {share !== null && petrol !== null && petrolNet !== null && (
             <div>
-              <p className="font-serif text-[clamp(90px,14vw,170px)] leading-[0.9] tabular-nums text-system-accent">
+              <p className="font-serif text-[clamp(90px,11.5vw,150px)] leading-[0.9] tabular-nums text-system-accent">
                 {formatDecimal(share)}%
               </p>
               <div aria-hidden="true" className="mb-2 mt-4 flex h-3.5">
@@ -94,19 +100,18 @@ export default async function Home() {
         </SourceNote>
       </section>
 
-      <SummaryBand
-        narratives={summary.narratives}
-        topMovers={summary.topMovers}
-        figure={summary.figure}
-        euRunAt={fuel.runs.eu?.startedAt ?? null}
-      />
-
       <section aria-labelledby="sezioni-titolo" className="mt-14">
         <SectionHeading id="sezioni-titolo" title="Le sezioni" />
         <div className="mt-4">
           <SectionAccordion sheets={sheets} />
         </div>
       </section>
+
+      <SummaryBand
+        narratives={summary.narratives}
+        figure={summary.figure}
+        euRun={fuel.runs.eu}
+      />
     </PageShell>
   );
 }

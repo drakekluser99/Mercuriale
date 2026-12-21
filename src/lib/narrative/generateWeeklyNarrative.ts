@@ -2,11 +2,11 @@ import { localizedCountryName } from "@/lib/countryNames";
 
 /**
  * Genera "cosa è cambiato questa settimana": non un elenco di percentuali
- * (quello esiste già, è "Maggiori variazioni" in home), ma frasi che dicono
+ * (quello lo dice già il tabellone), ma frasi che dicono
  * la stessa cosa che dice la scomposizione fiscale — non solo QUANTO è
  * cambiato il prezzo, ma quanta parte di quel cambiamento è carburante e
- * quanta è tassa. "Il diesel è salito di 3 centesimi, tutti di prodotto,
- * zero di tassa" è un'informazione diversa da "diesel +1,4%".
+ * quanta è tassa. "Il diesel è salito di 3 centesimi: le tasse sono
+ * quasi ferme" è un'informazione diversa da "diesel +1,4%".
  *
  * Funzione pura: riceve le righe di due settimane già lette dal database
  * (vedi getLastTwoEuropeFuelWeeks in lib/db/queries.ts) e restituisce le
@@ -42,17 +42,17 @@ function centsDelta(current: number, previous: number): number {
   return Math.round((current - previous) * 100);
 }
 
+const signed = (cents: number) => `${cents > 0 ? "+" : "−"}${Math.abs(cents)}`;
+
 /**
- * Descrive una delle due componenti (prodotto o tassa) di una variazione.
- * "tutti"/"zero" quando una componente spiega da sola l'intera variazione
- * (il caso comune — il prezzo netto UE non cambia tutte le settimane),
- * altrimenti il valore firmato. Senza ripetere la parola "centesimi": la
- * stabilisce già la frase che la contiene.
+ * Di chi è la variazione, detto come lo direbbe una persona. Il caso comune
+ * è il primo: il prezzo si muove e le tasse, in centesimi,
+ * quasi non si spostano (l'IVA segue il prezzo, ma sotto il centesimo).
  */
-function describePart(partCents: number, totalCents: number): string {
-  if (partCents === 0) return "zero";
-  if (partCents === totalCents) return "tutti";
-  return `${partCents > 0 ? "+" : "−"}${Math.abs(partCents)}`;
+function describeSplit(netCents: number, taxCents: number): string {
+  if (taxCents === 0) return "le tasse sono quasi ferme";
+  if (netCents === 0) return "cambiano solo le tasse";
+  return `${signed(netCents)} di carburante, ${signed(taxCents)} di tasse`;
 }
 
 /**
@@ -82,7 +82,7 @@ function describeChange(
       ? "sceso"
       : "scesa";
   const abs = Math.abs(deltaCents);
-  const base = `${subject} ${info.label} è ${verb} di ${abs} centes${abs === 1 ? "imo" : "imi"} questa settimana`;
+  const base = `${subject} ${info.label} è ${verb} di ${abs} centes${abs === 1 ? "imo" : "imi"}`;
 
   // Senza il netto per una delle due settimane non si scompone: una tassa
   // stimata per differenza da una media costerebbe più di una frase più
@@ -93,7 +93,7 @@ function describeChange(
 
   const netDeltaCents = centsDelta(current.net, previous.net);
   const taxDeltaCents = deltaCents - netDeltaCents;
-  return `${base}: ${describePart(netDeltaCents, deltaCents)} di prodotto, ${describePart(taxDeltaCents, deltaCents)} di tassa.`;
+  return `${base}: ${describeSplit(netDeltaCents, taxDeltaCents)}.`;
 }
 
 export function generateWeeklyNarrative(

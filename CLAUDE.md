@@ -24,7 +24,7 @@ La storia delle sessioni e delle fasi di sviluppo non sta in questo file: qui ci
 
 ### Pagine (`src/app/`)
 
-- `/` — prima pagina impaginata come un bollettino: tabellone dei prezzi a caselle (`TickerBoard`, righe da `src/lib/board.ts`), titolo di apertura con la quota di imposte e figura a 5 anni (`TrendFigure`), sintesi della settimana (`SummaryBand`, `weekly_narratives`), «Le sezioni» a fisarmonica (`SectionAccordion`, dati da `loadSheets` in `dashboard.ts`)
+- `/` — prima pagina impaginata come un bollettino: tabellone dei prezzi a caselle (`TickerBoard`, righe da `src/lib/board.ts`), titolo di apertura con la quota di imposte e figura a 5 anni (`TrendFigure`), «Le sezioni» a fisarmonica (`SectionAccordion`, dati da `loadSheets` in `dashboard.ts`), sintesi della settimana e numero del giorno (`SummaryBand`, `weekly_narratives`)
 - Sezioni (`SECTION_PAGES` e `NAV_ITEMS` in `src/lib/siteNav.ts`; barra, menu, footer e sitemap si alimentano da lì; il numero resta nel dato ma non si mostra): `/europa` 01 (carburanti UE, mappa), `/calcolatore` 02 (costo di un pieno o 100 km), `/italia` 03 (le 107 province), `/traffico-marittimo` 04, `/inflazione` 05, `/energia` 06 (luce e gas per le famiglie)
 - Dettaglio: `/paese/[slug]` (27 paesi UE, `generateStaticParams`, appartiene a `/europa`), `/provincia/[slug]` (107 province, appartiene a `/italia`). Per la sezione di un percorso: `sectionForPath()`
 - Servizio: `/metodologia`, `/glossario`, `/numeri` (cifre annuali ADM/Eurostat), `/stato-dati` (ultima esecuzione dei cron, `fetch_runs`, `data_corrections`)
@@ -91,7 +91,9 @@ Dichiarate ma NON più usate: `commodities`, `price_history` (materie prime, rit
 - Un solo fondo scuro su tutte le pagine (`color-scheme: dark`): niente `prefers-color-scheme`, niente sezioni chiare.
 - Impaginazione da bollettino: filetto doppio (`.filetto`, `SectionHeading`), titoli in serif, angoli vivi (i token `radius` sono 0), etichette scritte normali (niente maiuscoletto spaziato).
 - Animazioni: solo a partire da uno stato già visibile, mai `opacity: 0` in attesa di scroll/observer. Il tabellone gira una volta per visita (timer + Web Animations API, il testo vero è già nell'HTML); la fisarmonica si muove in CSS; tutto spento (non rallentato) sotto `prefers-reduced-motion: reduce`. Niente GIF o immagini decorative.
-- Ogni sezione dati ha sotto la nota «Fonte: …» (`SourceNote`): non rimuoverle.
+- Ogni sezione dati ha sotto la nota «Fonte: …» (`SourceNote`): non rimuoverle. È un `<details>`: chiusa mostra il nome delle fonti, aperta licenze e ultimo controllo; un controllo fallito si vede sempre.
+- Poco testo in vista: spiegazioni in `ReadingGuide` («Come si legge») o nella nota «Fonte», mai ripetute in ogni riga di una tabella.
+- «Variazione in N giorni»: sempre `changeSince` / `valueAtOrBefore` (`pastValue.ts`), mai il primo punto di una finestra.
 - `SystemCard` è riservato a contenuti speciali (oggi la scheda di ogni fonte in `/metodologia`): non usarlo per card generiche.
 - Font numeri: `font-mono tabular-nums`.
 

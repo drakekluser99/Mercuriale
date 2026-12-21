@@ -35,6 +35,7 @@ export default async function InflazionePage() {
         latestMonth={latestMonth}
         freshness={freshness}
         checkedAt={run?.startedAt ?? null}
+        checkFailed={run?.ok === false}
         chartPoints={chartPoints}
       />
     </PageShell>

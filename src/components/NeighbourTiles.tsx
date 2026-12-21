@@ -14,8 +14,9 @@ import { formatMonthLabel, type SwissFuelSummary } from "@/lib/swissFuel";
  * Il riquadro dell'Italia viene per primo ed è il riferimento; ogni
  * confinante mostra il suo prezzo in grande e, sotto, la differenza con
  * l'Italia. Il colore segue la regola del sito: ruggine = più caro,
- * verde = più economico. Il segno (+/−) e la parola ("in più" / "in
- * meno") dicono la stessa cosa, così il colore non è mai l'unico indizio.
+ * verde = più economico. La parola ("in più" / "in meno") lo dice anche a
+ * chi non distingue i colori; niente segno davanti, "−0,246 in meno"
+ * sarebbe una doppia negazione.
  */
 export function NeighbourTiles({
   italy,
@@ -75,7 +76,6 @@ export function NeighbourTiles({
                   cheaper ? "text-system-signal-down" : "text-system-signal-up"
                 }`}
               >
-                {cheaper ? "−" : "+"}
                 {formatFuelPrice(Math.abs(n.diffVsItaly))} €/L{" "}
                 {cheaper ? "in meno" : "in più"} dell&apos;Italia
               </p>
@@ -130,7 +130,6 @@ function SwissTile({
           cheaper ? "text-system-signal-down" : "text-system-signal-up"
         }`}
       >
-        {cheaper ? "−" : "+"}
         {formatFuelPrice(Math.abs(diff))} €/L {cheaper ? "in meno" : "in più"}{" "}
         dell&apos;Italia
       </p>

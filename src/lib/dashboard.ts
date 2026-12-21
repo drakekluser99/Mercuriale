@@ -29,7 +29,7 @@ import {
 import { loadShippingChart } from "@/lib/shippingChartData";
 import { summarizeSwissFuel } from "@/lib/swissFuel";
 import { summarizeEuWeightedAverage } from "@/lib/euWeightedAverage";
-import { groupFuelHistory, priceMovers } from "@/lib/priceHistory";
+import { groupFuelHistory } from "@/lib/priceHistory";
 import {
   formatDate,
   formatFuelPrice,
@@ -50,7 +50,7 @@ import {
   euPetrolSpread,
   provincePetrolSelfSpread,
 } from "@/lib/sectionHighlights";
-import { valueAtOrBefore, daysBefore } from "@/lib/pastValue";
+import { changeSince, valueAtOrBefore, daysBefore } from "@/lib/pastValue";
 import { figureOfTheDay } from "@/lib/annualFigures";
 import { buildBoard } from "@/lib/board";
 import { seriesKey } from "@/lib/inflationChart";
@@ -334,20 +334,16 @@ export const loadCalculator = cache(async () => {
 // ─── Panoramica (home) ──────────────────────────────────────────────────
 
 export const loadSummary = cache(async () => {
-  const [fuel, narratives, shipping, inflation, energy] = await Promise.all([
+  const [fuel, narratives, shipping, inflation, energy, yearHistory, runs] = await Promise.all([
     loadFuel(),
     narrativesQ(),
     loadShipping(),
     loadInflation(),
     loadEnergy(),
+    fuelYearHistoryQ(),
+    fetchRunsQ(),
   ]);
   const now = getNow();
-
-  // "Maggiori variazioni": la finestra è dichiarata riga per riga.
-  const topMovers = priceMovers(fuel.series)
-    .map((m) => ({ ...m, windowDays: 30 }))
-    .sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct))
-    .slice(0, 5);
 
   const timestamps = fuel.prices.map((f) => f.recordedAt.getTime());
   const lastUpdated = timestamps.length > 0 ? new Date(Math.max(...timestamps)) : null;
@@ -380,8 +376,10 @@ export const loadSummary = cache(async () => {
   const sourcesOnline = Array.from(sourceStates.values()).filter(Boolean).length;
   const sourcesTotal = sourceStates.size;
 
+  // Stessa serie e stessa regola di "un mese fa" nel calcolatore.
+  const yearSeries = groupFuelHistory(yearHistory);
   const changeOf = (key: string) =>
-    priceMovers(fuel.series).find((m) => m.key === key)?.changePct ?? null;
+    changeSince(yearSeries.find((x) => x.key === key)?.points ?? [], now, 30);
 
   const ship = shipping.headline;
   const board = buildBoard({
@@ -401,12 +399,13 @@ export const loadSummary = cache(async () => {
 
   return {
     narratives,
-    topMovers,
     figure: figureOfTheDay(now),
     lastUpdated,
     board,
     sourcesOnline,
     sourcesTotal,
+    /** Raccolte fallite all'ultimo tentativo: il dato in pagina resta quello di prima. */
+    failedRuns: runs.filter((r) => r.ok === false).length,
   };
 });
 
@@ -478,8 +477,9 @@ export const loadSheets = cache(async (): Promise<Sheet[]> => {
       title: "Italia",
       figure: italy.spread ? `${formatFuelPrice(italy.spread.gap)} €` : "—",
       text: italy.spread
-        ? `Al litro, fra ${italy.spread.highest.provinceName} e ${italy.spread.lowest.provinceName}. Sotto, le province in fila.`
+        ? `Al litro, fra ${italy.spread.highest.provinceName} e ${italy.spread.lowest.provinceName}.`
         : "Il prezzo provincia per provincia.",
+      chartNote: provinces.length ? "Qui sotto le province, dalla meno cara alla più cara." : undefined,
       chart: provinces.length
         ? { kind: "lines", lines: [{ values: provinces }], alt: "Benzina self nelle province, dalla più economica alla più cara" }
         : null,
@@ -489,8 +489,9 @@ export const loadSheets = cache(async (): Promise<Sheet[]> => {
       title: "Navi",
       figure: ship && ship.deviationPct !== null ? formatPercent(ship.deviationPct, 0) : "—",
       text: ship
-        ? `Le navi a ${CHOKEPOINT_SHORT_NAMES[ship.key]} rispetto al normale. Sotto, l'ultimo anno.`
+        ? `Le navi a ${CHOKEPOINT_SHORT_NAMES[ship.key]} rispetto al normale.`
         : "Navi in transito a Hormuz, Bab el-Mandeb e Suez.",
+      chartNote: shipSeries ? "Qui sotto l'ultimo anno." : undefined,
       chart: shipSeries
         ? {
             kind: "lines",
@@ -505,8 +506,9 @@ export const loadSheets = cache(async (): Promise<Sheet[]> => {
       title: "Inflazione",
       figure: infl && infl.yoyChangePct !== null ? formatPercent(infl.yoyChangePct) : "—",
       text: infl
-        ? `In un anno, ${formatAtMonth(infl.month)}. Linea piena i beni energetici, tratteggiata l'indice generale.`
+        ? `Prezzi in Italia, in un anno, ${formatAtMonth(infl.month)}.`
         : "Prezzi al consumo in Italia.",
+      chartNote: inflation.chartPoints.length ? "Linea piena: energia. Tratteggiata: indice generale." : undefined,
       chart: inflation.chartPoints.length
         ? {
             kind: "lines",
@@ -523,8 +525,9 @@ export const loadSheets = cache(async (): Promise<Sheet[]> => {
       title: "Luce e gas",
       figure: elec.italy?.withTax != null ? `${formatEnergyPrice(elec.italy.withTax)} €` : "—",
       text: elec.period
-        ? `Al kWh in Italia, ${formatSemester(elec.period)}. Tratteggiata la media UE.`
+        ? `Al kWh in Italia, ${formatSemester(elec.period)}.`
         : "Il prezzo di luce e gas per le famiglie.",
+      chartNote: energy.chart.electricity.length ? "Tratteggiata: media UE." : undefined,
       chart: energy.chart.electricity.length
         ? {
             kind: "lines",

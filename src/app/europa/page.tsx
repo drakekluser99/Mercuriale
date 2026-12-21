@@ -5,7 +5,7 @@ import { KeyFigure } from "@/components/KeyFigure";
 import { NeighbourTiles } from "@/components/NeighbourTiles";
 import { PriceHistoryChart } from "@/components/PriceHistoryChart";
 import { SectionHeading } from "@/components/SectionHeading";
-import { SourceNote } from "@/components/SourceNote";
+import { pipelineCheck, SourceNote } from "@/components/SourceNote";
 import { EmptyState, NO_DATA_YET, PageShell } from "@/components/site/PageShell";
 import { localizedCountryName } from "@/lib/countryNames";
 import { getNow, loadFuel } from "@/lib/dashboard";
@@ -35,7 +35,7 @@ export default async function EuropaPage() {
   return (
     <PageShell
       title={PAGE.title}
-      intro="Quanto costano benzina e diesel nei 27 paesi dell'Unione Europea, quanta parte del prezzo è imposta, e come si colloca l'Italia rispetto alla media e ai paesi confinanti."
+      intro="Benzina e diesel nei 27 paesi dell'Unione, e quanta parte del prezzo è imposta."
       consultedOn={now}
     >
       {fuel.countries.length > 0 && (
@@ -48,10 +48,7 @@ export default async function EuropaPage() {
               tone={italyGap.diff >= 0 ? "up" : "down"}
             >
               La benzina in Italia ({formatFuelPrice(italyGap.italy)} €/L)
-              rispetto alla media dei 27 paesi UE ({formatFuelPrice(italyGap.average)} €/L
-              {euWeighted?.petrol != null &&
-                `; ${formatFuelPrice(euWeighted.petrol)} €/L la media ponderata sui consumi della Commissione`}
-              ). Passa sulla mappa per vedere quanto di ogni prezzo è imposta.
+              rispetto alla media dei 27 ({formatFuelPrice(italyGap.average)} €/L).
             </KeyFigure>
           )}
           <div className="mt-4 rounded-lg border border-system-border bg-system-surface p-4">
@@ -79,9 +76,9 @@ export default async function EuropaPage() {
           <SourceNote
             sources={swiss ? ["eu-commission", "bfs", "ecb"] : ["eu-commission"]}
             checks={[
-              { label: "UE", cadence: "ogni giorno", checkedAt: runs.eu?.startedAt ?? null },
+              pipelineCheck("UE", "ogni giorno", runs.eu),
               ...(swiss
-                ? [{ label: "Svizzera", cadence: "ogni mese", checkedAt: runs.swiss?.startedAt ?? null }]
+                ? [pipelineCheck("Svizzera", "ogni mese", runs.swiss)]
                 : []),
             ]}
           >
@@ -123,6 +120,7 @@ export default async function EuropaPage() {
                 series={fuel.series}
                 historyKind="fuel"
                 initialWindow="1m"
+                defaultSeriesKey="europe|petrol"
               />
             </div>
           </div>
@@ -130,8 +128,8 @@ export default async function EuropaPage() {
         <SourceNote
           sources={["eu-commission", "eia"]}
           checks={[
-            { label: "UE", cadence: "ogni giorno", checkedAt: runs.eu?.startedAt ?? null },
-            { label: "USA", cadence: "ogni giorno", checkedAt: runs.us?.startedAt ?? null },
+            pipelineCheck("UE", "ogni giorno", runs.eu),
+            pipelineCheck("USA", "ogni giorno", runs.us),
           ]}
         >
           Fonte: Bollettino Petrolifero Settimanale (UE, di norma il giovedì) ·
