@@ -12,6 +12,12 @@ import { getLatestFuelPrices } from "@/lib/db/queries";
  *
  * Le materie prime globali (Alpha Vantage) non sono più pubblicate: i
  * termini della fonte non consentono la ridistribuzione pubblica.
+ *
+ * CACHE: come /api/history, i prezzi cambiano al massimo qualche volta al
+ * giorno (i cron). La CDN di Vercel può tenere la risposta per un'ora
+ * (`s-maxage=3600`) e servirla ancora per un giorno mentre la rinnova in
+ * background (`stale-while-revalidate`). Senza, ogni richiesta pubblica
+ * farebbe una query su Neon.
  */
 
 const CORS_HEADERS = {
@@ -20,26 +26,39 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
-// Dati rigenerati a ogni richiesta, come la homepage: niente cache.
-export const dynamic = "force-dynamic";
+const CACHE_HEADERS = {
+  "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+};
+
+// Solo la risposta 200 si può mettere in cache: un errore non va tenuto in CDN.
+const OK_HEADERS = { ...CORS_HEADERS, ...CACHE_HEADERS };
+
 export const maxDuration = 10;
 
 export async function GET() {
-  const fuelPrices = await getLatestFuelPrices();
+  try {
+    const fuelPrices = await getLatestFuelPrices();
 
-  const body = {
-    generatedAt: new Date().toISOString(),
-    fuelPrices: fuelPrices.map((f) => ({
-      region: f.regionName,
-      continent: f.continent,
-      fuelType: f.fuelType,
-      price: Number(f.price),
-      currency: f.currency,
-      recordedAt: f.recordedAt.toISOString(),
-    })),
-  };
+    const body = {
+      generatedAt: new Date().toISOString(),
+      fuelPrices: fuelPrices.map((f) => ({
+        region: f.regionName,
+        continent: f.continent,
+        fuelType: f.fuelType,
+        price: Number(f.price),
+        currency: f.currency,
+        recordedAt: f.recordedAt.toISOString(),
+      })),
+    };
 
-  return Response.json(body, { headers: CORS_HEADERS });
+    return Response.json(body, { headers: OK_HEADERS });
+  } catch (err) {
+    console.error("Errore in /api/data:", err);
+    return Response.json(
+      { error: "Dati non disponibili in questo momento" },
+      { status: 500, headers: CORS_HEADERS },
+    );
+  }
 }
 
 // Preflight CORS: Next genererebbe un OPTIONS automatico, ma senza gli
