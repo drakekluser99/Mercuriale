@@ -15,7 +15,7 @@ import { localizedCountryName } from "@/lib/countryNames";
 import { formatFuelPrice, formatDate, currencySymbol } from "@/lib/format";
 import { computeFreshness, getFreshnessConfig } from "@/lib/freshness/compute";
 import { SystemCard } from "@/components/SystemCard";
-import { SourceNote } from "@/components/SourceNote";
+import { pipelineCheck, SourceNote } from "@/components/SourceNote";
 import { KeyFigure } from "@/components/KeyFigure";
 import { SectionHeading } from "@/components/SectionHeading";
 import { PageShell } from "@/components/site/PageShell";
@@ -267,7 +267,7 @@ export default async function CountryPage({ params }: PageProps) {
         <SourceNote
           sources={["eu-commission"]}
           checks={[
-            { label: "UE", cadence: "ogni giorno", checkedAt: euFuelRun?.startedAt ?? null },
+            pipelineCheck("UE", "ogni giorno", euFuelRun),
           ]}
         >
           Fonte: Bollettino Petrolifero Settimanale, Commissione Europea ·

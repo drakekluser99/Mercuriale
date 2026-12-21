@@ -24,9 +24,10 @@ dietro un valore che sembra vivo.
 
 ## Le sezioni
 
-La prima pagina è impaginata come un bollettino: in cima un tabellone con i
-prezzi del momento, poi il titolo del giorno con la sua cifra, la sintesi
-della settimana e le sei sezioni. Ogni numero rimanda alla pagina che lo
+La prima pagina è impaginata come un bollettino: in cima un tabellone da
+stazione con i prezzi di benzina e diesel nei paesi europei e la differenza
+con l'Italia, poi le medie, la quota di imposte, le sei sezioni e la sintesi
+della settimana. Ogni numero rimanda alla pagina che lo
 spiega.
 
 | # | Pagina | Cosa trovi |

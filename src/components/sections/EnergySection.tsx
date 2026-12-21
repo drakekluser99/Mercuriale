@@ -4,6 +4,7 @@ import { EnergyTable } from "@/components/EnergyTable";
 import { FreshnessBadge } from "@/components/FreshnessBadge";
 import { KeyFigure } from "@/components/KeyFigure";
 import { SectionHeading } from "@/components/SectionHeading";
+import { ReadingGuide } from "@/components/ReadingGuide";
 import { SourceNote } from "@/components/SourceNote";
 import { EmptyState, NO_DATA_YET } from "@/components/site/PageShell";
 import type { FreshnessState } from "@/lib/freshness/config";
@@ -71,6 +72,7 @@ export function EnergySection({
   latestPeriod,
   freshness,
   checkedAt,
+  checkFailed = false,
   chart,
 }: {
   electricity: EnergyFuelSummary;
@@ -79,6 +81,8 @@ export function EnergySection({
   freshness: FreshnessState | null;
   /** Ultima esecuzione del cron, per la nota «Fonte». */
   checkedAt: Date | null;
+  /** L'ultima esecuzione del cron è fallita. */
+  checkFailed?: boolean;
   chart: { electricity: EnergyChartPoint[]; gas: EnergyChartPoint[] };
 }) {
   const hasData = electricity.period !== null || gas.period !== null;
@@ -96,7 +100,7 @@ export function EnergySection({
           {formatPercent(((itWith / euWith) - 1) * 100, 0)}).
         </KeyFigure>
       )}
-      <p className="mt-4 max-w-3xl text-sm leading-relaxed text-system-ink-secondary">
+      <ReadingGuide>
         Due volte l&apos;anno Eurostat pubblica quanto pagano le famiglie
         per l&apos;elettricità e per il gas, in euro per kilowattora, con
         tutte le tasse e gli oneri e al netto di essi. Qui i prezzi sono
@@ -104,7 +108,7 @@ export function EnergySection({
         kWh l&apos;anno, gas 20–199 GJ l&apos;anno). La quota di imposte è
         la parte del prezzo che non è energia: uno meno il rapporto fra il
         prezzo senza tasse e quello con tasse.
-      </p>
+      </ReadingGuide>
 
       {!hasData ? (
         <EmptyState label={NO_DATA_YET} />
@@ -156,7 +160,7 @@ export function EnergySection({
 
       <SourceNote
         sources={["eurostat"]}
-        checks={[{ label: "Eurostat", cadence: "ogni giorno", checkedAt }]}
+        checks={[{ label: "Eurostat", cadence: "ogni giorno", checkedAt, failed: checkFailed }]}
       >
         Fonte: Eurostat, prezzi dell&apos;elettricità (nrg_pc_204) e del gas
         (nrg_pc_202) per i consumatori domestici, semestrali, in €/kWh · fascia

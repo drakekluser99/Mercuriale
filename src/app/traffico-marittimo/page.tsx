@@ -41,6 +41,7 @@ export default async function TrafficoMarittimoPage() {
         chokepoints={chokepoints}
         headline={headline}
         checkedAt={run?.startedAt ?? null}
+        checkFailed={run?.ok === false}
         chart={chart}
         chartWindow={SHIPPING_CHART_INITIAL_WINDOW}
       />

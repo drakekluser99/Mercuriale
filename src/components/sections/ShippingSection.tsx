@@ -4,6 +4,7 @@ import { ChokepointMap } from "@/components/ChokepointMap";
 import { KeyFigure } from "@/components/KeyFigure";
 import { ShippingHistoryChart } from "@/components/ShippingHistoryChart";
 import { SectionHeading } from "@/components/SectionHeading";
+import { ReadingGuide } from "@/components/ReadingGuide";
 import { SourceNote } from "@/components/SourceNote";
 import { EmptyState, NO_DATA_YET } from "@/components/site/PageShell";
 import { CHOKEPOINT_BASELINES, STRONGLY_REDUCED_BELOW_PCT } from "@/lib/chokepointHistory";
@@ -21,6 +22,7 @@ export function ShippingSection({
   chokepoints,
   headline,
   checkedAt,
+  checkFailed = false,
   chart,
   chartWindow,
 }: {
@@ -28,6 +30,8 @@ export function ShippingSection({
   headline: ChokepointSummary | null;
   /** Ultima esecuzione del cron, per la nota "Fonte". */
   checkedAt: Date | null;
+  /** L'ultima esecuzione del cron è fallita. */
+  checkFailed?: boolean;
   /** Serie del grafico dei transiti per il periodo iniziale. */
   chart: ShippingChartSeries[];
   chartWindow: HistoryWindowKey;
@@ -43,14 +47,14 @@ export function ShippingSection({
           contro le {formatDecimal(headline.baseline)} del {headline.baselineLabel}.
         </KeyFigure>
       )}
-      <p className="mt-4 max-w-3xl text-sm leading-relaxed text-system-ink-secondary">
+      <ReadingGuide>
         Da questi tre passaggi, uno dopo l&apos;altro sulla rotta fra il
         Golfo e il Mediterraneo, passa una parte importante del petrolio e
         delle merci fra Asia, Golfo ed Europa. Ogni scheda confronta le navi
         transitate negli ultimi 7 giorni con il traffico di un periodo
         normale, fissato sui dati dal 2019: lo stato dice quanto la
         settimana si allontana da quello che succede di solito.
-      </p>
+      </ReadingGuide>
       {chokepoints.length === 0 ? (
         <EmptyState label={NO_DATA_YET} />
       ) : (
@@ -74,7 +78,7 @@ export function ShippingSection({
       )}
       <SourceNote
         sources={["imf-portwatch"]}
-        checks={[{ label: "PortWatch", cadence: "ogni giorno", checkedAt }]}
+        checks={[{ label: "PortWatch", cadence: "ogni giorno", checkedAt, failed: checkFailed }]}
       >
         Fonte: IMF PortWatch (Fondo Monetario Internazionale), transiti
         giornalieri stimati dai segnali AIS delle navi · la fonte pubblica una

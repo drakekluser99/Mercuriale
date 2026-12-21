@@ -34,6 +34,7 @@ export default async function EnergiaPage() {
         latestPeriod={latestPeriod}
         freshness={freshness}
         checkedAt={run?.startedAt ?? null}
+        checkFailed={run?.ok === false}
         chart={chart}
       />
     </PageShell>

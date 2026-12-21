@@ -3,7 +3,7 @@ import { ItalyProvinceFuelTable } from "@/components/ItalyProvinceFuelTable";
 import { ItalyProvinceMap } from "@/components/ItalyProvinceMap";
 import { KeyFigure } from "@/components/KeyFigure";
 import { SectionHeading } from "@/components/SectionHeading";
-import { SourceNote } from "@/components/SourceNote";
+import { pipelineCheck, SourceNote } from "@/components/SourceNote";
 import { EmptyState, NO_DATA_YET, PageShell } from "@/components/site/PageShell";
 import { getNow, loadItaly } from "@/lib/dashboard";
 import { formatFuelPrice } from "@/lib/format";
@@ -79,7 +79,7 @@ export default async function ItaliaPage() {
         )}
         <SourceNote
           sources={["mimit"]}
-          checks={[{ label: "MIMIT", cadence: "ogni giorno", checkedAt: run?.startedAt ?? null }]}
+          checks={[pipelineCheck("MIMIT", "ogni giorno", run)]}
         >
           Fonte: MIMIT, anagrafica e prezzi stazione per stazione, aggregati
           per provincia · aggiornamento giornaliero · confini provinciali:

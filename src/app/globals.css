@@ -108,7 +108,7 @@ h3 {
     padding-top: 1.1rem;
   }
 
-  /* ---------- tabellone (TickerBoard) ---------- */
+  /* ---------- tabellone dei paesi (DeparturesBoard) ---------- */
   .tabellone {
     container-type: inline-size;
     background: var(--color-system-board);
@@ -116,11 +116,10 @@ h3 {
     padding: 12px 14px;
   }
   /* la misura di una casella si ricava dalla larghezza del tabellone (cqw):
-     `--tot` = caselle per riga, messa dal componente. Massimo 26px. */
+     `--tot` = caselle per riga, messa dal componente. Massimo 38px. */
   .riga {
-    --t: min(26px, calc((100cqw - 40px) / var(--tot) - 2px));
+    --t: min(38px, calc((100cqw - 40px) / var(--tot) - 2px));
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-between;
     gap: 4px 8px;
     padding: 3px 0;
@@ -141,7 +140,7 @@ h3 {
     display: grid;
     place-items: center;
     width: var(--t);
-    height: calc(var(--t) * 1.4);
+    height: calc(var(--t) * 1.1);
     font-style: normal;
     font-weight: 600;
     font-size: calc(var(--t) * 0.68);
@@ -153,6 +152,13 @@ h3 {
       var(--color-system-panel) 52%
     );
     border-radius: 2px;
+  }
+  .riga-qui i {
+    background: linear-gradient(
+      #2a8b86 0 48%,
+      #061014 48% 52%,
+      var(--color-system-sea) 52%
+    );
   }
   a.riga:hover i {
     box-shadow: inset 0 -2px var(--color-system-accent);
@@ -285,22 +291,25 @@ h3 {
     }
   }
 
-  /* telefono: ogni voce del tabellone sta su due righe */
+  /* telefono: una riga per paese, caselle più strette e più alte */
   @media (max-width: 700px) {
     .tabellone {
       padding: 8px;
     }
     .riga {
-      --t: calc((100cqw - 8px) / var(--tot-stretto) - 2px);
-      justify-content: flex-start;
-      gap: 3px 8px;
-      padding: 5px 0;
+      --t: calc((100cqw - 10px) / var(--tot) - 1px);
+      gap: 5px;
+      padding: 2.5px 0;
     }
-    .riga-testa {
-      display: none;
+    .riga-testa span {
+      width: calc(var(--n) * (var(--t) + 1px));
     }
-    .riga .gruppo:first-child {
-      width: 100%;
+    .gruppo {
+      gap: 1px;
+    }
+    .gruppo i {
+      height: calc(var(--t) * 1.95);
+      font-size: calc(var(--t) * 0.95);
     }
   }
 }

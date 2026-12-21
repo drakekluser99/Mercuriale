@@ -36,6 +36,20 @@ export function valueAtOrBefore(
   return gapDays <= toleranceDays ? found : null;
 }
 
+/**
+ * Variazione percentuale fra l'ultimo valore e quello di `days` giorni fa.
+ *
+ * Perché non "primo punto della finestra": con dati settimanali il primo
+ * punto DENTRO gli ultimi 30 giorni può avere solo tre settimane, e la
+ * stessa pagina diceva −2,6% sul tabellone e −5,3% nel pieno.
+ */
+export function changeSince(points: PricePoint[], now: Date, days: number): number | null {
+  const last = points.at(-1);
+  const past = valueAtOrBefore(points, daysBefore(now, days));
+  if (!last || !past || past.value === 0 || past.date === last.date) return null;
+  return ((last.value - past.value) / past.value) * 100;
+}
+
 /** Data di `days` giorni prima di `from`. */
 export function daysBefore(from: Date, days: number): Date {
   return new Date(from.getTime() - days * 24 * 60 * 60 * 1000);

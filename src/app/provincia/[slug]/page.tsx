@@ -7,7 +7,7 @@ import { ALL_PROVINCES, provinceForSlug } from "@/lib/provinces";
 import { formatFuelPrice, formatDate, currencySymbol } from "@/lib/format";
 import { computeFreshness, getFreshnessConfig } from "@/lib/freshness/compute";
 import { SystemCard } from "@/components/SystemCard";
-import { SourceNote } from "@/components/SourceNote";
+import { pipelineCheck, SourceNote } from "@/components/SourceNote";
 import { KeyFigure } from "@/components/KeyFigure";
 import { SectionHeading } from "@/components/SectionHeading";
 import { PageShell } from "@/components/site/PageShell";
@@ -226,7 +226,7 @@ export default async function ProvincePage({ params }: PageProps) {
         <SourceNote
           sources={["mimit"]}
           checks={[
-            { label: "MIMIT", cadence: "ogni giorno", checkedAt: mimitRun?.startedAt ?? null },
+            pipelineCheck("MIMIT", "ogni giorno", mimitRun),
           ]}
         >
           Fonte: MIMIT, anagrafica e prezzi stazione per stazione · Ultima

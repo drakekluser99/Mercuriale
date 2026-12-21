@@ -114,6 +114,19 @@ export function FuelPriceTable({
     [regions],
   );
 
+  // Tutte le righe con la stessa data e lo stesso stato (il caso normale: il
+  // bollettino esce per tutti insieme): si dice una volta sopra la tabella
+  // invece che su ogni riga.
+  const shared =
+    fuels.length > 0 &&
+    fuels.every(
+      (f) =>
+        f.recordedAtFormatted === fuels[0].recordedAtFormatted &&
+        f.freshness === fuels[0].freshness,
+    )
+      ? fuels[0]
+      : null;
+
   const totalRegions = regions.length;
   // Se ci sono pochi paesi (es. Nord America con solo gli USA), la ricerca
   // e il pulsante "mostra tutti" sarebbero inutili: mostriamo tutto senza
@@ -198,9 +211,17 @@ export function FuelPriceTable({
         )}
       </div>
 
-      {needsControls && searchedRegions === null && !expanded && (
-        <p className="border-b border-system-border-subtle px-4 py-2 text-xs text-system-ink-muted">
-          Anteprima: paesi più economici e più cari · {totalRegions} paesi totali
+      {(shared || (needsControls && searchedRegions === null && !expanded)) && (
+        <p className="flex flex-wrap items-center gap-2 border-b border-system-border-subtle px-4 py-2 text-xs text-system-ink-muted">
+          {shared && (
+            <>
+              Dati del {shared.recordedAtFormatted}
+              {shared.freshness && <FreshnessBadge state={shared.freshness} />}
+            </>
+          )}
+          {needsControls && searchedRegions === null && !expanded && (
+            <span>I più economici e i più cari</span>
+          )}
         </p>
       )}
 
@@ -220,7 +241,9 @@ export function FuelPriceTable({
                 <th className="px-3 py-3 font-medium sm:px-4">Regione</th>
                 <th className="hidden px-4 py-3 font-medium sm:table-cell">Carburante</th>
                 <th className="px-3 py-3 text-right font-medium sm:px-4">Prezzo / litro</th>
-                <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">Data</th>
+                {!shared && (
+                  <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">Data</th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -233,8 +256,9 @@ export function FuelPriceTable({
                     <td className="px-3 py-3 sm:px-4">
                       {localizedCountryName(regionName)}
                       <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-system-ink-muted sm:hidden">
-                        {f.fuelType === "petrol" ? "Benzina" : "Diesel"} · {f.recordedAtFormatted}
-                        {f.freshness && <FreshnessBadge state={f.freshness} />}
+                        {f.fuelType === "petrol" ? "Benzina" : "Diesel"}
+                        {!shared && <> · {f.recordedAtFormatted}</>}
+                        {!shared && f.freshness && <FreshnessBadge state={f.freshness} />}
                       </span>
                     </td>
                     <td className="hidden px-4 py-3 text-system-ink-secondary capitalize sm:table-cell">
@@ -249,12 +273,14 @@ export function FuelPriceTable({
                         {currencySymbol(f.currency)}
                       </span>
                     </td>
-                    <td className="hidden px-4 py-3 text-right text-system-ink-muted sm:table-cell">
-                      <span className="inline-flex items-center gap-2">
-                        {f.freshness && <FreshnessBadge state={f.freshness} />}
-                        {f.recordedAtFormatted}
-                      </span>
-                    </td>
+                    {!shared && (
+                      <td className="hidden px-4 py-3 text-right text-system-ink-muted sm:table-cell">
+                        <span className="inline-flex items-center gap-2">
+                          {f.freshness && <FreshnessBadge state={f.freshness} />}
+                          {f.recordedAtFormatted}
+                        </span>
+                      </td>
+                    )}
                   </tr>
                 )),
               )}

@@ -46,7 +46,7 @@ export default function Numeri() {
               <p className="mt-2 leading-relaxed text-system-ink-secondary">{f.headline}</p>
               <p className="mt-1 text-sm text-system-ink-muted">Dati {f.year}</p>
             </div>
-            <SourceNote sources={[f.sourceId]}>
+            <SourceNote sources={[f.sourceId]} open>
               Fonte:{" "}
               <a
                 href={f.sourceUrl}

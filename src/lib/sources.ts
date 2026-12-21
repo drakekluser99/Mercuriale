@@ -17,16 +17,20 @@ export type SourceId = "eu-commission" | "eia" | "mimit" | "adm" | "eurostat" | 
 type SourceMeta = {
   /** Nome per esteso, usato nel testo delle note "Fonte:". */
   label: string;
+  /** Nome breve, per la riga "Fonte" chiusa. */
+  short: string;
   kind: SourceKind;
 };
 
 export const SOURCES: Record<SourceId, SourceMeta> = {
   "eu-commission": {
     label: "Commissione Europea",
+    short: "Commissione Europea",
     kind: "primaria",
   },
   eia: {
     label: "EIA (U.S. Energy Information Administration)",
+    short: "EIA",
     kind: "primaria",
   },
   // Fase 4: dati stazione-per-stazione aggregati per provincia. Ente
@@ -34,6 +38,7 @@ export const SOURCES: Record<SourceId, SourceMeta> = {
   // commerciale — stessa categoria di Commissione Europea/EIA.
   mimit: {
     label: "MIMIT (Ministero delle Imprese e del Made in Italy)",
+    short: "MIMIT",
     kind: "primaria",
   },
   // "Numero del giorno" (Fase 3): un'unica cifra annuale, non un cron —
@@ -41,6 +46,7 @@ export const SOURCES: Record<SourceId, SourceMeta> = {
   // (il proprio gettito), stessa categoria delle altre fonti primarie.
   adm: {
     label: "Agenzia delle Dogane e dei Monopoli",
+    short: "Agenzia Dogane e Monopoli",
     kind: "primaria",
   },
   // Blocco D (15 set 2026): cifre annuali della raccolta /numeri. Dal 17 dic
@@ -48,16 +54,19 @@ export const SOURCES: Record<SourceId, SourceMeta> = {
   // statistico dell'UE: fonte primaria come le altre istituzionali.
   eurostat: {
     label: "Eurostat",
+    short: "Eurostat",
     kind: "primaria",
   },
   // Blocco D, parte 3: carburanti in Svizzera (prezzi mensili in CHF) e
   // cambio franco/euro per convertirli.
   bfs: {
     label: "Ufficio federale di statistica svizzero (BFS)",
+    short: "Statistica svizzera (BFS)",
     kind: "primaria",
   },
   ecb: {
     label: "Banca Centrale Europea",
+    short: "BCE",
     kind: "primaria",
   },
   // Traffico marittimo (24 set 2026): transiti giornalieri nei passaggi
@@ -68,12 +77,14 @@ export const SOURCES: Record<SourceId, SourceMeta> = {
   // passaggi: lo dice la metodologia, non il badge.
   "imf-portwatch": {
     label: "IMF PortWatch (Fondo Monetario Internazionale)",
+    short: "IMF PortWatch",
     kind: "primaria",
   },
   // Inflazione (24 set 2026): indice dei prezzi al consumo NIC. Istituto
   // nazionale di statistica, fonte primaria per legge.
   istat: {
     label: "ISTAT (Istituto Nazionale di Statistica)",
+    short: "ISTAT",
     kind: "primaria",
   },
 };

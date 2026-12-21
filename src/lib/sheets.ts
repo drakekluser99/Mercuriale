@@ -19,5 +19,7 @@ export type Sheet = {
   /** "—" quando il dato non c'è ancora. */
   figure: string;
   text: string;
+  /** Legenda del grafico: si mostra solo dove il grafico si vede (non su telefono). */
+  chartNote?: string;
   chart: SheetChart | null;
 };
