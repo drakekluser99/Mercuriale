@@ -624,35 +624,3 @@ export const householdEnergyPrices = pgTable(
     ).on(table.geo, table.fuelType, table.taxIncluded, table.recordedAt),
   })
 );
-
-/**
- * Prezzi all'ingrosso (fase 8, GME): tabella NON più usata dall'app.
- *
- * La sezione che la leggeva (PUN elettrico e IGI gas) è stata rimossa il
- * 18/12/2026 su richiesta del GME. La dichiarazione resta qui di proposito:
- * togliendola, il prossimo `drizzle-kit generate` produrrebbe un
- * `DROP TABLE "wholesale_prices"` e cancellerebbe i dati senza che nessuno
- * l'abbia deciso. Le righe restano nel database, non esposte da nessuna
- * pagina; se in futuro si vuole liberare la tabella, si fa con una migrazione
- * scritta a mano e approvata.
- */
-export const wholesalePrices = pgTable(
-  "wholesale_prices",
-  {
-    id: serial("id").primaryKey(),
-    // 'pun' | 'igi'
-    market: text("market").notNull(),
-    // €/MWh a 2 decimali.
-    price: numeric("price", { precision: 10, scale: 2 }).notNull(),
-    recordedAt: timestamp("recorded_at").notNull(),
-    retrievedAt: timestamp("retrieved_at"),
-    fetchRunId: integer("fetch_run_id").references(() => fetchRuns.id),
-    source: text("source").notNull(),
-  },
-  (table) => ({
-    marketRecordedUnique: uniqueIndex("wholesale_prices_market_recorded_at_unique").on(
-      table.market,
-      table.recordedAt
-    ),
-  })
-);

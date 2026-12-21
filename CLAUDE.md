@@ -939,33 +939,12 @@ in fondo. L'elenco delle PR sotto è quello della sessione del 25 set.
 Tutto in `main` e in produzione: #37 (fix EIA), #39 e #40 (correzioni a 4
 decimali, dominio `mercuriale.vercel.app`, righe vecchio = nuovo nascoste),
 #38 + #41 (**fase 7 completa**: luce e gas in casa, Eurostat → pagina
-`/energia` sezione 07, migrazione 0015, backfill 2214 righe), #42 (**fase 8
-parte 1**: PUN e IGI gas da GME → tabella `wholesale_prices`, cron 18 e
-17 UTC, migrazione 0016, backfill 4004 giorni PUN dal 2016 e 1247 IGI).
-Test su `main`: 287. Le migrazioni 0015 e 0016 sono state applicate col
-SQL Editor di Neon e registrate a mano in `drizzle.__drizzle_migrations`
-(hash sha256 del file con fine riga CRLF): `npm run db:migrate` risulta
-pulito. **Resta**: la UI della fase 8 (pagina prezzi all'ingrosso), la mail
-di consenso a info@mercatoelettrico.org prima di pubblicare dati GME, e il
-cron di `fetch-eurostat-energy` (16 UTC), `fetch-igi-gas` (17 UTC),
-`fetch-pun-prices` (18 UTC) da verificare in `/stato-dati` dopo la prima
-esecuzione.
-
-**Aggiornamento 2 dello stesso 17/12 (pomeriggio).** Fase 8 parte 2, PR #44
-in produzione: pagina `/prezzi-all-ingrosso` (sezione 08, «Prezzi
-all'ingrosso dell'energia»): PUN (219,51 €/MWh del 17/12/2026, −6,5% a 30
-giorni, +82,7% sull'anno prima) e IGI (72,08 €/MWh, −14,3%, +134,6%),
-schede, grafici (PUN 400 giorni, IGI dall'inizio), tabella «Mese per mese»
-a 12 mesi, blocchi «Cosa sono PUN e IGI» e «Limiti», nota Fonte GME,
-metodologia 07 (Codice sorgente → 08, API pubblica → 09), ottava anteprima
-in home (fonti in linea 8/8), README. La barra delle sezioni con 9 voci
-non stava più in 1280 px: da `lg` px-1.5, gap-1, tracking 0.05em e
-scrollbar orizzontale nascosta (9 voci in 1127 px su 1265). Test 309 → 346.
-La mail di consenso al GME è stata inviata il 17/12 alle 12:07 da
-drakekluser99@gmail.com (oggetto «Richiesta di consenso alla
-ripubblicazione del PUN Index GME e dell'IGI sul sito Mercuriale»): la
-risposta, se arriva, va salvata e annotata in pagina (e in `/opt/data/
-mercuriale/email-gme.md`).
+`/energia` sezione 07, migrazione 0015, backfill 2214 righe).
+La migrazione 0015 è stata applicata col SQL Editor di Neon e registrata a
+mano in `drizzle.__drizzle_migrations` (hash sha256 del file con fine riga
+CRLF): `npm run db:migrate` risulta pulito. **Resta**: il cron di
+`fetch-eurostat-energy` (16 UTC) da verificare in `/stato-dati` dopo la
+prima esecuzione.
 
 **PUNTO DI RIPRESA — 25 set 2026 (Claude Code nel cloud, dopo le PR
 #29–#33).** Leggere questo blocco per primo. Il
@@ -2820,25 +2799,11 @@ sezione). Resta aperto:
   Yuri restano `npm run db:migrate` (applica 0015) e
   `npm run backfill:eurostat-energy -- --save` (2214 righe a secco).
 
-- **Fase 7 completa (luce e gas in casa, Eurostat) e fase 8 parte 1 (PUN
-  + IGI gas, GME) — 17 dic 2026.** Fase 7: PR #38 (strato dati) e #41 (UI:
-  `/energia` sezione 07, schede Italia/UE27, tabelle per Paese, grafico
-  dal 2016, voce «Energia» nella barra, settima anteprima in home,
-  metodologia 06; 270 test). Fase 8: PR #42 — `wholesale_prices` (PUN
-  media giornaliera, IGI giornaliero), sessione GME fresca per chiamata
-  (pagina PUN → cookie + token), cron 18 e 17 UTC, freschezza `gme_pun`
-  (1+2) e `gme_igi` (2+3), `backfill:pun` / `backfill:igi`; 287 test.
-  Backfill eseguiti: 2214 righe Eurostat, 4004 giorni PUN dal 2016,
-  1247 giorni IGI dal 20/07/2023. Dati GME: avvertenza di consenso GME
-  nel commento di `gmeSession.ts` — da chiedere prima della UI.
-
-- **Prezzi all'ingrosso — UI (fase 8 parte 2, PR #44) — 17 dic 2026.**
-  `/prezzi-all-ingrosso` sezione 08 (`WholesaleSection`, `WholesaleChart`,
-  `wholesaleStats` +32 test, `getWholesaleHistory`, `loadWholesale`,
-  `formatMwhPrice`, `formatIsoDayShort`); barra: 9 voci con px-1.5/lg,
-  gap-1, tracking 0.05em e scrollbar nascosta; metodologia 07 + rinumero
-  08/09; README. Aperto: il riquadro «Come citare questi dati» (CiteBox.tsx)
-  elenca ancora le fonti di settembre senza Eurostat e senza GME.
+- **Fase 7 completa (luce e gas in casa, Eurostat) — 17 dic 2026.** PR #38
+  (strato dati) e #41 (UI: `/energia` sezione 07, schede Italia/UE27,
+  tabelle per Paese, grafico dal 2016, voce «Energia» nella barra, settima
+  anteprima in home, metodologia 06; 270 test). Backfill eseguito: 2214
+  righe Eurostat.
 
 ## Skill: vercel-react-best-practices
 
@@ -2854,5 +2819,3 @@ Skill installata in .claude/skills/frontend-design/.
 Consultare per: direzione estetica quando si costruisce nuova UI o si
 ridisegna quella esistente — scelte di palette, accoppiamento tipografico,
 layout che non sembrino default templatizzati. Dettagli in SKILL.md.
-
-- 18/12/2026: la sezione PUN/IGI (Prezzi all'ingrosso, fonte GME) è stata rimossa su richiesta del GME.
