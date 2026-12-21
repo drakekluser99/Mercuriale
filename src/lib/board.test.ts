@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildBoard, taxHeadline, type BoardInput } from "./board";
+import { buildBoard, buildDepartures, taxHeadline, type BoardInput, type DepartureCountry } from "./board";
 
 const base: BoardInput = {
   petrol: 1.669,
@@ -34,6 +34,46 @@ describe("buildBoard", () => {
   it("accorcia il nome di un passaggio che non sta nelle caselle", () => {
     const rows = buildBoard({ ...base, ship: { name: "Bab el-Mandeb", mean7: 33, deviationPct: 12 } });
     expect(rows[4]).toMatchObject({ label: "Bab el-Mandeb", note: "12% in più" });
+  });
+});
+
+describe("buildDepartures", () => {
+  const country = (slug: string, petrol: number | null): DepartureCountry => ({
+    slug, name: slug[0].toUpperCase() + slug.slice(1), petrol, diesel: petrol === null ? null : petrol + 0.2,
+  });
+  // dieci paesi da 1,10 a 2,00, l'Italia a 1,95: seconda fra le più care
+  const many = [
+    ...Array.from({ length: 10 }, (_, i) => country(`p${i}`, 1.1 + i * 0.1)),
+    country("italia", 1.95),
+  ];
+
+  it("mostra sempre otto paesi più l'Italia, anche quando l'Italia è fra i più cari", () => {
+    for (const group of ["economici", "cari"] as const) {
+      const rows = buildDepartures(many, "petrol", group);
+      expect(rows).toHaveLength(9);
+      expect(new Set(rows.map((r) => r.key)).size).toBe(9);
+      expect(rows.filter((r) => r.home).map((r) => r.key)).toEqual(["italia"]);
+    }
+    expect(buildDepartures(many, "petrol", "cari")[0].key).toBe("p9");
+    expect(buildDepartures(many, "petrol", "economici")[0].key).toBe("p0");
+  });
+
+  it("scrive la differenza con l'Italia, con segno e colore dopo l'arrotondamento", () => {
+    const rows = buildDepartures(
+      [country("italia", 1.881), country("austria", 1.6), country("grecia", 1.883), country("malta", 1.99)],
+      "petrol", "vicini"
+    );
+    expect(rows.map((r) => [r.key, r.value, r.note, r.tone])).toEqual([
+      ["austria", "1,600", "−0,28", "down"],
+      ["italia", "1,881", "qui", "neutral"],
+      ["grecia", "1,883", "0,00", "neutral"],
+      ["malta", "1,990", "+0,11", "up"],
+    ]);
+  });
+
+  it("salta i paesi senza prezzo e, senza l'Italia, non inventa differenze", () => {
+    const rows = buildDepartures([country("francia", 1.8), country("spagna", null)], "petrol", "vicini");
+    expect(rows.map((r) => [r.key, r.note])).toEqual([["francia", ""]]);
   });
 });
 
