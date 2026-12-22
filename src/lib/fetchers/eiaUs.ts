@@ -11,7 +11,8 @@
  * Esegui `npm run inspect:eia` con la tua key per confermare/correggere.
  */
 
-import { leggiJsonConTimeout } from "./conTimeout";
+import { SITE_URL } from "../site";
+import { leggiJsonConTimeout, leggiTestoConTimeout } from "./conTimeout";
 
 const EIA_BASE_URL = "https://api.eia.gov/v2/petroleum/pri/gnd/data/";
 
@@ -54,9 +55,16 @@ const GALLONS_TO_LITERS = 3.785411784; // conversione esatta, non un'approssimaz
 // e il cron del giorno dopo riprova.
 const TIMEOUT_MS = 45000;
 
+// Il sito si presenta con nome e indirizzo: chi gestisce l'API sa chi chiama e
+// dove scrivere, e i filtri che fermano le richieste anonime hanno un appiglio.
+const USER_AGENT = `Mercuriale/1.0 (+${SITE_URL})`;
+
 async function fetchEia(url: string): Promise<Response> {
   try {
-    return await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    return await fetch(url, {
+      headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
   } catch (err) {
     // AbortSignal.timeout lancia un TimeoutError (DOMException) o, in
     // alcune versioni di Node, un AbortError: entrambi diventano lo stesso
@@ -71,6 +79,57 @@ async function fetchEia(url: string): Promise<Response> {
     }
     throw err;
   }
+}
+
+/**
+ * L'EIA risponde 403 sia per una chiave mancante sia per una sbagliata, e
+ * il motivo sta solo nel corpo (`error.code`, es. API_KEY_INVALID). Nel
+ * messaggio, che finisce in /stato-dati ed è pubblico, va soltanto quel codice.
+ *
+ * Il 22 dic 2026 il 403 è arrivato SENZA codice: segno che a rispondere non è
+ * il controllo della chiave ma forse un filtro che sta prima. In quel caso il
+ * messaggio dice il tipo di risposta, e nei log (privati) va chi l'ha mandata
+ * e come comincia, con la chiave tolta.
+ */
+async function messaggioErroreEia(res: Response, apiKey: string): Promise<string> {
+  const base = `EIA API ha risposto HTTP ${res.status}`;
+  let corpo: string;
+  try {
+    corpo = await leggiTestoConTimeout(res, { fonte: "EIA API", ms: TIMEOUT_MS });
+  } catch {
+    return base;
+  }
+
+  const code = codiceErroreEia(corpo);
+  if (code) return `${base} (${code})`;
+
+  const tipo = res.headers.get("content-type")?.split(";")[0].trim() ?? "";
+  console.error("EIA: errore senza codice", {
+    status: res.status,
+    tipo,
+    server: res.headers.get("server"),
+    via: res.headers.get("via"),
+    inizioCorpo: togliChiave(corpo, apiKey).slice(0, 500),
+  });
+  return /^[a-z]+\/[a-z0-9.+-]{1,40}$/i.test(tipo)
+    ? `${base} (senza codice, risposta ${tipo})`
+    : `${base} (senza codice)`;
+}
+
+function codiceErroreEia(corpo: string): string | null {
+  try {
+    const code = (JSON.parse(corpo) as { error?: { code?: unknown } } | null)?.error?.code;
+    return typeof code === "string" && /^[A-Z_]{1,40}$/.test(code) ? code : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Toglie la chiave da un testo, anche nella forma codificata per gli URL. */
+function togliChiave(testo: string, apiKey: string): string {
+  return testo
+    .replaceAll(apiKey, "[chiave]")
+    .replaceAll(encodeURIComponent(apiKey), "[chiave]");
 }
 
 export async function fetchUsFuelPrices(
@@ -89,7 +148,7 @@ export async function fetchUsFuelPrices(
 
   const res = await fetchEia(url.toString());
   if (!res.ok) {
-    throw new Error(`EIA API ha risposto HTTP ${res.status}`);
+    throw new Error(await messaggioErroreEia(res, apiKey));
   }
 
   const json = await leggiJsonConTimeout<EiaApiResponse>(res, {
@@ -177,7 +236,7 @@ export async function fetchUsFuelHistory(
 
   const res = await fetchEia(url.toString());
   if (!res.ok) {
-    throw new Error(`EIA API ha risposto HTTP ${res.status}`);
+    throw new Error(await messaggioErroreEia(res, apiKey));
   }
 
   const json = await leggiJsonConTimeout<EiaApiResponse>(res, {
