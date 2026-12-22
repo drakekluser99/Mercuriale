@@ -24,7 +24,10 @@ import { parseExtractedOn } from "@/lib/fetchers/mimitExtractedOn";
  */
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+// I due file del MIMIT si scaricano in parallelo, con un tetto di 40 s l'uno
+// (mimit.ts). Questo numero deve restare più alto: se scadesse prima lui,
+// Vercel ucciderebbe la funzione e nel log non resterebbe quale file era lento.
+export const maxDuration = 90;
 
 // Stessa soglia del cron delle province: oltre, è il formato che è cambiato.
 const MAX_ORPHAN_SHARE = 0.5;
