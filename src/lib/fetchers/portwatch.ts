@@ -299,7 +299,7 @@ export async function fetchChokepointHistory(
 
   // Quante righe dice di avere la fonte: alla fine dev'essere lo stesso
   // numero di quelle ricevute, altrimenti la paginazione ha perso qualcosa.
-  // Timeout di 8 s per chiamata (la route ha `maxDuration = 10`): l'errore resta
+  // Timeout di 8 s per chiamata (questa funzione serve solo al backfill): l'errore resta
   // leggibile in `fetch_runs.error_text` prima che la piattaforma chiuda la funzione.
   const countRes = await fetchConTimeout(
     buildCountUrl(chokepoint),
@@ -367,24 +367,47 @@ export async function fetchChokepointHistory(
   return { points, sourceCount, pages };
 }
 
+/**
+ * Attese prima di riprovare quando PortWatch risponde «troppe richieste».
+ * Il servizio è pubblico e senza chiave, e il limite non dipende solo da noi
+ * (noi facciamo tre richieste al giorno): spesso basta aspettare.
+ */
+const ATTESE_429_MS = [5_000, 20_000];
+
+/** Il 429 può arrivare come stato HTTP o dentro una risposta 200 (`error.code`). */
+function troppeRichieste(status: number, json: unknown): boolean {
+  if (status === 429) return true;
+  const code = (json as { error?: { code?: unknown } } | null)?.error?.code;
+  return code === 429;
+}
+
 /** Scarica e interpreta le righe recenti di UN passaggio. */
 export async function fetchChokepointTransits(
   chokepoint: Chokepoint,
   records = RECENT_RECORDS
 ): Promise<ChokepointTransitPoint[]> {
-  const res = await fetchConTimeout(
-    buildQueryUrl(chokepoint, records),
-    { fonte: `PortWatch (${chokepoint.portname})`, ms: PORTWATCH_TIMEOUT_MS },
-    { cache: "no-store" },
-  );
-  if (!res.ok) {
-    throw new Error(`PortWatch (${chokepoint.portname}): HTTP ${res.status}`);
+  const fonte = `PortWatch (${chokepoint.portname})`;
+  for (let tentativo = 0; ; tentativo++) {
+    const res = await fetchConTimeout(
+      buildQueryUrl(chokepoint, records),
+      { fonte, ms: PORTWATCH_TIMEOUT_MS },
+      { cache: "no-store" },
+    );
+    const json = res.ok
+      ? await leggiJsonConTimeout<unknown>(res, { fonte, ms: PORTWATCH_TIMEOUT_MS })
+      : null;
+
+    if (troppeRichieste(res.status, json)) {
+      const attesa = ATTESE_429_MS[tentativo];
+      if (attesa === undefined) {
+        throw new Error(`${fonte}: troppe richieste (429), anche dopo ${tentativo + 1} tentativi`);
+      }
+      await new Promise((fine) => setTimeout(fine, attesa));
+      continue;
+    }
+    if (!res.ok) throw new Error(`${fonte}: HTTP ${res.status}`);
+    return parsePortwatchResponse(json, chokepoint);
   }
-  const json = await leggiJsonConTimeout<unknown>(res, {
-    fonte: `PortWatch (${chokepoint.portname})`,
-    ms: PORTWATCH_TIMEOUT_MS,
-  });
-  return parsePortwatchResponse(json, chokepoint);
 }
 
 /**

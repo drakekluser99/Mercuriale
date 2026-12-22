@@ -16,10 +16,9 @@ import { isAuthorizedCronRequest } from "@/lib/cronAuth";
  * script di verifica `npm run inspect:portwatch -- --save`.
  */
 
-// Una richiesta JSON da 60 righe per passaggio (tre dal 24/9, con Suez;
-// con due il run durava 1,5 s): pochi secondi bastano. 10 come le altre
-// fonti JSON (es. EIA).
-export const maxDuration = 10;
+// Di solito bastano pochi secondi. Il caso peggiore è un 429 ripetuto su tutti
+// e tre i passaggi: 3 tentativi da 8 s più 25 s di attese ciascuno, cioè 147 s.
+export const maxDuration = 180;
 
 export async function GET(request: NextRequest) {
   if (!isAuthorizedCronRequest(request)) {

@@ -96,3 +96,24 @@ describe("fetchUsFuelPrices", () => {
     );
   });
 });
+
+describe("errori dell'API EIA", () => {
+  it("riporta il codice dell'EIA, mai il messaggio (potrebbe contenere la chiave)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        jsonResponse({ error: { code: "API_KEY_INVALID", message: "chiave-segreta" } }, 403),
+      ),
+    );
+    const err: Error = await fetchUsFuelPrices("chiave-segreta").then(
+      () => new Error("doveva fallire"),
+      (e) => e,
+    );
+    expect(err.message).toBe("EIA API ha risposto HTTP 403 (API_KEY_INVALID)");
+  });
+
+  it("senza un corpo JSON resta il solo stato HTTP", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>", { status: 403 })));
+    await expect(fetchUsFuelPrices("x")).rejects.toThrow(/^EIA API ha risposto HTTP 403$/);
+  });
+});
