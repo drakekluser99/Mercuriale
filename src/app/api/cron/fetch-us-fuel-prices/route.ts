@@ -41,7 +41,8 @@ export async function GET(request: NextRequest) {
 
   const runId = await startFetchRun(SOURCE, "fetch-us-fuel-prices");
 
-  const apiKey = process.env.EIA_API_KEY;
+  // Uno spazio o un a capo incollato con la chiave la rende non valida.
+  const apiKey = process.env.EIA_API_KEY?.trim();
   if (!apiKey) {
     await finishFetchRun(runId, {
       ok: false,

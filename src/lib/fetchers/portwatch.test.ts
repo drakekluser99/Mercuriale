@@ -322,3 +322,39 @@ describe("corpo della risposta sotto timeout (PortWatch)", () => {
     await expect(fetchChokepointTransits(HORMUZ, 5)).rejects.toThrow(SyntaxError);
   });
 });
+
+describe("«troppe richieste» di PortWatch", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  const troppe = () =>
+    Response.json({ error: { code: 429, message: "Unable to perform query. Too many requests." } });
+
+  it("aspetta e riprova, anche se il 429 è dentro una risposta 200", async () => {
+    vi.useFakeTimers();
+    const spia = vi
+      .fn()
+      .mockResolvedValueOnce(troppe())
+      .mockResolvedValueOnce(new Response("", { status: 429 }))
+      .mockResolvedValueOnce(Response.json({ features: [row()] }));
+    vi.stubGlobal("fetch", spia);
+    const esito = fetchChokepointTransits(HORMUZ, 5);
+    await vi.advanceTimersByTimeAsync(25_000);
+    expect(await esito).toHaveLength(1);
+    expect(spia).toHaveBeenCalledTimes(3);
+  });
+
+  it("dopo tre tentativi si ferma con un messaggio chiaro", async () => {
+    vi.useFakeTimers();
+    const spia = vi.fn(async () => troppe());
+    vi.stubGlobal("fetch", spia);
+    const esito = expect(fetchChokepointTransits(HORMUZ, 5)).rejects.toThrow(
+      "PortWatch (Strait of Hormuz): troppe richieste (429), anche dopo 3 tentativi",
+    );
+    await vi.advanceTimersByTimeAsync(25_000);
+    await esito;
+    expect(spia).toHaveBeenCalledTimes(3);
+  });
+});

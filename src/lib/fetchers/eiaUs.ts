@@ -73,6 +73,26 @@ async function fetchEia(url: string): Promise<Response> {
   }
 }
 
+/**
+ * L'EIA risponde 403 sia per una chiave mancante sia per una sbagliata, e
+ * il motivo sta solo nel corpo (`error.code`, es. API_KEY_INVALID). Si riporta
+ * soltanto quel codice: il testo finisce in /stato-dati, che è pubblica, e un
+ * messaggio copiato per intero potrebbe contenere la chiave.
+ */
+async function messaggioErroreEia(res: Response): Promise<string> {
+  const base = `EIA API ha risposto HTTP ${res.status}`;
+  try {
+    const json = await leggiJsonConTimeout<{ error?: { code?: unknown } }>(res, {
+      fonte: "EIA API",
+      ms: TIMEOUT_MS,
+    });
+    const code = json?.error?.code;
+    return typeof code === "string" && /^[A-Z_]{1,40}$/.test(code) ? `${base} (${code})` : base;
+  } catch {
+    return base;
+  }
+}
+
 export async function fetchUsFuelPrices(
   apiKey: string
 ): Promise<UsFuelPricePoint[]> {
@@ -89,7 +109,7 @@ export async function fetchUsFuelPrices(
 
   const res = await fetchEia(url.toString());
   if (!res.ok) {
-    throw new Error(`EIA API ha risposto HTTP ${res.status}`);
+    throw new Error(await messaggioErroreEia(res));
   }
 
   const json = await leggiJsonConTimeout<EiaApiResponse>(res, {
@@ -177,7 +197,7 @@ export async function fetchUsFuelHistory(
 
   const res = await fetchEia(url.toString());
   if (!res.ok) {
-    throw new Error(`EIA API ha risposto HTTP ${res.status}`);
+    throw new Error(await messaggioErroreEia(res));
   }
 
   const json = await leggiJsonConTimeout<EiaApiResponse>(res, {
