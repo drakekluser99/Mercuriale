@@ -33,11 +33,13 @@ import { isAuthorizedCronRequest } from "@/lib/cronAuth";
 
 // 24k righe di anagrafica + 93k righe di prezzo da scaricare e fare il
 // parsing in memoria: più pesante delle altre fonti (che sono risposte
-// JSON di poche centinaia di punti), ma comunque testo puro, non file
-// binari — 30s dovrebbero bastare abbondantemente. Se i log di Vercel
-// mostrano timeout, il prossimo passo è fare lo streaming del parsing CSV
-// invece di bufferizzare tutto il file, non solo alzare questo numero.
-export const maxDuration = 30;
+// JSON di poche centinaia di punti). Il 22/12/2026 la run di Vercel è
+// fallita: dall'iad1 i due file MIMIT a volte impiegano più di 15 s. I
+// timeout del fetch sono stati portati a 40 s (vedi mimit.ts) e questo
+// tetto a 90 s: 40 s di download in parallelo, più parsing e salvataggio.
+// Su Hobby, con Fluid compute, il massimo è 300 s (documentazione Vercel,
+// dicembre 2026); 90 s lascia margine senza tenere appesa la funzione.
+export const maxDuration = 90;
 
 const SOURCE = "mimit";
 

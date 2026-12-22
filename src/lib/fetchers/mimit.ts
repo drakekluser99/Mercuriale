@@ -109,11 +109,16 @@ export interface MimitFetchResult {
  * fallisce con un 429, quello è il primo sospetto.
  */
 export async function fetchAndAggregateMimit(): Promise<MimitFetchResult> {
-  // `maxDuration = 30` sulla route, i due file arrivano in parallelo: 15 s
-  // per ciascuno lascia margine a entrambi e scrive in log quale dei due è lento.
+  // I due file arrivano in parallelo, sotto i 90 s di maxDuration della
+  // route cron (fetch-mimit-prices). Il tetto è 40 s per ciascuno: da
+  // Vercel (iad1, Washington) il 22/12/2026 il corpo dell'anagrafica non
+  // era ancora finito a 15 s, mentre dal contenitore i due file arrivano
+  // in ~5 s. 40 s lascia margine a parsing e salvataggio e scrive in log
+  // quale dei due è lento; non si va oltre perché Neon sta in us-east-1 e
+  // spostare le funzioni in Europa rallenterebbe ogni query del sito.
   const [anagraficaRes, prezziRes] = await Promise.all([
-    fetchConTimeout(ANAGRAFICA_URL, { fonte: "anagrafica MIMIT", ms: 15_000 }),
-    fetchConTimeout(PREZZI_URL, { fonte: "prezzi MIMIT", ms: 15_000 }),
+    fetchConTimeout(ANAGRAFICA_URL, { fonte: "anagrafica MIMIT", ms: 40_000 }),
+    fetchConTimeout(PREZZI_URL, { fonte: "prezzi MIMIT", ms: 40_000 }),
   ]);
   if (!anagraficaRes.ok) {
     throw new Error(`Anagrafica MIMIT: HTTP ${anagraficaRes.status}`);
@@ -122,8 +127,8 @@ export async function fetchAndAggregateMimit(): Promise<MimitFetchResult> {
     throw new Error(`Prezzi MIMIT: HTTP ${prezziRes.status}`);
   }
 
-  const anagraficaBuf = await leggiBodyConTimeout(anagraficaRes, { fonte: "anagrafica MIMIT", ms: 15_000 });
-  const prezziBuf = await leggiBodyConTimeout(prezziRes, { fonte: "prezzi MIMIT", ms: 15_000 });
+  const anagraficaBuf = await leggiBodyConTimeout(anagraficaRes, { fonte: "anagrafica MIMIT", ms: 40_000 });
+  const prezziBuf = await leggiBodyConTimeout(prezziRes, { fonte: "prezzi MIMIT", ms: 40_000 });
   const anagraficaText = decodeMimitCsv(anagraficaBuf);
   const prezziText = decodeMimitCsv(prezziBuf);
   const decodingUsedFallback =
