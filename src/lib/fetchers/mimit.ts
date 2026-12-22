@@ -40,7 +40,7 @@ export type MimitFuelType = "petrol" | "diesel";
  * media del gasolio standard la sposterebbe verso l'alto in modo silenzioso
  * — meglio scartare la riga che contarla nel posto sbagliato.
  */
-function normalizeFuelType(descCarburante: string): MimitFuelType | null {
+export function normalizeFuelType(descCarburante: string): MimitFuelType | null {
   const v = descCarburante.trim().toLowerCase();
   if (v === "benzina") return "petrol";
   if (v === "gasolio") return "diesel";
@@ -103,19 +103,28 @@ export interface MimitFetchResult {
   };
 }
 
+export interface MimitFiles {
+  /** Riga "Estrazione del ..." del file prezzi. */
+  extractedOn: string | null;
+  anagraficaRows: string[][];
+  prezziRows: string[][];
+  decodingUsedFallback: boolean;
+}
+
 /**
- * Scarica, unisce e aggrega. Una sola chiamata di rete per file: non c'è
- * un rate limit noto, ma NON è stato verificato — se il primo lancio reale
- * fallisce con un 429, quello è il primo sospetto.
+ * Scarica e legge i due file, senza aggregare: serve alle province (qui
+ * sotto) e ai comuni (mimitComuni.ts). Una sola chiamata di rete per file:
+ * non c'è un rate limit noto, ma NON è stato verificato — se un lancio
+ * reale fallisce con un 429, quello è il primo sospetto.
  */
-export async function fetchAndAggregateMimit(): Promise<MimitFetchResult> {
-  // I due file arrivano in parallelo, sotto i 90 s di maxDuration della
-  // route cron (fetch-mimit-prices). Il tetto è 40 s per ciascuno: da
-  // Vercel (iad1, Washington) il 22/12/2026 il corpo dell'anagrafica non
-  // era ancora finito a 15 s, mentre dal contenitore i due file arrivano
-  // in ~5 s. 40 s lascia margine a parsing e salvataggio e scrive in log
-  // quale dei due è lento; non si va oltre perché Neon sta in us-east-1 e
-  // spostare le funzioni in Europa rallenterebbe ogni query del sito.
+export async function downloadMimitFiles(): Promise<MimitFiles> {
+  // I due file arrivano in parallelo, sotto i 90 s di maxDuration delle due
+  // route che li scaricano (cron fetch-mimit-prices e /api/comuni). Il tetto
+  // è 40 s per ciascuno: da Vercel (iad1, Washington) il 22/12/2026 il corpo
+  // dell'anagrafica non era ancora finito a 15 s, mentre dal contenitore i due
+  // file arrivano in ~5 s. 40 s lascia margine a parsing e salvataggio e scrive
+  // in log quale dei due è lento; non si va oltre perché Neon sta in us-east-1
+  // e spostare le funzioni in Europa rallenterebbe ogni query del sito.
   const [anagraficaRes, prezziRes] = await Promise.all([
     fetchConTimeout(ANAGRAFICA_URL, { fonte: "anagrafica MIMIT", ms: 40_000 }),
     fetchConTimeout(PREZZI_URL, { fonte: "prezzi MIMIT", ms: 40_000 }),
@@ -137,6 +146,13 @@ export async function fetchAndAggregateMimit(): Promise<MimitFetchResult> {
 
   const { rows: anagraficaRows } = parseMimitRows(anagraficaText);
   const { extractedOn, rows: prezziRows } = parseMimitRows(prezziText);
+  return { extractedOn, anagraficaRows, prezziRows, decodingUsedFallback };
+}
+
+/** Scarica, unisce e aggrega per provincia. */
+export async function fetchAndAggregateMimit(): Promise<MimitFetchResult> {
+  const { extractedOn, anagraficaRows, prezziRows, decodingUsedFallback } =
+    await downloadMimitFiles();
 
   // idImpianto -> sigla provincia. Colonne dell'anagrafica (vedi
   // CLAUDE.md/metadati MIMIT): idImpianto, Gestore, Bandiera, Tipo

@@ -42,7 +42,7 @@ export default function Metodologia() {
           />
           <SourceItem
             name="MIMIT — Ministero delle Imprese e del Made in Italy"
-            desc="Prezzi di benzina e gasolio comunicati ogni giorno da ciascun distributore italiano, con l'anagrafica degli impianti (licenza IODL 2.0). Il sito non salva i singoli distributori: calcola le medie per provincia, self e servito separati."
+            desc="Prezzi di benzina e gasolio comunicati ogni giorno da ciascun distributore italiano, con l'anagrafica degli impianti (licenza IODL 2.0). Il sito non salva i singoli distributori: calcola le medie per provincia e, per la mappa 3D, per comune, self e servito separati."
             link="https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti"
           />
           <SourceItem

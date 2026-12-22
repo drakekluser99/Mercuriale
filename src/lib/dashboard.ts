@@ -251,13 +251,28 @@ export const loadItaly = cache(async () => {
         provinceName: p.provinceName,
         slug: route.slug,
         petrolSelf: p.petrolSelf,
+        petrolServed: p.petrolServed,
         dieselSelf: p.dieselSelf,
+        dieselServed: p.dieselServed,
+        stations: {
+          petrolSelf: p.petrolSelfStations,
+          petrolServed: p.petrolServedStations,
+          dieselSelf: p.dieselSelfStations,
+          dieselServed: p.dieselServedStations,
+        },
       };
     })
     .filter((r): r is NonNullable<typeof r> => r !== null);
 
+  // La data più recente fra le province: la mappa la scrive accanto ai prezzi.
+  const recordedAt = provinces.reduce<Date | null>(
+    (max, p) => (p.recordedAt && (!max || p.recordedAt > max) ? p.recordedAt : max),
+    null,
+  );
+
   return {
     rows,
+    recordedAt,
     average,
     spread: provincePetrolSelfSpread(provinces),
     run: findRun(runs, "fetch-mimit-prices"),

@@ -34,7 +34,7 @@ spiega.
 | --- | --- | --- |
 | 01 | [Carburanti in Europa](https://mercuriale.vercel.app/europa) | Mappa dei 27 paesi UE (prezzo, quota fiscale, accisa), Italia contro i paesi confinanti (Svizzera compresa), tabelle e andamento fino a 10 anni. Una pagina per ogni paese, con la scomposizione in accisa, IVA e altre imposte |
 | 02 | [Cosa significa](https://mercuriale.vercel.app/calcolatore) | Quanto costa un pieno o 100 km oggi, un mese fa e un anno fa, e quanto ne va in imposte |
-| 03 | [Province italiane](https://mercuriale.vercel.app/italia) | Benzina e gasolio, self e servito, nelle 107 province, dai prezzi comunicati ogni giorno da ciascun distributore. Una pagina per provincia |
+| 03 | [Province italiane](https://mercuriale.vercel.app/italia) | Modello 3D delle 107 province, che si aprono nei loro comuni: benzina e gasolio, self e servito, dai prezzi comunicati ogni giorno da ciascun distributore. Una pagina per provincia |
 | 04 | [Traffico marittimo](https://mercuriale.vercel.app/traffico-marittimo) | Navi in transito a Hormuz, Bab el-Mandeb e Suez contro il traffico normale, con mappa e grafico |
 | 05 | [Inflazione](https://mercuriale.vercel.app/inflazione) | Variazione annua dei prezzi al consumo (indice generale, carrello della spesa, alimentari, beni energetici) e indice dal 2016 |
 | 06 | [Luce e gas in casa](https://mercuriale.vercel.app/energia) | Prezzi dell'elettricità e del gas per le famiglie nei 27 paesi UE, con e senza tasse, quota di imposte, posizione dell'Italia e storico dal 2016 |
@@ -63,7 +63,7 @@ Europea; carburanti USA: EIA.
 | --- | --- | --- | --- |
 | [Commissione Europea](https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en) (Weekly Oil Bulletin) | Carburanti nei 27 paesi UE, con prezzo netto, accisa, IVA e media UE ponderata | Settimanale, di norma il giovedì | Ogni giorno |
 | [EIA](https://www.eia.gov/opendata/) (U.S. Energy Information Administration) | Carburanti negli Stati Uniti | Settimanale | Ogni giorno |
-| [MIMIT](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti) | Carburanti in Italia, stazione per stazione, aggregati per provincia | Giornaliero | Ogni giorno |
+| [MIMIT](https://www.mimit.gov.it/it/open-data/elenco-dataset/carburanti-prezzi-praticati-e-anagrafica-degli-impianti) | Carburanti in Italia, stazione per stazione, aggregati per provincia e per comune | Giornaliero | Ogni giorno le province; i comuni quando si apre la mappa, al massimo ogni 6 ore |
 | [BFS](https://www.bfs.admin.ch) (Ufficio federale di statistica svizzero) + [BCE](https://data.ecb.europa.eu) | Carburanti in Svizzera, in franchi, convertiti con il cambio medio mensile | Mensile | Nei primi dieci giorni del mese |
 | [IMF PortWatch](https://portwatch.imf.org) (Fondo Monetario Internazionale) | Navi in transito nei passaggi marittimi, stimate dai segnali AIS | Settimanale, dati giornalieri | Ogni giorno |
 | [ISTAT](https://esploradati.istat.it) | Indice dei prezzi al consumo NIC (inflazione) | Mensile, verso metà del mese successivo | Ogni giorno |

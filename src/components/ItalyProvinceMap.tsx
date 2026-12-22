@@ -4,11 +4,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ComposableMap, Geographies, Geography } from "react-simple-maps";
 import { formatFuelPrice } from "@/lib/format";
-import {
-  divergingColor,
-  INK_HEX,
-  NO_DATA_FILL,
-} from "@/lib/divergingColor";
+import { INK_HEX } from "@/lib/divergingColor";
+import { priceScale, scaleColor } from "@/lib/italy3d";
 import type { ProvinceFuelRow } from "./ItalyProvinceFuelTable";
 
 /**
@@ -70,19 +67,17 @@ export function ItalyProvinceMap({ rows, average }: Props) {
     [rows],
   );
 
-  // Estremi del carburante attivo, per l'ampiezza della scala e la legenda.
+  // La stessa scala del modello 3D (`priceScale`): passando da una vista
+  // all'altra una provincia non deve cambiare colore.
+  const avg = average[fuel];
   const range = useMemo(() => {
     const values = rows
       .map((r) => r[fuel])
       .filter((v): v is number => v !== null);
-    if (values.length === 0) return null;
-    return { min: Math.min(...values), max: Math.max(...values) };
-  }, [rows, fuel]);
-
-  const avg = average[fuel];
-  const span = range ? range.max - range.min : 0;
-  const colorOf = (value: number | null) =>
-    value === null || avg === null ? NO_DATA_FILL : divergingColor(value, avg, span);
+    return avg === null ? null : priceScale(values, avg);
+  }, [rows, fuel, avg]);
+  const span = range ? range.hi - range.lo : 0;
+  const colorOf = (value: number | null) => scaleColor(value, range);
 
   // Differenza dalla media in centesimi, con segno: "+3,2 cent".
   const diffLabel = (value: number) => {
@@ -94,7 +89,7 @@ export function ItalyProvinceMap({ rows, average }: Props) {
 
   const hoveredValue = hovered ? hovered[fuel] : null;
   const avgPosition =
-    range && avg !== null && span > 0 ? ((avg - range.min) / span) * 100 : 50;
+    range && avg !== null && span > 0 ? ((avg - range.lo) / span) * 100 : 50;
 
   return (
     <div className="rounded-lg border border-system-border bg-system-surface p-4">
@@ -249,13 +244,13 @@ export function ItalyProvinceMap({ rows, average }: Props) {
             // disegnarla al centro racconterebbe una simmetria che nei dati
             // non c'è (stessa scelta della legenda europea).
             style={{
-              background: `linear-gradient(to right, ${colorOf(range.min)} 0%, ${colorOf(avg)} ${avgPosition}%, ${colorOf(range.max)} 100%)`,
+              background: `linear-gradient(to right, ${colorOf(range.lo)} 0%, ${colorOf(avg)} ${avgPosition}%, ${colorOf(range.hi)} 100%)`,
             }}
           />
           <div className="mt-1 flex justify-between font-mono text-xs tabular-nums text-system-ink-muted">
-            <span>{formatFuelPrice(range.min)} €/L</span>
+            <span>{formatFuelPrice(range.lo)} €/L{range.clipsLow && " o meno"}</span>
             <span>media {formatFuelPrice(avg)}</span>
-            <span>{formatFuelPrice(range.max)} €/L</span>
+            <span>{formatFuelPrice(range.hi)} €/L{range.clipsHigh && " o più"}</span>
           </div>
         </div>
       )}
