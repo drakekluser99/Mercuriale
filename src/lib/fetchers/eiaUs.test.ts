@@ -112,8 +112,36 @@ describe("errori dell'API EIA", () => {
     expect(err.message).toBe("EIA API ha risposto HTTP 403 (API_KEY_INVALID)");
   });
 
-  it("senza un corpo JSON resta il solo stato HTTP", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("<html>", { status: 403 })));
-    await expect(fetchUsFuelPrices("x")).rejects.toThrow(/^EIA API ha risposto HTTP 403$/);
+  it("senza codice dice il tipo di risposta, e nei log non lascia la chiave", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response("<html>Request blocked: ?api_key=chiave%2Fsegreta chiave/segreta</html>", {
+            status: 403,
+            headers: { "Content-Type": "text/html; charset=utf-8", Server: "filtro" },
+          }),
+      ),
+    );
+
+    await expect(fetchUsFuelPrices("chiave/segreta")).rejects.toThrow(
+      /^EIA API ha risposto HTTP 403 \(senza codice, risposta text\/html\)$/,
+    );
+
+    const scritto = JSON.stringify(log.mock.calls);
+    expect(scritto).toContain("Request blocked");
+    expect(scritto).toContain("filtro");
+    expect(scritto).not.toMatch(/segreta/);
+    log.mockRestore();
+  });
+
+  it("si presenta con nome e indirizzo del sito", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ response: { data: eiaRows() } }));
+    vi.stubGlobal("fetch", fetchMock);
+    await fetchUsFuelPrices("x");
+    expect(new Headers(fetchMock.mock.calls[0][1].headers).get("User-Agent")).toContain(
+      "https://mercuriale.vercel.app",
+    );
   });
 });
